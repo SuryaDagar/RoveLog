@@ -1,4 +1,4 @@
-# 🌍 Travel Timeline Journal
+# <img src="logo.svg" alt="Rovelog logo" width="40" height="40" align="top"> Rovelog
 
 **Turn any location input into shareable travel recap videos, exact-coordinate PDFs, and Google Maps navigation links—100% browser-based and privacy-first.**
 
@@ -6,7 +6,7 @@
 ![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local-blue?style=for-the-badge)
 ![OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white)
 
-Travel Timeline Journal is a lightweight web tool built to make travel easier and help you turn any journey into shareable visual stories and practical route guides.
+Rovelog is a lightweight web tool built to make travel easier and help you turn any journey into shareable visual stories and practical route guides.
 
 ---
 
