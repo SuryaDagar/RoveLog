@@ -1106,17 +1106,22 @@
   </dialog>
   <script>
     (function () {
-      var box = document.getElementById('exampleDialog'), film = document.getElementById('exampleVideo');
+      var box = document.getElementById('exampleDialog'), film = document.getElementById('exampleVideo'), note = document.getElementById('exampleNote'), about = note.textContent, tries = 0;
+      // A second try asks for a fresh copy, so that a failed answer kept by the browser is not used again
+      function load() { note.textContent = about; film.src = film.getAttribute('data-src') + (tries ? '?again=' + Date.now() : ''); }
+      function play() { var go = film.play(); if (go) go.catch(function () {}); }
       document.addEventListener('click', function (e) {
         if (e.target === box || e.target.id === 'btnExampleClose') { box.close(); return; }
         if (!e.target.closest || !e.target.closest('[data-open-example]')) return;
-        if (!film.src) film.src = film.getAttribute('data-src');
+        if (!film.src || film.error) { tries = 0; load(); }
         box.showModal();
-        var go = film.play();
-        if (go) go.catch(function () {});
+        play();
       });
       box.addEventListener('close', function () { film.pause(); });
-      film.addEventListener('error', function () { document.getElementById('exampleNote').textContent = 'The example could not be loaded. Check your connection and try again.'; });
+      film.addEventListener('error', function () {
+        if (!tries++) { load(); if (box.open) play(); return; }
+        note.textContent = 'The example could not be loaded. Check your connection, then close this and open it again.';
+      });
     })();
   </script>
 
