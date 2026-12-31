@@ -11,8 +11,8 @@
   <meta property="og:title" content="Rovelog: your trips as a travel video" />
   <meta property="og:description" content="Turn your travel history into a shareable recap video, route PDF and Google Maps links. Everything runs in your browser." />
   <meta property="og:url" content="https://suryadagar.github.io/rovelog/" />
-  <meta property="og:image" content="https://suryadagar.github.io/rovelog/og-image.png" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://suryadagar.github.io/rovelog/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Rovelog logo with an animated travel route between cities" />
@@ -181,6 +181,12 @@
     .pdf-stop .field-input { width: 100%; }
     .pdf-stop span { font-size: 11px; color: var(--text-2); }
 
+    .trip-legs { margin: 0 0 12px; }
+    .trip-legs[hidden] { display: none; }
+    .trip-legs ol { list-style: none; margin: 0; padding: 0 4px 0 0; max-height: 32vh; overflow-y: auto; }
+    .trip-legs li { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 8px; align-items: center; padding: 4px 0; font-size: 12.5px; color: var(--text); }
+    .trip-legs li span { overflow-wrap: anywhere; }
+    .trip-fields .field-input { width: 100%; min-width: 0; }
     .trip-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 10px; }
     #tripStops { min-height: 74px; resize: vertical; font-family: inherit; font-size: 14px; }
     .photo-list { max-height: 44vh; overflow-y: auto; margin: 12px 0; display: grid; gap: 8px; }
@@ -231,7 +237,7 @@
     .welcome-in { min-height: 100%; box-sizing: border-box; max-width: 1040px; margin: 0 auto; padding: 26px 22px 0; display: grid; align-content: center; gap: 18px 56px; }
     .welcome-brand { display: flex; align-items: center; gap: 6px; margin: 0 0 14px -6px; font-size: 17px; font-weight: 700; }
     .welcome-brand svg { width: 38px; height: 38px; }
-    .welcome h2 { margin: 0; font-size: clamp(31px, 8.4vw, 58px); line-height: 1.06; letter-spacing: -0.025em; font-weight: 700; text-wrap: balance; }
+    .welcome h2 { margin: 0; font-size: clamp(28px, 7.4vw, 48px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
     .welcome-sub { margin: 12px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--text-2); }
     .welcome-route { position: relative; list-style: none; margin: 0; padding: 0; }
     .welcome-route li { position: relative; padding: 11px 0 11px 66px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 100' preserveAspectRatio='none'%3E%3Cpath d='M24 0C46 30 46 70 24 100' fill='none' stroke='%231b7fb5' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 48px 100% no-repeat; }
@@ -239,10 +245,13 @@
     .welcome-route li:nth-child(even) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 100' preserveAspectRatio='none'%3E%3Cpath d='M24 0C2 30 2 70 24 100' fill='none' stroke='%231b7fb5' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
     .welcome-route li::before { content: ""; position: absolute; left: 33px; top: calc(50% - 8px); width: 9px; height: 9px; border: 3.5px solid var(--accent); border-radius: 50%; background: var(--bg); }
     .welcome-route li:nth-child(even)::before { left: 0; }
-    .welcome-route strong { display: block; font-size: 16px; line-height: 1.3; }
+    .welcome-route strong { display: block; font-size: 16px; line-height: 1.3; font-weight: 600; }
     .welcome-route span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: var(--text-2); max-width: 46ch; }
-    .welcome-car { position: absolute; left: -17px; top: -10.5px; width: 34px; height: 21px; }
-    .welcome-car svg { display: block; width: 100%; height: 100%; }
+    .welcome-dot { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; }
+    .welcome-dot::before, .welcome-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #ff9d2e; }
+    .welcome-dot::before { animation: welcome-beep 1.5s ease-out infinite; }
+    .welcome-dot::after { box-shadow: 0 0 0 1px #fff; }
+    @keyframes welcome-beep { from { transform: scale(1); opacity: 0.65; } to { transform: scale(3.2); opacity: 0; } }
     .welcome-go { position: sticky; bottom: 0; padding: 12px 0 max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 26%); }
     .welcome-go .btn { width: 100%; padding: 15px 26px; font-size: 16.5px; border-radius: 14px; }
     @media (min-width: 860px) {
@@ -292,11 +301,9 @@
       margin: 0;
       line-height: 1.15;
     }
-    .brand-sub {
-      font-size: 10.5px;
-      color: var(--muted);
-      margin: 1px 0 0;
-    }
+    .hide-home { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .hide-home input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+    .brand-tag { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--brand-tag, inherit); }
     .header-toggles {
       display: flex;
       flex-wrap: wrap;
@@ -879,7 +886,7 @@
 <body>
   <!-- Dismissible Error Banner -->
   <div id="errorBanner" role="alert">
-    <span id="errorBannerText">An error occurred.</span>
+    <span id="errorBannerText"></span>
     <button id="btnDismissErr" type="button">Dismiss</button>
   </div>
 
@@ -891,17 +898,17 @@
           <svg viewBox="0 0 128 128" aria-hidden="true"><g transform="translate(-43 -28) scale(0.42)"><path class="logo-route" stroke-width="16" d="M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304" /><circle class="logo-stop" stroke-width="12" cx="198" cy="304" r="14" /><circle class="logo-stop" stroke-width="12" cx="310" cy="304" r="14" /></g></svg>
           Rovelog
         </p>
-        <h2 id="welcomeHeading">Your journeys, made into a film.</h2>
-        <p class="welcome-sub">Bring a travel file, type a trip or add your photos.</p>
+        <h2 id="welcomeHeading">Look back on where you've been.</h2>
+        <p class="welcome-sub">Start with a travel file, a few place names or your photos.</p>
       </div>
       <ol id="welcomeRoute" class="welcome-route">
-        <li><strong>Your data stays private</strong><span>Your files and photos are read on this device and never uploaded.</span></li>
-        <li><strong>Trips become videos</strong><span>Watch your route draw itself across the map, with your photos along the way.</span></li>
-        <li><strong>Your year, wrapped up</strong><span>Total distance, cities, longest trip and top place in one video.</span></li>
-        <li><strong>Routes your loved ones can follow</strong><span>Share itineraries, hikes, treks and off-road trails, with navigation links or as a trail file for hiking apps.</span></li>
-        <li><strong>Straight to social media</strong><span>Send it to Instagram, WhatsApp, Snapchat and more.</span></li>
+        <li><strong>Private to you</strong><span>Your files and photos stay on this device.</span></li>
+        <li><strong>Your route, retraced</strong><span>A short video of the trip, with your photos along the way.</span></li>
+        <li><strong>Your year in review</strong><span>The distance, the cities and the longest trip.</span></li>
+        <li><strong>For family and friends</strong><span>Itineraries, hikes, treks and off-road trails they can navigate.</span></li>
+        <li><strong>Easy to share</strong><span>On Instagram, WhatsApp, Snapchat and more.</span></li>
       </ol>
-      <div class="welcome-go"><button id="btnWelcome" type="button" class="btn btn-primary">Let me create the magic</button></div>
+      <div class="welcome-go"><button id="btnWelcome" type="button" class="btn btn-primary">Begin</button></div>
     </div>
   </div>
   <script>
@@ -909,33 +916,36 @@
     (function () {
       var root = document.documentElement, box = document.getElementById('welcome'), list = document.getElementById('welcomeRoute');
       if (!root.classList.contains('welcome-open')) { box.remove(); return; }
-      var car = document.createElement('i'), run = null;
-      car.className = 'welcome-car';
-      car.setAttribute('aria-hidden', 'true');
-      car.innerHTML = '<svg viewBox="-21 -13 42 26"><path d="M-12-11h7M8-11h7M-12 11h7M8 11h7" stroke="#06152a" stroke-width="3" stroke-linecap="round"/><rect x="-19" y="-9.5" width="38" height="19" rx="6.5" fill="#ffd166"/><path d="M5-7.5Q11 0 5 7.5L1 6V-6ZM-11-6.5Q-14 0-11 6.5L-8 5V-5Z" fill="#0b2a4a"/></svg>';
-      /* The car follows the S. The browser animates it off the main thread, so loading does not make it stutter */
+      var dot = document.createElement('i'), run = null;
+      dot.className = 'welcome-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      /* The dot follows the S. The browser animates it off the main thread, so loading does not make it stutter */
       function drive() {
+        var at = run ? run.currentTime : 0;
         if (run) run.cancel();
-        if (!car.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { car.remove(); return; }
-        list.append(car);
+        if (!dot.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { dot.remove(); return; }
+        list.append(dot);
         var pts = [], items = list.querySelectorAll('li');
         items.forEach(function (li, n) {
-          for (var i = 0; i < 12; i++) {
+          for (var i = n ? 1 : 0; i <= 12; i++) {
             var t = i / 12, u = 1 - t;
             pts.push([24 + (n % 2 ? -1 : 1) * 66 * t * u, li.offsetTop + li.offsetHeight * (0.9 * u * u * t + 2.1 * u * t * t + t * t * t)]);
           }
         });
-        run = car.animate(pts.slice(0, -1).map(function (p, i) {
-          return { transform: 'translate(' + p[0] + 'px,' + p[1] + 'px) rotate(' + Math.atan2(pts[i + 1][1] - p[1], pts[i + 1][0] - p[0]) + 'rad)', opacity: i > pts.length - 4 ? 0 : 1 };
+        run = dot.animate(pts.map(function (p, i) {
+          return { transform: 'translate(' + p[0] + 'px,' + p[1] + 'px)', opacity: i && i < pts.length - 1 ? 1 : 0 };
         }), { duration: 11000, iterations: Infinity });
+        run.currentTime = at || 0;
       }
       drive();
-      addEventListener('resize', drive);
+      // The list changes height when the lettering arrives or the window is resized, and the path with it
+      var tall = list.offsetHeight, watch = window.ResizeObserver ? new ResizeObserver(function () { if (list.offsetHeight !== tall) { tall = list.offsetHeight; drive(); } }) : null;
+      if (watch) watch.observe(list); else addEventListener('resize', drive);
       document.getElementById('btnWelcome').focus({ preventScroll: true });
       document.getElementById('btnWelcome').addEventListener('click', function () {
         if (!root.classList.contains('welcome-open')) return;
         root.classList.remove('welcome-open');
-        removeEventListener('resize', drive);
+        if (watch) watch.disconnect(); else removeEventListener('resize', drive);
         try { sessionStorage.setItem('rovelog.welcomed', '1'); } catch (_) {}
         box.classList.add('leaving');
         setTimeout(function () { box.remove(); }, 650);
@@ -960,7 +970,7 @@
         </svg>
         <div>
           <h1 class="brand-title">Rovelog</h1>
-          <p class="brand-sub">Your files stay on your device</p>
+          <p class="brand-tag">Your real routes, ready to share</p>
         </div>
       </div>
 
@@ -1058,9 +1068,13 @@
         <label class="pdf-field">Start date <input id="tripStart" type="date" class="field-input" /></label>
         <label class="pdf-field">Nights at each stop <input id="tripNights" type="number" class="field-input" min="0" max="30" value="1" inputmode="numeric" /></label>
       </div>
+      <div id="tripLegs" class="trip-legs" role="group" aria-labelledby="tripLegsHint" hidden>
+        <p id="tripLegsHint">Different transport on some parts? Change it here.</p>
+        <ol id="tripLegList"></ol>
+      </div>
       <button id="btnTripMake" type="button" class="btn btn-primary">Make my video</button>
       <p id="tripStatus" role="status" style="margin:10px 0 0;color:var(--text);"></p>
-      <p style="margin:10px 0 0;">To find places and roads, the names you type here are sent to free OpenStreetMap search and routing services.</p>
+      <p style="margin:10px 0 0;">To find places and roads, names you type here, and where those places are, can be sent to free OpenStreetMap search and routing services.</p>
     </dialog>
 
     <!-- Photos on the route -->
@@ -1116,6 +1130,10 @@
         <p>Pick Instagram, WhatsApp, Snapchat or any other app on this device. The video goes with it.</p>
         <button id="btnShareSheet" type="button" class="btn btn-primary" style="width:100%;">Choose an app</button>
       </div>
+      <div id="shareSavePart" style="margin-top:14px;">
+        <p>If an app does not offer Stories or posts, save the video. Then open the app, start a new story or post, and pick the video.</p>
+        <button id="btnShareSave" type="button" class="btn" style="width:100%;">Save Video</button>
+      </div>
       <div id="shareSitesPart" style="margin-top:14px;">
         <p>Or open a site. The video is saved to your downloads, ready to add to your post or chat.</p>
         <div id="shareSites" class="share-sites">
@@ -1129,6 +1147,24 @@
         </div>
       </div>
       <p id="shareStatus" role="status" style="margin:12px 0 0;"></p>
+    </dialog>
+
+    <!-- What leaves the device -->
+    <dialog id="privacyDialog" class="guide" aria-labelledby="privacyHeading">
+      <div class="guide-head">
+        <h2 id="privacyHeading">What leaves your device</h2>
+        <button id="btnPrivacyClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <p><strong>Your files, photos and finished videos are never uploaded.</strong> They are read and made in this browser. There are no accounts, ads or visitor tracking in Rovelog.</p>
+      <p>Some things do come from other services. Like any website, they can see your internet address (IP), and:</p>
+      <ul>
+        <li><strong>Maps</strong> (OpenStreetMap) and <strong>heights</strong> (open terrain tiles on Amazon): which map squares are loaded, so roughly the areas you travelled in.</li>
+        <li><strong>Type a Trip</strong>: place names that Rovelog does not know go to a search service (Photon by komoot). For trips by road, the places' coordinates go to a routing service (routing.openstreetmap.de).</li>
+        <li><strong>Lettering</strong> (Google Fonts): that this page was opened.</li>
+        <li><strong>The page itself</strong> (GitHub Pages): that it was opened.</li>
+      </ul>
+      <p>A video, PDF or trail file shows your places to everyone you send it to. Use “Hide my home in the video”, and untick your home before you make a PDF or trail file.</p>
+      <p>You can check all this yourself: <a href="https://github.com/SuryaDagar/rovelog" target="_blank" rel="noopener">see the code on GitHub</a>.</p>
     </dialog>
 
     <!-- Guide: how to export Timeline data -->
@@ -1235,6 +1271,11 @@
                 <strong id="durValLbl" style="color:var(--accent-2);">36s</strong>
               </div>
               <input id="durSlider" type="range" min="15" max="90" step="1" value="36" />
+            </div>
+
+            <div>
+              <label class="hide-home"><input id="hideHome" type="checkbox" aria-describedby="hideHomeNote" /> Hide my home in the video</label>
+              <p id="hideHomeNote" class="upload-hint" role="status"></p>
             </div>
 
             <div class="controls-row">
@@ -1453,6 +1494,8 @@
         <text x="261" y="388" text-anchor="middle" font-size="38" font-weight="600" letter-spacing="10">ROVELOG</text>
       </svg>
       Built by Surya Dagar <svg class="flag" viewBox="0 0 30 20" role="img" aria-label="India"><path fill="#ff671f" d="M0 0h30v6.67H0z"/><path fill="#fff" d="M0 6.67h30v6.66H0z"/><path fill="#046a38" d="M0 13.33h30V20H0z"/><g fill="none" stroke="#06038d"><circle cx="15" cy="10" r="2.7" stroke-width=".55"/><circle cx="15" cy="10" r="1.35" stroke-width="2.7" stroke-dasharray=".1 .2534"/></g></svg>
+      <div style="font-size:12px;font-weight:600;margin-top:6px;">Your files stay on your device</div>
+      <div style="margin-top:6px;"><button id="btnPrivacy" type="button" class="btn btn-sm">What leaves your device</button></div>
       <div style="font-size:11px;margin-top:4px;">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;">OpenStreetMap contributors</a><br />Roads: OSRM on routing.openstreetmap.de · Place search: Photon by komoot · Heights: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener" style="color:inherit;">Tilezen terrain tiles</a></div>
     </footer>
   </div>
@@ -1706,6 +1749,7 @@
       hasData: false,
       isSample: true,
       fileName: 'Random trip',
+      hideHome: false,
       rawLegs: [],
       pts: new Float64Array(0),
       places: [],
@@ -2973,6 +3017,64 @@
     /* =========================================================================
        7. FILTERING, 3H+ STAY CALCULATION, ALL 7 GROUPING MODES & SCHEDULE
     ========================================================================= */
+    /* HIDE MY HOME: the video leaves out a circle around each home. Its middle is moved off the real spot by a
+       distance kept on this device, and lines end pointing at that middle, so neither gives the home away. */
+    const HOME_KM = 2.5, homeNear = (a, b, km) => haversineKm(a[0], a[1], b[0], b[1]) < km;
+    let homeSalt = 0, homeCache = null;
+    function findHomes() {
+      if (homeCache && homeCache.pts === state.pts) return homeCache;
+      const spots = [], P = state.pts, L = state.rawLegs, add = (q) => { if (!spots.some((o) => homeNear(o, q, 0.3))) spots.push(q); };
+      for (const v of state.visits) if (v.home) add([v.lat, v.lon]);
+      const marked = spots.length > 0;
+      if (!marked && L.length) { // no home in the file: its first and last place, and the place where trips most often start or end
+        const ends = [], tally = [], a = (l) => [P[l.at * 3], P[l.at * 3 + 1]], b = (l) => { const e = (l.at + l.n - 1) * 3; return [P[e], P[e + 1]]; };
+        L.forEach((l, i) => {
+          if (!i || l.st - L[i - 1].et > 6 * 3600000) ends.push(a(l));
+          if (i === L.length - 1 || L[i + 1].st - l.et > 6 * 3600000) ends.push(b(l));
+        });
+        for (const q of ends) { const o = tally.find((t) => homeNear(t.q, q, 0.5)); if (o) o.n++; else tally.push({ q, n: 1 }); }
+        const most = tally.reduce((x, y) => (y.n > x.n ? y : x));
+        add(ends[0]); add(ends[ends.length - 1]);
+        if (most.n > 1) add(most.q);
+      }
+      if (!homeSalt) { homeSalt = +readSettings().homeSalt || Math.random() + 0.01; saveSetting('homeSalt', homeSalt); }
+      const zones = spots.map(([lat, lon]) => {
+        const part = (k) => { const v = Math.sin((lat.toFixed(2) * 12.9898 + lon.toFixed(2) * 78.233 + homeSalt * 997) * k) * 43758.5453; return v - Math.floor(v); };
+        const world = 40075 * Math.cos(lat * DEG2RAD), m = latLonToMerc(lat, lon), turn = part(1) * 2 * Math.PI, off = (0.5 + part(1.7) * 0.8) / world;
+        return { x: m[0] + Math.cos(turn) * off, y: m[1] + Math.sin(turn) * off, r: HOME_KM / world };
+      });
+      return (homeCache = { pts: state.pts, marked, zones });
+    }
+    const homeZones = () => (state.hideHome && (state.source === 'file' || state.source === 'photos') ? findHomes().zones : []);
+    /* Takes points as { m: [x, y], ... } and gives them back without those near a home */
+    function leaveOutHomes(list, zones) {
+      const out = [], turnX = (dx) => dx - Math.round(dx);
+      const zoneAt = (m) => { for (const z of zones) if (Math.abs(m[1] - z.y) < z.r && Math.hypot(turnX(m[0] - z.x), m[1] - z.y) < z.r) return z; return null; };
+      const edge = (z, q, to) => { // where the line from the middle of the circle to a place leaves the circle
+        const dx = turnX(to[0] - z.x), dy = to[1] - z.y, d = Math.hypot(dx, dy) || 1, m = [z.x + dx / d * z.r * 1.001, z.y + dy / d * z.r * 1.001];
+        if (!zoneAt(m)) out.push({ ...q, m });
+      };
+      let was = null, last = null;
+      for (const q of list) {
+        const z = zoneAt(q.m);
+        if (z && !was && last) edge(z, last, last.m);
+        else if (was && z !== was) { edge(was, q, z ? [z.x, z.y] : q.m); if (z) edge(z, q, [was.x, was.y]); }
+        if (!z) out.push(last = q);
+        was = z;
+      }
+      return out;
+    }
+    function showHomeNote() {
+      const note = $('hideHomeNote'), far = state.units === 'mi' ? '1.5 mi' : '2 km';
+      if (!note) return;
+      note.textContent = !state.hideHome ? `Leaves out about ${far} around your home. City names still show.`
+        : state.source === 'typed' ? 'You typed these places yourself, so this has no effect here. Leave your home address out of the list.'
+        : state.source === 'sample' || !state.hasData ? 'Works once you choose your own travel file or photos.'
+        : !state.trips.length ? 'Nothing left to show: every trip in this selection is close to home.'
+        : findHomes().marked ? `Left out: about ${far} around the home and work marked in your file. City names still show.`
+        : `Your file does not mark a home, so about ${far} around where your trips usually start and end is left out. Check the video before you post it.`;
+    }
+
     function buildTripObject(legs, title, color) {
       const allPts = [], allModes = [];
       let totalKm = 0;
@@ -2988,8 +3090,11 @@
         for (let j = 0; j < l.n; j++) { allPts.push(l.at + j); allModes.push(l.modeIdx); }
       }
 
-      const P = state.pts, most = state.groupMode === 'city' ? 900 : 110;
-      const n = Math.min(allPts.length, most), step = (allPts.length - 1) / Math.max(1, n - 1);
+      const P = state.pts, most = state.groupMode === 'city' ? 900 : 110, zones = homeZones();
+      const cut = zones.length ? leaveOutHomes(allPts.map((k, i) => ({ m: latLonToMerc(P[k * 3], P[k * 3 + 1]), ts: P[k * 3 + 2], mode: allModes[i] })), zones) : null;
+      if (cut && cut.length < 2) return null; // all of it near home
+      const count = cut ? cut.length : allPts.length;
+      const n = Math.min(count, most), step = (count - 1) / Math.max(1, n - 1);
       const mxArr = new Float32Array(n);
       const myArr = new Float32Array(n);
       const tsArr = new Float64Array(n);
@@ -2999,15 +3104,15 @@
       let minX = Infinity, maxX = -Infinity, minY = 1, maxY = 0;
       let acc = 0, lap = 0;
       for (let i = 0; i < n; i++) {
-        const k = Math.min(allPts.length - 1, Math.round(i * step)), at = allPts[k] * 3;
-        const m = latLonToMerc(P[at], P[at + 1]);
+        const k = Math.min(count - 1, Math.round(i * step)), at = cut ? 0 : allPts[k] * 3;
+        const m = cut ? cut[k].m.slice() : latLonToMerc(P[at], P[at + 1]);
         // Over the Pacific the line goes on past the edge of the world map instead of back across it
         if (i > 0) lap -= Math.round(m[0] + lap - mxArr[i - 1]);
         m[0] += lap;
         mxArr[i] = m[0];
         myArr[i] = m[1];
-        tsArr[i] = P[at + 2];
-        modeArr[i] = allModes[k];
+        tsArr[i] = cut ? cut[k].ts : P[at + 2];
+        modeArr[i] = cut ? cut[k].mode : allModes[k];
         if (m[0] < minX) minX = m[0];
         if (m[0] > maxX) maxX = m[0];
         if (m[1] < minY) minY = m[1];
@@ -3328,6 +3433,11 @@
         const autoTitle = g.title || (firstC !== lastC ? `${firstC.split(',')[0]} → ${lastC.split(',')[0]}` : firstC);
         return buildTripObject(g.legs, autoTitle, TRIP_PALETTE[idx % TRIP_PALETTE.length]);
       });
+      if (state.trips.includes(null)) { // trips left out near home do not count in the video's figures either
+        state.trips = state.trips.filter(Boolean);
+        filtered = state.trips.flatMap((t) => t.legs);
+        if (!filtered.length) Object.assign(state.cam, { mx: 0.5, my: 0.4, zoom: 2 });
+      }
       alignWorld(state.trips);
 
       let totalKm = 0;
@@ -3458,6 +3568,7 @@
       if ($('kpiCountries')) $('kpiCountries').textContent = `${s.countries.length}`;
       if ($('kpiTopMode')) $('kpiTopMode').textContent = s.modes[0] ? `${s.modes[0].icon} ${s.modes[0].name}` : '—';
 
+      showHomeNote();
       showClimb(climbs && state.shownLegs.some((l) => climbs(l) && !Number.isFinite(l.gainM)) ? $('kpiClimbSub').textContent : '');
 
       if ($('cities3hBadge')) $('cities3hBadge').textContent = `${s.cities3h.length} highlighted`;
@@ -3925,6 +4036,8 @@
     function pickTileZ(zoom, lastZ) {
       return Math.abs(zoom - lastZ) > 0.68 ? Math.round(zoom) : lastZ;
     }
+    /* Year in Review uses the dark map in both themes */
+    const darkMap = () => state.mapMode === 'dark' || (state.review && state.hasData);
     const clampZ = (z) => Math.max(2, Math.min(16, z));
     /* By City shows tiles larger than one tile pixel per screen pixel, so street names are
        readable on dense screens and in video. In zoom levels; the same framing at any size. */
@@ -3970,7 +4083,7 @@
           this.part = document.createElement('canvas');
           this.part.width = this.part.height = n;
           this.partCtx = this.part.getContext('2d', { willReadFrequently: true });
-          this.theme = state.mapMode;
+          this.theme = darkMap() ? 'dark' : 'light';
         }
         this.partCtx.drawImage(img, 0, 0, n, n);
         const id = this.partCtx.getImageData(0, 0, n, n), d = id.data;
@@ -3985,9 +4098,9 @@
       },
       draw(targetCtx, W, H, cam) {
         if (!this.canvas) return;
-        const dark = state.mapMode === 'dark';
-        if (this.theme !== state.mapMode) {
-          this.theme = state.mapMode;
+        const dark = darkMap(), theme = dark ? 'dark' : 'light';
+        if (this.theme !== theme) {
+          this.theme = theme;
           this.ctx.globalCompositeOperation = 'source-in';
           this.ctx.fillStyle = this.TINT[this.theme];
           this.ctx.fillRect(0, 0, this.size, this.size);
@@ -4006,7 +4119,7 @@
     };
 
     function drawOSMTilesTo(targetCtx, W, H, cam, view3D) {
-      const dark = state.mapMode === 'dark';
+      const dark = darkMap();
       targetCtx.setTransform(1, 0, 0, 1, 0, 0);
       targetCtx.fillStyle = dark ? '#070e1a' : '#aad3df';
       targetCtx.fillRect(0, 0, W, H);
@@ -5050,7 +5163,7 @@
     }
 
     function drawCredit(W, H) {
-      const s = Math.min(W, H) / 360, dark = state.mapMode === 'dark';
+      const s = Math.min(W, H) / 360, dark = state.mapMode === 'dark' || (state.review && state.hasData);
       ctx.save();
       ctx.font = `600 ${7.5 * s}px ${FONT_FAM}`;
       ctx.textAlign = 'right';
@@ -5363,7 +5476,6 @@
       if (state.review) {
         const r = getReview();
         for (const sc of r.scenes) {
-          if (sc.name !== 'map' && sc.name !== 'longest') continue;
           const cam = reviewCam(sc.name, r, W, H), z = Math.round(cam.zoom - tileBoost(W, H));
           for (const more of [0, 0.1]) note({ ...cam, zoom: cam.zoom + more }, pickTileZ(cam.zoom + more - tileBoost(W, H), z), 0, Math.max(fromSec, sc.t0));
         }
@@ -5409,7 +5521,7 @@
       const badge = $('preloadBadge');
       const btn = $('btnPreload');
       state.preloading = true;
-      await tileMgr.preloadList(collectRouteTiles(canvas.width, canvas.height, state.curSec, plannedTo, LOOKAHEAD_MAX_TILES), state.mapMode === 'dark', (p) => {
+      await tileMgr.preloadList(collectRouteTiles(canvas.width, canvas.height, state.curSec, plannedTo, LOOKAHEAD_MAX_TILES), darkMap(), (p) => {
         if (run !== preloadRun || quiet) return;
         state.preloadPct = Math.round(p * 100);
         const busy = state.preloadPct < 100;
@@ -5584,14 +5696,22 @@
         const M = SimpleMP4Muxer;
         const totalDur = this.samples.reduce((s, x) => s + x.dur, 0) || this.timescale;
         const ftyp = M.box('ftyp', M.str('isom'), M.u32(512), M.str('isomiso2avc1mp41'));
-        const frames = this.samples.map(s => s.data);
-        const mdatHead = M.concat([M.u32(8 + frames.reduce((n, d) => n + d.length, 0)), M.str('mdat')]);
+        // One second of picture, then the same second of (silent) sound, and so on
+        const perSec = Math.max(1, Math.round(this.fps)), sec = totalDur / this.timescale, soundCount = Math.max(1, Math.ceil(sec * 44100 / 1024));
+        const vChunks = [], aChunks = [];
+        for (let i = 0; i < this.samples.length; i += perSec) vChunks.push(this.samples.slice(i, i + perSec).map((q) => q.data));
+        for (let k = 0, at = 0; k < vChunks.length; k++) { const to = k === vChunks.length - 1 ? soundCount : Math.min(soundCount, Math.round((k + 1) * 44100 / 1024)); aChunks.push(to - at); at = to; }
+        // A silent AAC-LC stereo frame
+        const HUSH = [0x21, 0x00, 0x49, 0x90, 0x02, 0x19, 0x00, 0x23, 0x80], sound = (n) => { const o = new Uint8Array(n * HUSH.length); for (let i = 0; i < o.length; i++) o[i] = HUSH[i % HUSH.length]; return o; };
+        const body = vChunks.flatMap((c, k) => [...c, sound(aChunks[k])]), bodyLen = body.reduce((n, d) => n + d.length, 0);
+        const mdatHead = M.concat([M.u32(8 + bodyLen), M.str('mdat')]);
+        const chunkMap = (counts) => { const e = []; counts.forEach((n, i) => { if (!i || n !== counts[i - 1]) e.push(M.u32(i + 1), M.u32(n), M.u32(1)); }); return M.fullBox('stsc', 0, 0, M.u32(e.length / 3), ...e); };
 
         const mvhd = M.fullBox('mvhd', 0, 0,
           M.u32(0), M.u32(0), M.u32(this.timescale), M.u32(totalDur),
           M.u32(0x00010000), M.u16(0x0100), new Uint8Array(10),
           M.u32(0x00010000), M.u32(0), M.u32(0), M.u32(0), M.u32(0x00010000), M.u32(0), M.u32(0), M.u32(0), M.u32(0x40000000),
-          new Uint8Array(24), M.u32(2)
+          new Uint8Array(24), M.u32(3)
         );
         const tkhd = M.fullBox('tkhd', 0, 3,
           M.u32(0), M.u32(0), M.u32(1), M.u32(0), M.u32(totalDur),
@@ -5620,21 +5740,38 @@
           avcCBox, colr
         );
         const stsd = M.fullBox('stsd', 0, 0, M.u32(1), avc1);
-        const sttsEntries = this.samples.map(s => M.concat([M.u32(1), M.u32(s.dur)]));
-        const stts = M.fullBox('stts', 0, 0, M.u32(this.samples.length), ...sttsEntries);
+        const runs = [];
+        for (const q of this.samples) { const r = runs[runs.length - 1]; if (r && r[1] === q.dur) r[0]++; else runs.push([1, q.dur]); }
+        const stts = M.fullBox('stts', 0, 0, M.u32(runs.length), ...runs.map((r) => M.concat([M.u32(r[0]), M.u32(r[1])])));
         const keyIndices = [];
         this.samples.forEach((s, i) => { if (s.isKey) keyIndices.push(M.u32(i + 1)); });
         const stss = M.fullBox('stss', 0, 0, M.u32(keyIndices.length), ...keyIndices);
-        const stsc = M.fullBox('stsc', 0, 0, M.u32(1), M.u32(1), M.u32(this.samples.length), M.u32(1));
+        const stsc = chunkMap(vChunks.map((c) => c.length));
         const stsz = M.fullBox('stsz', 0, 0, M.u32(0), M.u32(this.samples.length), ...this.samples.map(s => M.u32(s.data.length)));
-        const stco = M.fullBox('stco', 0, 0, M.u32(1), M.u32(ftyp.length + 8));
-
-        const stbl = M.box('stbl', stsd, stts, stss, stsc, stsz, stco);
-        const minf = M.box('minf', vmhd, dinf, stbl);
-        const mdia = M.box('mdia', mdhd, hdlr, minf);
-        const trak = M.box('trak', tkhd, mdia);
-        const moov = M.box('moov', mvhd, trak);
-        return [ftyp, mdatHead, ...frames, moov];
+        const soundDur = soundCount * 1024;
+        const esds = M.fullBox('esds', 0, 0, new Uint8Array([0x03, 25, 0, 2, 0, 0x04, 17, 0x40, 0x15, 0, 0, 0, 0, 0, 0x7d, 0, 0, 0, 0x7d, 0, 0x05, 2, 0x12, 0x10, 0x06, 1, 2]));
+        const mp4a = M.box('mp4a', new Uint8Array(6), M.u16(1), new Uint8Array(8), M.u16(2), M.u16(16), M.u32(0), M.u32(44100 * 65536), esds);
+        const moovAt = (start) => { // 'start' is where the first picture lies in the file
+          const vAt = [], aAt = [];
+          let o = start;
+          vChunks.forEach((c, k) => { vAt.push(M.u32(o)); o += c.reduce((n, d) => n + d.length, 0); aAt.push(M.u32(o)); o += aChunks[k] * HUSH.length; });
+          const video = M.box('trak', tkhd, M.box('mdia', mdhd, hdlr, M.box('minf', vmhd, dinf, M.box('stbl', stsd, stts, stss, stsc, stsz, M.fullBox('stco', 0, 0, M.u32(vAt.length), ...vAt)))));
+          const audio = M.box('trak',
+            M.fullBox('tkhd', 0, 3, M.u32(0), M.u32(0), M.u32(2), M.u32(0), M.u32(Math.round(soundDur / 44100 * this.timescale)), new Uint8Array(8), M.u16(0), M.u16(1), M.u16(0x0100), M.u16(0),
+              M.u32(0x00010000), M.u32(0), M.u32(0), M.u32(0), M.u32(0x00010000), M.u32(0), M.u32(0), M.u32(0), M.u32(0x40000000), M.u32(0), M.u32(0)),
+            M.box('mdia',
+              M.fullBox('mdhd', 0, 0, M.u32(0), M.u32(0), M.u32(44100), M.u32(soundDur), M.u16(0x55c4), M.u16(0)),
+              M.fullBox('hdlr', 0, 0, M.u32(0), M.str('soun'), new Uint8Array(12), M.str('SoundHandler\0')),
+              M.box('minf', M.fullBox('smhd', 0, 0, M.u32(0)), dinf, M.box('stbl',
+                M.fullBox('stsd', 0, 0, M.u32(1), mp4a),
+                M.fullBox('stts', 0, 0, M.u32(1), M.u32(soundCount), M.u32(1024)),
+                chunkMap(aChunks),
+                M.fullBox('stsz', 0, 0, M.u32(HUSH.length), M.u32(soundCount)),
+                M.fullBox('stco', 0, 0, M.u32(aAt.length), ...aAt)))));
+          return M.box('moov', mvhd, video, audio);
+        };
+        const moov = moovAt(ftyp.length + moovAt(0).length + 8);
+        return [ftyp, moov, mdatHead, ...body];
       }
     }
 
@@ -5672,12 +5809,13 @@
     }
 
     /* H.264 settings for a video size, or null. Falls back to 30 frames a second where 60 is too much. */
-    async function findLargeEncoder(width, height, fps) {
+    async function findLargeEncoder(width, height, fps, most) {
       if (typeof VideoEncoder !== 'function' || typeof VideoFrame !== 'function') return null;
       const short = Math.min(width, height);
       for (const framerate of fps === 60 ? [60, 30] : [30]) {
-        const bitrate = (short >= 2160 ? 36_000_000 : short >= 1440 ? 18_000_000 : 12_000_000) * (framerate === 60 ? 1.5 : 1);
-        for (const codec of ['avc1.640034', 'avc1.640033', 'avc1.4d0034', 'avc1.42e034']) {
+        const bitrate = Math.min(most || Infinity, (short >= 2160 ? 36_000_000 : short >= 1440 ? 18_000_000 : 12_000_000) * (framerate === 60 ? 1.5 : 1));
+        // Phones and social apps play Full HD at level 4; the higher levels are for 2K and 4K
+        for (const codec of [...(short <= 1088 ? [...(framerate === 30 ? ['avc1.640028'] : []), 'avc1.64002a', 'avc1.4d002a', 'avc1.42e02a'] : []), 'avc1.640034', 'avc1.640033', 'avc1.4d0034', 'avc1.42e034']) {
           const config = { codec, width, height, bitrate, framerate, avc: { format: 'avc' } };
           try {
             const res = await VideoEncoder.isConfigSupported(config);
@@ -5689,19 +5827,19 @@
     }
     /* The browser can take half a second to answer, and holds up whoever asked. So a worker asks, once per size. */
     const encoderAnswers = new Map();
-    function askEncoder(width, height, fps) {
-      const key = `${width}x${height}@${fps}`;
+    function askEncoder(width, height, fps, most = 0) {
+      const key = `${width}x${height}@${fps}/${most}`;
       if (!encoderAnswers.has(key)) {
         encoderAnswers.set(key, new Promise((resolve) => {
           let w = null, url = '', done = false;
           const finish = (config) => { if (done) return; done = true; if (w) w.terminate(); URL.revokeObjectURL(url); resolve(config); };
-          const here = () => { if (!done) findLargeEncoder(width, height, fps).then(finish); };
+          const here = () => { if (!done) findLargeEncoder(width, height, fps, most).then(finish); };
           try {
             url = URL.createObjectURL(new Blob([`${findLargeEncoder}\nonmessage = async (e) => postMessage(typeof VideoEncoder === 'function' ? { config: await findLargeEncoder(...e.data) } : {});`], { type: 'text/javascript' }));
             w = new Worker(url);
             w.onmessage = (e) => { if ('config' in e.data) finish(e.data.config); else here(); };
             w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); here(); };
-            w.postMessage([width, height, fps]);
+            w.postMessage([width, height, fps, most]);
           } catch (_) { here(); }
         }));
       }
@@ -5763,10 +5901,23 @@
       }
     }
 
+    /* A phone that goes to sleep stops the video halfway. The browser drops this when the page is hidden, so it is asked for again. */
+    let awake = null;
+    async function keepAwake() {
+      if (!state.exporting || document.hidden || !navigator.wakeLock || (awake && !awake.released)) return;
+      try {
+        const lock = await navigator.wakeLock.request('screen');
+        if (state.exporting && (!awake || awake.released)) awake = lock; else lock.release();
+      } catch (_) {} // low battery, or not allowed: the video is made all the same
+    }
+    function letSleep() { if (awake) awake.release().catch(() => {}); awake = null; }
+    document.addEventListener('visibilitychange', keepAwake);
+
     async function exportMp4Video() {
       if (!state.hasData || !state.trips.length || state.exporting) return;
       state.exporting = true;
       state.exportAbort = false;
+      keepAwake();
       state.playing = false;
       const look = videoLook(), trips = state.trips;
       if ($('btnPlayPause')) $('btnPlayPause').textContent = 'Play';
@@ -5778,7 +5929,10 @@
       if ($('exportProgText')) $('exportProgText').textContent = 'Preloading map tiles...';
       await Promise.race([fontReady, new Promise((r) => setTimeout(r, 3000))]);
 
-      const [rw, rh] = ($('resSelect') ? $('resSelect').value : '1080x1920').split('x').map(Number);
+      let [rw, rh] = ($('resSelect') ? $('resSelect').value : '1080x1920').split('x').map(Number);
+      // A copy for other apps stays under the browsers' 50 MB limit for sharing
+      const forApps = !!state.shareNext, most = forApps ? Math.floor(Math.min(9_000_000, 38e6 * 8 / state.durationSec)) : 0, rate = state.targetFps === 60 && !forApps ? 60 : 30;
+      if (forApps && Math.min(rw, rh) > 1080) { const k = 1080 / Math.min(rw, rh); rw = Math.round(rw * k); rh = Math.round(rh * k); }
       const W = rw % 2 === 0 ? rw : rw + 1;
       const H = rh % 2 === 0 ? rh : rh + 1;
       const prevW = canvas.width, prevH = canvas.height;
@@ -5789,11 +5943,11 @@
         await Promise.race([climbReady, new Promise((r) => setTimeout(r, 6000))]);
         climbHurry = false;
         const short = Math.min(W, H), large = short >= 1440;
-        const largeEnc = await askEncoder(W, H, state.targetFps === 60 ? 60 : 30);
+        const largeEnc = await askEncoder(W, H, rate, most);
         if (large && !largeEnc) throw new Error('this device cannot make a video this large. Please choose a smaller size.');
         if (state.viewMode === '3d') mapBuf.width = mapBuf.height = short >= 1000
           ? Math.max(MAP_BUF_EXPORT, MAP_BUF_PREVIEW, large ? Math.min(MAP_BUF_LIMIT, short >= 2160 ? 6144 : 4096) : 0) : MAP_BUF_EXPORT;
-        await tileMgr.preloadList(collectRouteTiles(W, H, 0, state.durationSec, EXPORT_MAX_TILES), state.mapMode === 'dark', (p) => {
+        await tileMgr.preloadList(collectRouteTiles(W, H, 0, state.durationSec, EXPORT_MAX_TILES), darkMap(), (p) => {
           if ($('exportProgFill')) $('exportProgFill').style.width = `${Math.round(p * 18)}%`;
           if ($('exportProgText')) $('exportProgText').textContent = `Preloading map tiles (${Math.round(p * 100)}%)...`;
         }, () => state.exportAbort);
@@ -5805,7 +5959,7 @@
         glTexSize = 0;
         state.camInit = false;
 
-        const fps = state.targetFps === 60 ? 60 : 30;
+        const fps = rate;
         const totalFrames = Math.round(state.durationSec * fps);
         let mp4Blob = null;
         let encoderLabel = '';
@@ -5829,7 +5983,7 @@
             if ($('exportProgText')) $('exportProgText').textContent = 'Recording native MP4 stream...';
             const stream = canvas.captureStream(fps);
             const track = stream.getVideoTracks()[0];
-            const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000 });
+            const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: most || 12_000_000 });
             const chunks = [];
             rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
             const stopped = new Promise(res => { rec.onstop = res; });
@@ -5868,7 +6022,7 @@
           let chosenCodec = null;
           for (const c of codecs) {
             try {
-              const sup = await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: 12_000_000, framerate: fps });
+              const sup = await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: most || 12_000_000, framerate: fps });
               if (sup && sup.supported) { chosenCodec = c; break; }
             } catch (_) {}
           }
@@ -5884,7 +6038,7 @@
               },
               error: (e) => { encErr = e; }
             });
-            encoder.configure({ codec: chosenCodec, width: W, height: H, bitrate: 12_000_000, framerate: fps, avc: { format: 'avc' } });
+            encoder.configure({ codec: chosenCodec, width: W, height: H, bitrate: most || 12_000_000, framerate: fps, avc: { format: 'avc' } });
 
             for (let f = 0; f < totalFrames; f++) {
               if (encErr) throw encErr;
@@ -5927,6 +6081,7 @@
         }
       } finally {
         state.exporting = false;
+        letSleep();
         climbHurry = false;
         canvas.width = prevW;
         canvas.height = prevH;
@@ -6018,6 +6173,13 @@
     }
     if ($('btnChangeFile')) $('btnChangeFile').addEventListener('click', () => { if ($('uploadBar')) $('uploadBar').classList.remove('collapsed'); });
     if ($('btnSampleTrip')) $('btnSampleTrip').addEventListener('click', loadRandomTrip);
+
+    const privacyBox = $('privacyDialog');
+    if (privacyBox && privacyBox.showModal) {
+      $('btnPrivacy').addEventListener('click', () => privacyBox.showModal());
+      $('btnPrivacyClose').addEventListener('click', () => privacyBox.close());
+      privacyBox.addEventListener('click', (e) => { if (e.target === privacyBox) privacyBox.close(); });
+    }
 
     const guide = $('guideDialog');
     if (guide && guide.showModal) {
@@ -6200,6 +6362,19 @@
       });
     }
 
+    if ($('hideHome')) {
+      $('hideHome').addEventListener('change', (e) => {
+        if (state.exporting) { e.target.checked = state.hideHome; return; }
+        state.hideHome = e.target.checked;
+        saveSetting('hideHome', state.hideHome);
+        // A video made before this choice must not be shared by mistake
+        state.lastMp4Blob = null;
+        $('mp4PreviewVideo').pause();
+        $('mp4ReadyBox').classList.remove('show');
+        if (state.hasData) rebuildTimeline(false);
+        showHomeNote();
+      });
+    }
     if ($('btnExportMp4')) $('btnExportMp4').addEventListener('click', exportMp4Video);
     if ($('btnCancelExport')) $('btnCancelExport').addEventListener('click', () => { state.exportAbort = true; });
     if ($('btnPreviewMp4')) {
@@ -6223,17 +6398,20 @@
     let sharedLook = '', sharedTrips = null, savedBlob = null;
     const videoLook = () => [state.ratio, state.units, state.mapMode, state.viewMode, state.camMode, state.durationSec, state.targetFps,
       state.tiltDeg, state.autoOrbit, state.selectedYear, state.modeFilter, state.review, photoRev, state.summary.gainM, $('resSelect') ? $('resSelect').value : ''].join('|');
+    const SHARE_LIMIT = 48 * 1024 * 1024; // browsers refuse to share files over 50 MB
+    const onPhone = () => matchMedia('(pointer: coarse)').matches;
     function shareFile() {
-      if (!state.lastMp4Blob || typeof File !== 'function' || !navigator.share || !navigator.canShare) return null;
-      const file = new File([state.lastMp4Blob], 'rovelog.mp4', { type: 'video/mp4' });
+      if (!state.lastMp4Blob || state.lastMp4Blob.size > SHARE_LIMIT || typeof File !== 'function' || !navigator.share || !navigator.canShare) return null;
+      const file = new File([state.lastMp4Blob], 'rovelog.mp4', { type: 'video/mp4', lastModified: Date.now() });
       try { return navigator.canShare({ files: [file] }) ? file : null; } catch (_) { return null; }
     }
     function openShareBox(note) {
-      const sheet = !!shareFile();
+      const sheet = !!shareFile(), phone = onPhone();
       $('shareSheetPart').style.display = sheet ? '' : 'none';
+      $('shareSavePart').style.display = phone ? '' : 'none';
       // Phones with a share sheet do not need the sites
-      $('shareSitesPart').style.display = sheet && !note && matchMedia('(pointer: coarse)').matches ? 'none' : '';
-      $('shareStatus').textContent = note || '';
+      $('shareSitesPart').style.display = sheet && !note && phone ? 'none' : '';
+      $('shareStatus').textContent = note || (phone && !sheet ? 'This browser cannot hand videos to other apps. Open this page in Chrome or Safari, or save the video.' : '');
       if (!shareBox.open) shareBox.showModal();
     }
     async function openShareSheet() {
@@ -6244,24 +6422,33 @@
         if (shareBox.open) shareBox.close();
       } catch (err) {
         if (err && err.name === 'AbortError') return; // closed by the user
-        openShareBox('The app list could not be opened here. Open a site below instead.');
+        openShareBox(onPhone() ? 'The app list could not be opened. Save the video, then add it from inside the app.' : 'The app list could not be opened here. Open a site below instead.');
       }
     }
+    /* Shares the video on hand if it still fits, else makes a copy the apps accept */
+    async function shareVideo() {
+      if (state.exporting) return;
+      if (!state.hasData || !state.trips.length) { showError('There are no trips to share. Change the filters or load a file first.'); return; }
+      const current = state.lastMp4Blob && sharedLook === videoLook() && sharedTrips === state.trips;
+      if (current && (!onPhone() || state.lastMp4Blob.size <= SHARE_LIMIT)) {
+        if (onPhone() && shareFile() && !shareBox.open) openShareSheet(); else openShareBox();
+        return;
+      }
+      const before = state.lastMp4Blob;
+      state.shareNext = true;
+      try { await exportMp4Video(); } finally { state.shareNext = false; }
+      if (state.lastMp4Blob && state.lastMp4Blob !== before) openShareBox();
+    }
     if (shareBox && shareBox.showModal && $('btnShareVideo')) {
-      $('btnShareVideo').addEventListener('click', async () => {
-        if (state.exporting) return;
-        if (!state.hasData || !state.trips.length) { showError('There are no trips to share. Change the filters or load a file first.'); return; }
-        if (state.lastMp4Blob && sharedLook === videoLook() && sharedTrips === state.trips) {
-          if (matchMedia('(pointer: coarse)').matches) openShareSheet(); else openShareBox();
-          return;
-        }
-        const before = state.lastMp4Blob;
-        state.shareNext = true;
-        try { await exportMp4Video(); } finally { state.shareNext = false; }
-        if (state.lastMp4Blob && state.lastMp4Blob !== before) openShareBox();
-      });
+      $('btnShareVideo').addEventListener('click', shareVideo);
       $('btnShareSheet').addEventListener('click', openShareSheet);
       $('btnShareClose').addEventListener('click', () => shareBox.close());
+      $('btnShareSave').addEventListener('click', () => {
+        if (!state.lastMp4Blob) return;
+        savedBlob = state.lastMp4Blob;
+        $('btnDownloadMp4').click();
+        $('shareStatus').textContent = 'rovelog.mp4 is in your downloads. Open your app, start a story or post, and pick it.';
+      });
       shareBox.addEventListener('click', (e) => { if (e.target === shareBox) shareBox.close(); });
       $('shareSites').addEventListener('click', (e) => {
         const site = e.target.closest('a');
@@ -6269,7 +6456,7 @@
         if (savedBlob !== state.lastMp4Blob) { savedBlob = state.lastMp4Blob; $('btnDownloadMp4').click(); }
         $('shareStatus').textContent = `rovelog.mp4 is in your downloads. Add it to your post or chat on ${site.textContent}.`;
       });
-      if ($('btnShareMp4')) $('btnShareMp4').addEventListener('click', () => { if (state.lastMp4Blob) openShareBox(); });
+      if ($('btnShareMp4')) $('btnShareMp4').addEventListener('click', shareVideo);
     }
 
     function updateSubModeUI() {
@@ -7676,9 +7863,40 @@
     }
     const tripBox = $('tripDialog');
     let tripJob = 0;
+    /* Every part of the trip follows "Travel by" until it gets a transport of its own */
+    let tripLegs = [];
+    const legMode = (i) => (tripLegs[i] && tripLegs[i].own) || $('tripMode').value;
+    function syncLegs() {
+      const names = splitStops($('tripStops').value).slice(0, MAX_STOPS), old = tripLegs;
+      tripLegs = names.slice(1).map((to, i) => ({ from: names[i], to, own: '' }));
+      // A corrected name keeps its choice by position; an added or removed place, by the names on both sides
+      const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+      if (tripLegs.length < 2) { /* one part: the choice above is the only one */ }
+      else if (old.length === tripLegs.length) tripLegs.forEach((l, i) => { if (same(l.from, old[i].from) || same(l.to, old[i].to)) l.own = old[i].own; });
+      else {
+        const left = old.slice();
+        for (const l of tripLegs) {
+          const k = left.findIndex((o) => same(o.from, l.from) && same(o.to, l.to));
+          if (k >= 0) l.own = left.splice(k, 1)[0].own;
+        }
+      }
+      $('tripLegs').hidden = tripLegs.length < 2;
+      $('tripLegList').replaceChildren(...tripLegs.map((l, i) => {
+        const row = document.createElement('li'), name = document.createElement('span'), pick = $('tripMode').cloneNode(true);
+        pick.removeAttribute('id');
+        pick.value = legMode(i);
+        name.textContent = `${l.from} → ${l.to}`;
+        pick.setAttribute('aria-label', `Travel from ${l.from} to ${l.to} by`);
+        pick.addEventListener('change', () => { l.own = pick.value === $('tripMode').value ? '' : pick.value; });
+        row.append(name, pick);
+        return row;
+      }));
+    }
     async function buildTypedTrip() {
       const job = ++tripJob, say = (t) => { if (job === tripJob) $('tripStatus').textContent = t; };
-      const names = splitStops($('tripStops').value), how = TRAVEL[$('tripMode').value] || TRAVEL.car;
+      const names = splitStops($('tripStops').value);
+      syncLegs();
+      const hows = tripLegs.map((_, i) => TRAVEL[legMode(i)] || TRAVEL.car);
       if (names.length < 2) { say('Type at least two places, for example: Delhi → Manali → Leh'); return; }
       if (names.length > MAX_STOPS) { say(`${MAX_STOPS} places at most, please.`); return; }
       $('btnTripMake').disabled = true;
@@ -7702,10 +7920,10 @@
         const day = Date.parse(`${$('tripStart').value || new Date().toISOString().slice(0, 10)}T00:00:00Z`) - off * 60000, nights = Math.max(0, Math.min(30, parseInt($('tripNights').value, 10) || 0));
         const at = (lat, lon) => `${lat.toFixed(5)}°, ${lon.toFixed(5)}°`, segs = [];
         const stay = (p, a, b) => segs.push({ startTime: iso(a), endTime: iso(b), visit: { topCandidate: { placeLocation: { latLng: at(p.lat, p.lon) } } } });
-        let t = day, guess = false, asked = 0;
+        let t = day, guess = false, lost = false, asked = 0;
         stay(stops[0], t, t += 8 * HOUR);
         for (let i = 1; i < stops.length; i++) {
-          const a = stops[i - 1], b = stops[i];
+          const a = stops[i - 1], b = stops[i], how = hows[i - 1];
           let road = null;
           if (how[3]) {
             say(`Finding the road from ${a.name} to ${b.name}...`);
@@ -7715,7 +7933,8 @@
             road = await findRoad(a, b, how[3]);
             if (job !== tripJob) return;
           }
-          if (!road && how[0] !== 'FLYING') guess = true;
+          if (!road && how[3]) lost = true;
+          else if (!road && how[0] !== 'FLYING') guess = true;
           const km = road ? road.km : haversineKm(a.lat, a.lon, b.lat, b.lon) * how[2], pts = road ? road.pts : drawnLine(a, b, i), ms = km / how[1] * HOUR;
           const run = [0];
           for (let k = 1; k < pts.length; k++) run.push(run[k - 1] + haversineKm(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]));
@@ -7733,7 +7952,7 @@
         if ($('groupSelect')) $('groupSelect').value = 'trips';
         updateSubModeUI();
         await loadTravelFiles([{ name: stops.map((p) => p.name).join(' → '), text: JSON.stringify({ semanticSegments: segs }) }], false,
-          { kind: 'typed', extra, note: guess ? (how[3] ? 'some roads were not found, so distances are estimated' : 'distances are estimated') : '' });
+          { kind: 'typed', extra, note: lost ? 'some roads were not found, so distances are estimated' : guess ? `${hows.every((h) => !h[3]) ? '' : 'some '}distances are estimated` : '' });
         if (job !== tripJob || state.source !== 'typed') { say('This trip could not be made. Please check the places.'); return; }
         say('');
         tripBox.close();
@@ -7747,9 +7966,12 @@
         if (state.isSample) clearTrips();
         if (!$('tripStart').value) { const d = new Date(); $('tripStart').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
         $('tripStatus').textContent = '';
+        syncLegs();
         tripBox.showModal();
         $('tripStops').focus();
       }));
+      $('tripStops').addEventListener('input', syncLegs);
+      $('tripMode').addEventListener('change', syncLegs);
       $('btnTripMake').addEventListener('click', buildTypedTrip);
       $('btnTripClose').addEventListener('click', () => tripBox.close());
       tripBox.addEventListener('close', () => { tripJob++; $('btnTripMake').disabled = false; });
@@ -7760,9 +7982,44 @@
        18. YEAR IN REVIEW
        Its own video, made of scenes that share out the chosen length. Preview, export and share work as for the route.
     ========================================================================= */
+    /* Each slide has its own colours: background from and to, two soft lights, and the trail's two ends.
+       Clean colours lead; the dark map only hints through them, in both themes. */
+    const REVIEW_BASE = {
+      ink: '#ffffff', soft: 'rgba(255, 255, 255, 0.90)', rule: 'rgba(255, 255, 255, 0.20)', bar: 'rgba(255, 255, 255, 0.30)', contour: 'rgba(255, 255, 255, 0.08)',
+      many: ['#ffb703', '#4cc9f0', '#8fd16a', '#ff8544', '#4fd1c5', '#e9d8a6']
+    };
     const REVIEW_COLORS = {
-      dark: { sky: ['#062a4d', '#0b8fd0'], green: ['#053b33', '#0c9a72'], sun: ['#6b2410', '#e8772e'], rose: ['#4a0d2b', '#d43d64'], night: ['#070d18', '#16315a'], ink: '#ffffff' },
-      light: { sky: ['#fdfbf4', '#a5dcfb'], green: ['#fdfbf4', '#a3e6c8'], sun: ['#fdfbf4', '#fbcf96'], rose: ['#fdfbf4', '#f8b9c6'], night: ['#fdfbf4', '#cfe3f3'], ink: '#06152a' }
+      dark: {
+        intro: ['#07305c', '#0f80c8', '110, 200, 255', '20, 100, 190', '#8fd6ff', '#ffffff'],
+        distance: ['#0a4034', '#0f8f65', '170, 240, 170', '10, 110, 100', '#b9f5c8', '#ffe08a'],
+        map: ['#0a1424', '#16305a', '70, 140, 220', '30, 70, 140', '#38bdf8', '#a5e3ff'],
+        cities: ['#063e4a', '#0d818d', '110, 230, 225', '10, 100, 130', '#a5f3ee', '#ffd37a'],
+        longest: ['#642609', '#cf6124', '255, 190, 110', '170, 60, 20', '#ffd9a0', '#ffffff'],
+        place: ['#28370f', '#718a22', '220, 235, 120', '90, 130, 40', '#eaf58c', '#ffd37a'],
+        modes: ['#182130', '#3f536c', '150, 190, 230', '60, 100, 150', '#ffb703', '#4cc9f0'],
+        months: ['#523105', '#b3730f', '255, 220, 120', '150, 80, 10', '#ffe08a', '#ffffff'],
+        climb: ['#142d4b', '#4577a8', '190, 225, 255', '50, 100, 160', '#cfe8ff', '#ffffff'],
+        photos: ['#0f312c', '#297463', '150, 225, 200', '30, 110, 100', '#a8ead2', '#ffdc85'],
+        finale: ['#07162e', '#1c427e', '90, 160, 255', '30, 80, 170', '#7cc4ff', '#ffffff']
+      },
+      light: {
+        intro: ['#2f74b5', '#55a9e2', '190, 230, 255', '80, 150, 220', '#d9f0ff', '#ffffff'],
+        distance: ['#33866a', '#55b58d', '215, 250, 200', '60, 160, 140', '#e2fbd9', '#fff0bd'],
+        map: ['#456388', '#6d8fb8', '180, 215, 250', '100, 140, 190', '#d2ecff', '#ffffff'],
+        cities: ['#26818e', '#4bb0bb', '190, 245, 240', '60, 150, 175', '#d8fbf8', '#ffe6ac'],
+        longest: ['#b85a2c', '#e58c52', '255, 220, 165', '215, 110, 60', '#ffecca', '#ffffff'],
+        place: ['#6c812c', '#9bb24e', '240, 248, 170', '140, 170, 80', '#f8fcc4', '#ffe9b5'],
+        modes: ['#4c5f76', '#74879e', '205, 225, 245', '110, 145, 185', '#ffd166', '#a6e4fa'],
+        months: ['#ad751b', '#d89f3b', '255, 238, 175', '205, 135, 50', '#fff0bd', '#ffffff'],
+        climb: ['#4676a5', '#73a8d3', '220, 240, 255', '100, 150, 200', '#e5f3ff', '#ffffff'],
+        photos: ['#3b8072', '#62ab99', '205, 245, 230', '80, 160, 145', '#d8f7ec', '#fff0bd'],
+        finale: ['#2f5088', '#587ebd', '180, 210, 255', '80, 120, 200', '#cfe4ff', '#ffffff']
+      }
+    };
+    const hexA = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
+    const reviewColors = (name, dark) => {
+      const all = REVIEW_COLORS[dark ? 'dark' : 'light'], [from, to, lightA, lightB, accent, accent2] = all[name] || all.intro;
+      return { ...REVIEW_BASE, from, to, lightA, lightB, accent, accent2, veil: from, glow: hexA(accent, 0.24) };
     };
     const yearText = () => {
       if (state.selectedYear !== 'all') return state.selectedYear;
@@ -7802,11 +8059,23 @@
       const scenes = plan.map(([name, w, color]) => { const sec = w / all * state.durationSec; t += sec; return { name, color, t0: t - sec, sec }; });
       return (reviewCache = { ...d, trips, key, scenes });
     }
-    /* The longest trip sits a little higher, above its ticket */
+    /* Slides that show the route on the map, and where it sits beside their words; the others have the map as a faint background */
+    const REVIEW_MAPS = new Set(['intro', 'map', 'cities', 'longest', 'place', 'finale']);
+    function frameCam(box, W, H, x0, y0, x1, y1) {
+      const cam = computeTargetCam(box, x1 - x0, y1 - y0, true);
+      cam.zoom += 0.45; // closer than the summary of the route video
+      const px = 2 ** cam.zoom * TILE_SIZE;
+      return { ...cam, mx: cam.mx - ((x0 + x1) / 2 - W / 2) / px, my: cam.my - ((y0 + y1) / 2 - H / 2) / px };
+    }
     const reviewCam = (name, r, W, H) => {
-      const cam = computeTargetCam(name === 'map' ? getGlobalBbox() : r.longest.bbox, W, H, true);
-      const zoom = cam.zoom - (name === 'map' ? 0.1 : 0.4);
-      return { ...cam, zoom, my: cam.my + (name === 'map' ? 0 : H * 0.11 / (2 ** zoom * TILE_SIZE)) };
+      const wide = W > H, s = Math.min(W, H) / 360;
+      if (name === 'cities') return wide ? frameCam(getGlobalBbox(), W, H, W * 0.46, 0, W, H) : frameCam(getGlobalBbox(), W, H, 0, H * 0.15, W, H * 0.54);
+      if (name === 'longest') return frameCam(r.longest.bbox, W, H, 0, 62 * s, W, H - 150 * s);
+      if (name === 'place') {
+        const zoom = 11.2 + Math.log2(Math.min(W, H) / 1080), px = 2 ** zoom * TILE_SIZE;
+        return { mx: r.top.mx, my: r.top.my + H * (wide ? 0.10 : 0.08) / px, zoom };
+      }
+      return frameCam(getGlobalBbox(), W, H, 0, 70 * s, W, H - 70 * s);
     };
     /* Largest size up to the wanted one at which the text fits */
     function fitText(text, x, y, maxW, size, weight) {
@@ -7816,20 +8085,18 @@
       ctx.fillText(text, x, y);
     }
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
-    /* Fast in, a little too far, then back */
-    const popIn = (v) => { const q = clamp01(v) - 1; return 1 + 2.2 * q * q * q + 1.2 * q * q; };
 
-    /* The big S behind the words, as points with their distance, so a vehicle can follow it */
+    /* A fine S-shaped trail between two heights, as points with their distance, so a vehicle can follow it */
     let sRoadCache = { key: '' };
-    function sRoad(W, H, flip) {
-      const key = `${W}x${H}|${flip}`;
+    function sRoad(W, y0, y1, flip) {
+      const key = `${W}|${y0}|${y1}|${flip}`;
       if (sRoadCache.key === key) return sRoadCache;
-      const x = W / 2, f = flip, P = [
-        [[x - f * W * 0.66, H * 0.90], [x + f * W * 0.75, H * 0.98], [x + f * W * 0.55, H * 0.55], [x, H * 0.5]],
-        [[x, H * 0.5], [x - f * W * 0.6, H * 0.44], [x - f * W * 0.5, H * 0.04], [x + f * W * 0.66, H * 0.12]]];
+      const x = W / 2, f = flip, h = y1 - y0, mid = y0 + h * 0.5, P = [
+        [[x - f * W * 0.56, y1], [x + f * W * 0.60, y1 + h * 0.06], [x + f * W * 0.52, mid + h * 0.05], [x, mid]],
+        [[x, mid], [x - f * W * 0.52, mid - h * 0.05], [x - f * W * 0.60, y0 - h * 0.06], [x + f * W * 0.56, y0]]];
       const pts = [];
-      for (const c of P) for (let i = pts.length ? 1 : 0; i <= 60; i++) {
-        const t = i / 60, u = 1 - t, at = (k) => u * u * u * c[0][k] + 3 * u * u * t * c[1][k] + 3 * u * t * t * c[2][k] + t * t * t * c[3][k];
+      for (const c of P) for (let i = pts.length ? 1 : 0; i <= 80; i++) {
+        const t = i / 80, u = 1 - t, at = (k) => u * u * u * c[0][k] + 3 * u * u * t * c[1][k] + 3 * u * t * t * c[2][k] + t * t * t * c[3][k];
         pts.push([at(0), at(1)]);
       }
       const run = [0];
@@ -7844,526 +8111,463 @@
       return (sRoadCache = { key, pts, len, at });
     }
 
-    /* Vehicles seen from above, nose to the right, about 40 units long */
-    function drawVehicle(mode, x, y, angle, k, dark, clock) {
-      const body = dark ? '#ffffff' : '#0272ab', glass = dark ? '#0b2a4a' : '#e3f4ff', trim = '#38bdf8', sun = '#ffd166', rubber = '#06152a';
-      const box = (bx, by, w, h, r, fill) => { ctx.fillStyle = fill; rRect(ctx, bx, by, w, h, r); ctx.fill(); };
-      const oval = (cx, cy, rx, ry, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
-      const shape = (path, fill) => { ctx.fillStyle = fill; ctx.fill(new Path2D(path)); };
+    /* The usual transport signs on a 24-unit square, in the order of MODES. fill, then rings drawn as lines.
+       'turn' follows the direction of travel, 'side' faces left or right. Shapes: Material Icons, Apache 2.0; motorcycle: own. */
+    const VEHICLES = [
+      { d: 'M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z' },
+      { d: 'M3.4 10.2H10L11.6 8.6H15.6L14.3 6.3H11.9V4.6H15.3L16.1 6.1L18.8 5.2V8.2L17.2 8.7L20 13.6H18.2L16.6 10.8C14.7 12 13.9 13.9 14 16H9.8C9.7 13.3 7.6 11.6 5 11.6H3.4Z', rings: 'M8.4 16.4A3.4 3.4 0 1 1 1.6 16.4A3.4 3.4 0 1 1 8.4 16.4ZM22.4 16.4A3.4 3.4 0 1 1 15.6 16.4A3.4 3.4 0 1 1 22.4 16.4Z', side: true },
+      { d: 'M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm5.8-10l2.4-2.4.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.6-1.6-.6s-1.1.2-1.4.6L7.8 8.4c-.4.4-.6.9-.6 1.4 0 .6.2 1.1.6 1.4L11 14v5h2v-6.2l-2.2-2.3zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z', side: true },
+      { d: 'M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7', side: true },
+      { d: 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z', turn: true },
+      { d: 'M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z' },
+      { d: 'M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z' },
+      { d: 'M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L20 10.62V6c0-1.1-.9-2-2-2h-3V1H9v3H6c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.15.52-.06.78L3.95 19zM6 6h12v3.97L12 8 6 9.97V6z' },
+      { d: 'M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z' }
+    ].map((v) => ({ ...v, body: new Path2D(v.d), wheels: v.rings ? new Path2D(v.rings) : null }));
+    /* halo keeps a sign readable on top of its trail */
+    function drawVehicle(mode, x, y, angle, s, size = 11, color = '#ffffff', halo = 'rgba(6, 16, 30, 0.80)') {
+      const v = VEHICLES[mode] || VEHICLES[8], k = size * s / 24;
       ctx.save();
       ctx.translate(x, y);
-      ctx.save();
-      ctx.translate(0, (mode === 4 ? 9 : 3) * k); // shadow on the ground; a plane is higher up
-      ctx.rotate(angle);
+      if (v.turn) ctx.rotate(angle + Math.PI / 2);
+      else if (v.side && Math.cos(angle) < -0.01) ctx.scale(-1, 1);
       ctx.scale(k, k);
-      oval(0, 0, mode === 6 ? 27 : mode === 5 ? 15 : 20, mode === 4 ? 13 : mode === 1 || mode === 2 || mode === 3 ? 6 : 11, 'rgba(3, 8, 18, 0.26)');
-      ctx.restore();
-      ctx.rotate(angle);
-      ctx.scale(k, k);
-      if (mode === 0) {
-        for (const wx of [-12, 8]) for (const wy of [-11, 8]) box(wx, wy, 7, 3, 1.2, rubber);
-        box(-19, -9.5, 38, 19, 6.5, body);
-        shape('M5 -7.5Q11 0 5 7.5L1 6V-6Z', glass);
-        shape('M-11 -6.5Q-14 0 -11 6.5L-8 5V-5Z', glass);
-        box(-7, -6, 7.5, 12, 2, trim);
-        box(16, -8, 3, 4, 1.4, sun); box(16, 4, 3, 4, 1.4, sun);
-      } else if (mode === 6) {
-        for (const wx of [-19, 12]) for (const wy of [-12, 9]) box(wx, wy, 8, 3, 1.2, rubber);
-        box(-27, -10.5, 54, 21, 4.5, body);
-        box(20, -8.5, 4.5, 17, 2, glass);
-        box(-22, -2, 38, 4, 2, trim);
-        for (const wx of [-18, -6, 6]) box(wx, -7.5, 7, 3.5, 1.2, glass), box(wx, 4, 7, 3.5, 1.2, glass);
-      } else if (mode === 5) {
-        box(-13, -8, 27, 16, 5, body);
-        box(-9, -2, 16, 4, 2, trim);
-        box(8, -6, 3.5, 12, 1.6, glass);
-      } else if (mode === 1 || mode === 2) {
-        const thin = mode === 2;
-        box(-17, thin ? -1.2 : -2.4, 11, thin ? 2.4 : 4.8, 1.2, rubber);
-        box(7, thin ? -1.2 : -2.4, 11, thin ? 2.4 : 4.8, 1.2, rubber);
-        box(-10, thin ? -1.2 : -4, 20, thin ? 2.4 : 8, thin ? 1.2 : 4, thin ? trim : body);
-        box(7, -8, 2.4, 16, 1.2, thin ? body : rubber);
-        oval(-2, 0, 5, 7.5, trim);
-        oval(1, 0, 4.4, 4.4, thin ? sun : body);
-        if (!thin) box(15, -2, 3, 4, 1.4, sun);
-      } else if (mode === 3) {
-        const step = Math.sin(clock * 9) * 5;
-        oval(step, -4, 5, 2.4, rubber); oval(-step, 4, 5, 2.4, rubber);
-        oval(0, 0, 5.5, 10, body);
-        box(-10, -6, 8, 12, 3, sun);
-        oval(1.5, 0, 5, 5, trim);
-      } else if (mode === 4) {
-        shape('M22 0Q20 -3.4 12 -3.4L6 -3.4L-5 -20H-10L-4.5 -3.4L-13 -3L-18 -8.5H-21.5L-19 0L-21.5 8.5H-18L-13 3L-4.5 3.4L-10 20H-5L6 3.4L12 3.4Q20 3.4 22 0Z', body);
-        shape('M17 -2Q19.5 0 17 2L15 1.6V-1.6Z', glass);
-        box(-14, -1, 26, 2, 1, trim);
-      } else if (mode === 7) {
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.45)' : 'rgba(2,114,171,0.45)';
-        ctx.lineWidth = 2;
-        for (const q of [1, 2]) { const w = (clock * 1.4 + q / 2) % 1; ctx.globalAlpha *= 0.9; ctx.stroke(new Path2D(`M${-22 - w * 14} ${-8 - w * 6}L${-14 - w * 6} 0L${-22 - w * 14} ${8 + w * 6}`)); }
-        shape('M24 0Q12 -10 -4 -10H-19Q-21 0 -19 10H-4Q12 10 24 0Z', body);
-        box(-15, -6, 20, 12, 3, trim);
-        box(-1, -4.5, 4, 9, 1.6, glass);
-      } else {
-        oval(0, 0, 15, 15, body);
-        shape('M12 0L-7 -7.5L-3 0L-7 7.5Z', trim);
-      }
-      ctx.restore();
-    }
-    /* A road, a railway, a wake or footprints: whatever this vehicle leaves behind on the S */
-    function drawSRoad(W, H, s, flip, mode, u, clock, dark, dimY) {
-      const road = sRoad(W, H, flip), d = road.len * u, size = 1.25 * s, tone = dark ? '255, 255, 255' : '2, 76, 122';
-      const trace = () => { ctx.beginPath(); road.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); };
-      ctx.save();
-      ctx.lineCap = 'butt';
+      ctx.translate(-12, -12);
       ctx.lineJoin = 'round';
-      const air = mode === 4 || mode === 7 || mode === 3;
-      trace();
-      ctx.strokeStyle = `rgba(${tone}, ${air ? 0.07 : 0.12})`;
-      ctx.lineWidth = 36 * s;
-      ctx.stroke();
-      const soFar = (style, width, from) => { // only the part already travelled
-        ctx.save();
-        ctx.setLineDash([Math.max(0.1, d - from), road.len * 2]);
-        trace();
-        ctx.strokeStyle = style;
-        ctx.lineWidth = width;
-        ctx.stroke();
-        ctx.restore();
-      };
-      if (mode === 5) {
-        ctx.beginPath();
-        for (let q = 0; q < road.len; q += 13 * s) {
-          const p = road.at(q), nx = -Math.sin(p.a) * 11 * s, ny = Math.cos(p.a) * 11 * s;
-          ctx.moveTo(p.x - nx, p.y - ny); ctx.lineTo(p.x + nx, p.y + ny);
-        }
-        ctx.strokeStyle = `rgba(${tone}, 0.20)`;
-        ctx.lineWidth = 3 * s;
-        ctx.stroke();
-        for (const side of [-6.5, 6.5]) {
-          ctx.beginPath();
-          for (let i = 0; i <= 120; i++) { const p = road.at(road.len * i / 120), q = [p.x - Math.sin(p.a) * side * s, p.y + Math.cos(p.a) * side * s]; if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
-          ctx.strokeStyle = `rgba(${tone}, 0.34)`;
-          ctx.lineWidth = 2 * s;
-          ctx.stroke();
-        }
-      } else if (mode === 3) {
-        ctx.fillStyle = `rgba(${tone}, 0.42)`;
-        for (let q = 0, n = 0; q < d - 14 * s; q += 17 * s, n++) {
-          const p = road.at(q), side = (n % 2 ? 6 : -6) * s;
-          ctx.beginPath();
-          ctx.ellipse(p.x - Math.sin(p.a) * side, p.y + Math.cos(p.a) * side, 5 * s, 2.6 * s, p.a, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else if (air) {
-        soFar(`rgba(${tone}, 0.16)`, (mode === 7 ? 20 : 9) * s, 18 * s);
-        soFar(`rgba(${tone}, 0.30)`, 3 * s, 18 * s);
-      } else {
-        trace();
-        ctx.setLineDash([13 * s, 12 * s]);
-        ctx.strokeStyle = `rgba(${tone}, 0.34)`;
-        ctx.lineWidth = 2.4 * s;
-        ctx.stroke();
-        ctx.setLineDash([]);
-        soFar(`rgba(56, 189, 248, ${dark ? 0.30 : 0.36})`, 7 * s, 0);
+      if (halo) {
+        ctx.strokeStyle = halo;
+        ctx.lineWidth = 5; ctx.stroke(v.body);
+        if (v.wheels) { ctx.lineWidth = 6.9; ctx.stroke(v.wheels); }
       }
-      const cars = mode === 5 ? 5 : 1;
-      for (let i = cars - 1; i >= 0; i--) {
-        const q = d - i * 30 * size;
-        if (q <= 0) continue;
-        const p = road.at(q);
-        ctx.globalAlpha = dimY ? 0.22 + 0.78 * clamp01((Math.abs(p.y - dimY[0]) - dimY[1]) / (34 * s)) : 1; // it passes behind the words
-        drawVehicle(mode, p.x, p.y, p.a, size, dark, clock);
-      }
+      ctx.fillStyle = ctx.strokeStyle = color;
+      ctx.fill(v.body);
+      if (v.wheels) { ctx.lineWidth = 1.9; ctx.stroke(v.wheels); }
       ctx.restore();
     }
-    /* Digits that roll into place like a car's odometer */
-    function drawOdometer(text, cx, cy, maxW, size, p, ink, dark) {
-      ctx.font = `800 ${size}px ${FONT_FAM}`;
-      const width = (c, z) => (/\d/.test(c) ? 0.74 : 0.30) * z, all = Array.from(text);
-      const wide = all.reduce((v, c) => v + width(c, size), 0), z = size * Math.min(1, maxW / wide), h = z * 1.24;
-      let x = cx - Math.min(wide, maxW) / 2;
+    function drawSRoad(W, y0, y1, s, flip, mode, u, dark, accent) {
+      const road = sRoad(W, y0, y1, flip), d = road.len * u;
       ctx.save();
-      ctx.font = `800 ${z}px ${FONT_FAM}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      all.forEach((c, i) => {
-        const w = width(c, z);
-        if (!/\d/.test(c)) { ctx.fillStyle = ink; ctx.fillText(c, x + w / 2, cy + z * 0.06); x += w; return; }
-        ctx.save();
-        rRect(ctx, x + z * 0.025, cy - h / 2, w - z * 0.05, h, z * 0.13);
-        ctx.fillStyle = dark ? 'rgba(3, 12, 26, 0.42)' : 'rgba(255, 255, 255, 0.70)';
-        ctx.fill();
-        ctx.clip();
-        ctx.fillStyle = ink;
-        const v = +c + (1 - easeOutCubic(clamp01(p * 1.25 - i * 0.05))) * (12 + i * 7), low = Math.floor(v), f = v - low;
-        ctx.fillText(String(low % 10), x + w / 2, cy + z * 0.05 + f * h);
-        ctx.fillText(String((low + 1) % 10), x + w / 2, cy + z * 0.05 - (1 - f) * h);
-        ctx.restore();
-        x += w;
-      });
+      ctx.lineCap = ctx.lineJoin = 'round';
+      const trace = () => { ctx.beginPath(); road.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); };
+      ctx.lineWidth = 18 * s;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+      trace();
+      ctx.lineWidth = 2.4 * s;
+      ctx.setLineDash([Math.max(0.1, d), road.len * 2]);
+      ctx.strokeStyle = accent;
+      trace();
+      if (d > 0) { const p = road.at(d); drawVehicle(mode, p.x, p.y, p.a, s); }
+      ctx.restore();
+    }
+    /* Frosted glass: what lies behind still shows through, softened by shrinking and enlarging it */
+    const frostBuf = document.createElement('canvas');
+    function drawGlass(shape, x, y, w, h, s, dark, alpha, tone, tint = 0.44) {
+      const bw = Math.max(2, Math.round(w / (3.4 * s))), bh = Math.max(2, Math.round(h / (3.4 * s))), b = frostBuf.getContext('2d');
+      if (frostBuf.width !== bw || frostBuf.height !== bh) { frostBuf.width = bw; frostBuf.height = bh; }
+      b.imageSmoothingQuality = 'high';
+      b.fillStyle = dark ? '#0a1726' : '#eef4f9';
+      b.fillRect(0, 0, bw, bh);
+      b.drawImage(ctx.canvas, x, y, w, h, 0, 0, bw, bh);
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      shape();
+      ctx.save();
+      ctx.clip();
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(frostBuf, x, y, w, h);
+      ctx.fillStyle = dark ? hexA(tone, tint) : `rgba(255, 255, 255, ${tint + 0.10})`;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+      shape();
+      ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.95)';
+      ctx.lineWidth = s;
+      ctx.stroke();
       ctx.restore();
     }
 
+    /* Every recorded point of the journeys around the top place: up close, the shortened lines would leave the road */
+    function pathsNear(r) {
+      if (r.near) return r.near;
+      const P = state.pts, { mx, my } = r.top, reach = 0.004, out = [];
+      const zones = homeZones();
+      for (const l of state.shownLegs) {
+        let part = null, qx = 0, qy = 0, list = Array.from({ length: l.n }, (_, i) => ({ m: latLonToMerc(P[(l.at + i) * 3], P[(l.at + i) * 3 + 1]) }));
+        if (zones.length) list = leaveOutHomes(list, zones);
+        for (let i = 0; i < list.length; i++) {
+          const m = list[i].m, x = m[0] - mx - Math.round(m[0] - (i ? qx + mx : mx)), y = m[1] - my;
+          if (i) {
+            if (Math.min(x, qx) < reach && Math.max(x, qx) > -reach && Math.min(y, qy) < reach && Math.max(y, qy) > -reach) {
+              if (!part) out.push(part = [qx, qy]);
+              part.push(x, y);
+            } else part = null;
+          }
+          qx = x; qy = y;
+        }
+      }
+      return (r.near = out);
+    }
+
+    /* Photos in rows that fill the space: every way of breaking them into rows is tried, and the one that trims least wins */
+    function photoRows(list, w, h, gap) {
+      const n = list.length, asp = list.map((q) => Math.max(0.5, Math.min(2.2, q.img.width / q.img.height)));
+      let best = null;
+      for (let m = 0; m < 1 << (n - 1); m++) {
+        const rows = [[0]];
+        for (let i = 1; i < n; i++) if (m >> (i - 1) & 1) rows.push([i]); else rows[rows.length - 1].push(i);
+        const hs = rows.map((q) => (w - gap * (q.length - 1)) / q.reduce((v, i) => v + asp[i], 0)), f = (h - gap * (rows.length - 1)) / hs.reduce((a, b) => a + b, 0);
+        if (!best || Math.abs(Math.log(f)) < Math.abs(Math.log(best.f))) best = { rows, hs, f };
+      }
+      const f = Math.max(0.74, Math.min(1.35, best.f)), tall = best.hs.reduce((a, b) => a + b, 0) * f + gap * (best.rows.length - 1), k = Math.min(1, h / tall), out = [];
+      let y = (h - tall * k) / 2;
+      best.rows.forEach((q, r) => {
+        let x = w * (1 - k) / 2;
+        for (const i of q) { out[i] = { x, y, w: best.hs[r] * asp[i] * k, h: best.hs[r] * f * k }; x += out[i].w + gap * k; }
+        y += (best.hs[r] * f + gap) * k;
+      });
+      return out;
+    }
+
     function drawReview(tSec) {
-      const W = canvas.width, H = canvas.height, s = Math.min(W, H) / 360, r = getReview(), dark = state.mapMode === 'dark', C = REVIEW_COLORS[dark ? 'dark' : 'light'];
+      const W = canvas.width, H = canvas.height, s = Math.min(W, H) / 360, r = getReview(), theme = state.mapMode === 'dark', dark = true, wide = W > H;
       let no = 0;
       while (no < r.scenes.length - 1 && tSec >= r.scenes[no + 1].t0) no++;
-      const sc = r.scenes[no], t = tSec - sc.t0, last = no === r.scenes.length - 1, onMap = sc.name === 'map' || sc.name === 'longest';
-      const x = W / 2, mid = H / 2, wide = W > H, room = Math.min(W - 44 * s, 520 * s), ink = C.ink, soft = dark ? 'rgba(255,255,255,0.82)' : 'rgba(6,21,42,0.78)';
-      const NAVY = '#06152a', GOLD = dark ? '#ffd166' : '#9a5b00';
+      const sc = r.scenes[no], t = tSec - sc.t0, last = no === r.scenes.length - 1, onMap = REVIEW_MAPS.has(sc.name), C = reviewColors(sc.name, theme);
+      const x = W / 2, mid = H / 2, room = Math.min(W - 48 * s, 520 * s), { ink, soft, accent } = C;
       const p = clamp01(t / Math.max(0.6, sc.sec * 0.62)), share = clamp01(t / sc.sec), count = easeOutCubic(p), sum = r.sum;
       const rides = sum.modes.map((m) => MODES.findIndex((q) => q.key === m.key)), ride = rides.length ? rides[no % rides.length] : 0;
       const landRide = rides.find((m) => m !== 4 && m !== 7);
-      const wash = (color) => {
-        const g = ctx.createLinearGradient(0, 0, W * 0.35, H);
-        g.addColorStop(0, C[color][0]);
-        g.addColorStop(1, C[color][1]);
-        ctx.fillStyle = g;
-      };
-      const leave = last ? 1 : easeOutCubic((sc.sec - t - 0.12) / 0.3);
+      const leave = last ? 1 : easeOutCubic((sc.sec - t - 0.1) / 0.35);
+      const fade = (i) => easeOutCubic(clamp01((t - 0.15 - i * 0.12) / 0.6));
       const show = (i, draw) => { // lines come in one after another
-        const a = easeOutCubic((t - 0.12 - i * 0.13) / 0.45);
+        const a = fade(i);
         if (a <= 0) return;
         ctx.save();
         ctx.globalAlpha = a * leave;
-        ctx.translate(0, (1 - a) * 18 * s);
+        ctx.translate(0, (1 - a) * 8 * s);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         draw();
         ctx.restore();
       };
-      const line = (i, text, y, size, weight, color, at) => show(i, () => { ctx.fillStyle = color || ink; fitText(text, at === undefined ? x : at, y, room, size * s, weight); });
+      const line = (i, text, y, size, weight, color, at, w) => show(i, () => { ctx.fillStyle = color || ink; fitText(text, at === undefined ? x : at, y, w || room, size * s, weight); });
       const plural = (n, w) => `${numFmt.format(n)} ${w}${n === 1 ? '' : 's'}`;
-      const road = (dimY) => drawSRoad(W, H, s, no % 2 ? -1 : 1, ride, 0.03 + 0.95 * (share * 0.6 + easeInOutCubic(share) * 0.4), t, dark, dimY);
-      const onRoute = (trip, prog, cam) => { // the vehicle at the end of the line it draws
-        const px = 2 ** cam.zoom * TILE_SIZE, h = { ...getHeadState(trip, prog, { heading: 0 }) }, b = { ...getHeadState(trip, Math.max(0, prog - 0.012), { heading: 0 }) }, c = prog < 0.012 ? { ...getHeadState(trip, 0.012, { heading: 0 }) } : h;
-        const vx = (h.mx - cam.mx) * px + W / 2, vy = (h.my - cam.my) * px + H / 2;
-        ctx.save();
-        ctx.globalAlpha = leave;
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
-        ctx.beginPath();
-        ctx.arc(vx, vy, (25 + Math.sin(t * 5) * 2) * s, 0, Math.PI * 2);
-        ctx.fill();
-        drawVehicle(h.modeIdx, vx, vy, Math.atan2(c.my - b.my, c.mx - b.mx), s, dark, t);
-        ctx.restore();
-      };
+      const cover = (a, color) => { ctx.globalAlpha = a; ctx.fillStyle = color || C.veil; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; };
+      const trail = (y0, y1, mode) => { ctx.save(); ctx.globalAlpha = leave; drawSRoad(W, y0, y1, s, no % 2 ? -1 : 1, mode, 0.03 + 0.92 * easeInOutCubic(share), dark, slope(0, y1, W, y0)); ctx.restore(); };
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
       tileMgr.hold = false;
-      if (onMap) {
-        const cam = reviewCam(sc.name, r, W, H);
+      let cam = null, px = 0, drawnKm = 0;
+      const slope = (x0, y0, x1, y1) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, C.accent); g.addColorStop(1, C.accent2); return g; };
+      const lights = (a) => { // two soft lights that drift slowly behind everything
+        for (const [rgb, lx, ly, q] of [[C.lightA, 0.86, 0.10, 0], [C.lightB, 0.10, 0.88, 2]]) {
+          const gx = W * (lx + 0.09 * Math.sin(tSec * 0.45 + q)), gy = H * (ly + 0.07 * Math.cos(tSec * 0.38 + q)), g = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(W, H) * 0.62);
+          g.addColorStop(0, `rgba(${rgb}, ${a})`); g.addColorStop(0.5, `rgba(${rgb}, ${a * 0.32})`); g.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        }
+      };
+      const stroke = () => { // a trail in the slide's two colours, with a faint glow
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.strokeStyle = hexA(C.accent, dark ? 0.22 : 0.18); ctx.lineWidth = 7 * s; ctx.stroke();
+        ctx.strokeStyle = slope(0, H * 0.75, W, H * 0.2); ctx.lineWidth = 2.4 * s; ctx.stroke();
+      };
+      const spot = (c) => [(c.mx - cam.mx) * px + W / 2, (c.my - cam.my) * px + H / 2];
+      {
+        cam = reviewCam(sc.name, r, W, H);
         cam.zoom += 0.1 * share;
+        px = 2 ** cam.zoom * TILE_SIZE;
         state.lastTileZ = Math.round(cam.zoom - tileBoost(W, H));
         drawOSMTilesTo(ctx, W, H, cam, null);
-        let trip = r.longest, prog = easeInOutCubic(p);
+        // Clean colour on top; the map stays a hint, a little clearer where the route is drawn on it
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8; ctx.drawImage(ctx.canvas, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        const tone = ctx.createLinearGradient(0, 0, W * 0.3, H);
+        tone.addColorStop(0, C.from); tone.addColorStop(1, C.to);
+        ctx.globalAlpha = onMap && sc.name !== 'intro' && sc.name !== 'finale' ? 0.91 : 0.965;
+        ctx.fillStyle = tone; ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+        lights(0.12);
+        if (sc.name === 'intro' || sc.name === 'months') { // the soft S of the first version, drawing itself behind the words
+          const road = sRoad(W, H * 0.13, H * 0.90, 1);
+          ctx.save();
+          ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 20 * s; ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+          ctx.setLineDash([Math.max(0.1, road.len * easeInOutCubic(clamp01(t / Math.max(0.8, sc.sec * 0.7)))), road.len * 2]);
+          ctx.beginPath(); road.pts.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke();
+          ctx.restore();
+        }
+      }
+      if (onMap) {
+        const past = (k, a) => { // all lines as one shape, kept between frames
+          if (!r.lines || r.lines.k > k) r.lines = { k: 0, path: new Path2D(), x: cam.mx, y: cam.my };
+          const L = r.lines, UNIT = 65536;
+          for (; L.k < k; L.k++) {
+            const q = state.schedule[L.k].trip;
+            for (let i = 0; i < q.n; i++) { const lx = (q.mxArr[i] - L.x) * UNIT, ly = (q.myArr[i] - L.y) * UNIT; if (i) L.path.lineTo(lx, ly); else L.path.moveTo(lx, ly); }
+          }
+          const z = px / UNIT;
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.lineCap = ctx.lineJoin = 'round';
+          ctx.setTransform(z, 0, 0, z, W / 2 + (L.x - cam.mx) * px, H / 2 + (L.y - cam.my) * px);
+          ctx.strokeStyle = hexA(C.accent, 0.16); ctx.lineWidth = 6 * s / z; ctx.stroke(L.path);
+          ctx.strokeStyle = C.accent; ctx.lineWidth = 1.7 * s / z; ctx.stroke(L.path);
+          ctx.restore();
+        };
+        let trip = null, prog = 1;
         if (sc.name === 'map') {
-          const f = easeInOutCubic(p) * r.trips.length, k = Math.min(r.trips.length - 1, Math.floor(f)), hx = W * 0.65 / (2 ** cam.zoom * TILE_SIZE), hy = H * 0.65 / (2 ** cam.zoom * TILE_SIZE);
-          drawPastTrips(ctx, k, cam, W, H, s, 0.85, tSec, cam.mx - hx, cam.mx + hx, cam.my - hy, cam.my + hy);
+          const f = easeInOutCubic(p) * r.trips.length, k = Math.min(r.trips.length - 1, Math.floor(f));
+          past(k, 0.85);
           trip = state.schedule[k].trip;
           prog = Math.min(1, f - k);
+          drawnKm = p >= 1 ? sum.totalKm : state.schedule.slice(0, k).reduce((v, q) => v + q.trip.distanceKm, prog * trip.distanceKm);
+        } else if (sc.name === 'longest') { trip = r.longest; prog = easeInOutCubic(p); }
+        else if (sc.name === 'place') {
+          const [ox, oy] = spot(r.top);
+          ctx.beginPath();
+          for (const q of pathsNear(r)) for (let i = 0; i < q.length; i += 2) { if (i) ctx.lineTo(ox + q[i] * px, oy + q[i + 1] * px); else ctx.moveTo(ox + q[0] * px, oy + q[1] * px); }
+          stroke();
+        } else { if (sc.name === 'cities') past(r.trips.length, 0.75); }
+        if (trip) {
+          const end = getHeadState(trip, prog, { heading: 0 });
+          ctx.beginPath();
+          for (let i = 0; i < trip.n && trip.cumArr[i] <= prog; i++) { const q = [(trip.mxArr[i] - cam.mx) * px + W / 2, (trip.myArr[i] - cam.my) * px + H / 2]; if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+          ctx.lineTo(...spot(end));
+          stroke();
         }
-        drawTripStroke(ctx, trip, prog, cam, W, H, s, 1, true, tSec);
-        const g = ensureFrameGradients(W, H, dark);
-        ctx.globalAlpha = 1;
-        for (let i = 0; i < 2; i++) {
-          ctx.fillStyle = g.topGrad; ctx.fillRect(0, 0, W, H * 0.18);
-          ctx.fillStyle = g.botGrad; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+        if (trip) { // the vehicle at the end of the line it draws
+          const h = { ...getHeadState(trip, prog, { heading: 0 }) }, b = { ...getHeadState(trip, Math.max(0, prog - 0.012), { heading: 0 }) }, c = prog < 0.012 ? { ...getHeadState(trip, 0.012, { heading: 0 }) } : h;
+          ctx.save();
+          ctx.globalAlpha = leave;
+          drawVehicle(h.modeIdx, ...spot(h), Math.atan2(c.my - b.my, c.mx - b.mx), s);
+          ctx.restore();
         }
-        onRoute(trip, prog, cam);
-      } else {
-        wash(sc.color);
-        ctx.fillRect(0, 0, W, H);
       }
 
       if (sc.name === 'intro') {
-        road([mid, 92 * s]);
-        show(0, () => drawLogoEmblem(x, mid - 96 * s, 30 * s, dark));
-        line(1, 'Your travels in', mid - 28 * s, 22, 700);
-        r.year.split('').forEach((c, i, all) => { // the year drops in digit by digit
-          const a = clamp01((t - 0.3 - i * 0.09) / 0.55);
-          if (a <= 0) return;
-          const step = (all.length > 5 ? 32 : 46) * s;
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, a * 3) * leave;
-          ctx.translate(x + (i - (all.length - 1) / 2) * step, mid + 42 * s - (1 - popIn(a)) * 90 * s);
-          ctx.textAlign = 'center';
-          ctx.fillStyle = ink;
-          ctx.font = `800 ${(all.length > 5 ? 54 : 78) * s}px ${FONT_FAM}`;
-          ctx.fillText(c, 0, 0);
-          ctx.restore();
-        });
-        line(5, `ROVELOG · YEAR IN REVIEW${state.modeFilter === 'all' ? '' : ` · ${MODES[state.modeFilter].name.toUpperCase()}`}`, mid + 80 * s, 11.5, 700, soft);
+        show(0, () => drawLogoEmblem(x, mid - 92 * s, 24 * s, dark));
+        line(1, 'Your travels in', mid - 28 * s, 17, 600, soft);
+        line(2, r.year, mid + 40 * s, r.year.length > 5 ? 56 : 76, 800);
+        line(3, `YEAR IN REVIEW${state.modeFilter === 'all' ? '' : ` · ${MODES[state.modeFilter].name.toUpperCase()}`}`, mid + 72 * s, 11, 600, soft);
       } else if (sc.name === 'distance') {
-        const [num, unit] = distRound(sum.totalKm).split(' '), laps = sum.totalKm / 40075, top = wide ? 44 * s : H * 0.24;
-        // The Earth turns under the vehicle
-        const R = wide ? 190 * s : 168 * s, gy = H + (wide ? 92 : 14) * s, turn = t * 0.5;
-        ctx.save();
-        ctx.globalAlpha = leave;
-        ctx.beginPath();
-        ctx.arc(x, gy, R, 0, Math.PI * 2);
-        ctx.fillStyle = dark ? 'rgba(3, 22, 34, 0.38)' : 'rgba(255, 255, 255, 0.46)';
-        ctx.fill();
-        ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.30)' : 'rgba(2, 76, 122, 0.30)';
-        ctx.lineWidth = 1.4 * s;
-        ctx.stroke();
-        for (let i = 0; i < 6; i++) {
-          const c = Math.cos(turn + i * Math.PI / 6);
-          ctx.beginPath(); ctx.ellipse(x, gy, R * Math.abs(c), R, 0, 0, Math.PI * 2); ctx.stroke();
-        }
-        for (const q of [-0.75, -0.45, -0.15]) { const w = R * Math.sqrt(1 - q * q); ctx.beginPath(); ctx.moveTo(x - w, gy + q * R); ctx.lineTo(x + w, gy + q * R); ctx.stroke(); }
-        const from = -Math.PI / 2 - (wide ? 0.85 : 1.05), to = -Math.PI / 2 + (wide ? 0.85 : 1.05), now = from + (to - from) * share;
-        ctx.beginPath(); ctx.arc(x, gy, R + 17 * s, from, now);
-        ctx.strokeStyle = GOLD; ctx.lineWidth = 3 * s; ctx.setLineDash([8 * s, 7 * s]); ctx.stroke(); ctx.setLineDash([]);
-        drawVehicle(ride, x + Math.cos(now) * (R + 17 * s), gy + Math.sin(now) * (R + 17 * s), now + Math.PI / 2, 1.2 * s, dark, t);
-        ctx.restore();
-        line(0, 'You travelled', top, 20, 700);
-        show(1, () => drawOdometer(num, x, top + 52 * s, room, 62 * s, clamp01((t - 0.25) / Math.max(0.6, sc.sec * 0.55)), ink, dark));
-        line(2, unit === 'mi' ? 'miles' : 'kilometres', top + 112 * s, 18, 800, GOLD);
-        line(3, laps >= 1 ? `That is ${laps.toFixed(1)} times around the Earth` : laps >= 0.02 ? `That is ${Math.round(laps * 100)}% of the way around the Earth` : `on ${plural(sum.daysCount, 'day')} on the move`, top + 138 * s, 14.5, 600, soft);
+        const laps = sum.totalKm / 40075, top = wide ? 62 * s : H * 0.25, [num, unit] = distRound(sum.totalKm * count).split(' ');
+        if (wide) trail(222 * s, 326 * s, ride); else trail(H * 0.60, H * 0.88, ride);
+        line(0, 'You travelled', top, 16, 600, soft);
+        line(1, num, top + 62 * s, 68, 800);
+        line(2, unit === 'mi' ? 'miles' : 'kilometres', top + 88 * s, 16, 700, accent);
+        line(3, laps >= 1 ? `${laps.toFixed(1)} times around the Earth` : laps >= 0.02 ? `${Math.round(laps * 100)}% of the way around the Earth` : `on ${plural(sum.daysCount, 'day')} on the move`, top + 118 * s, 13.5, 500, soft);
       } else if (sc.name === 'map') {
-        line(0, r.trips.length === 1 ? 'Your trip' : `All ${numFmt.format(r.trips.length)} trips`, 44 * s, 26, 800);
-        line(1, 'on one map', 66 * s, 14, 600, soft);
-        line(2, distRound(sum.totalKm * count), H - 34 * s, 30, 800);
+        line(0, r.trips.length === 1 ? 'Your trip' : `${numFmt.format(r.trips.length)} trips`, 48 * s, 26, 800);
+        line(1, 'on one map', 69 * s, 13, 500, soft);
+        line(2, distRound(drawnKm), H - 34 * s, 26, 800);
       } else if (sc.name === 'cities') {
-        const n = r.cities.length, list = r.cities.slice(0, 6), cols = wide ? Math.min(list.length, 3) : list.length > 2 ? 2 : 1, rows = Math.ceil(list.length / cols);
-        const head = wide ? 58 * s : 108 * s, foot = n > list.length ? 46 * s : 26 * s, ch = Math.min(150 * s, (H - head - 34 * s - foot) / rows), cw = Math.min(170 * s, (W - 28 * s) / cols), top = head + 30 * s + (H - head - 30 * s - foot - ch * rows) / 2;
-        road([head - 6 * s, 30 * s]); // a passport page, stamped once per city
-        line(0, `${numFmt.format(n)} ${n === 1 ? 'city' : 'cities'}`, head, wide ? 34 : 46, 800);
-        line(1, `in ${sum.countries.length === 1 ? sum.countries[0] : `${sum.countries.length} countries`}`, head + 21 * s, 15, 700, soft);
-        list.forEach((c, i) => {
-          const a = clamp01((t - 0.35 - i * Math.min(0.28, sc.sec * 0.09)) / 0.26);
-          if (a <= 0) return;
-          const seed = Array.from(c.key).reduce((v, q) => (v * 31 + q.charCodeAt(0)) % 997, 7), k = 1 + (1 - easeOutCubic(a)) * 0.9, w = Math.min(cw * 0.90, 150 * s), h = Math.min(ch * 0.84, 100 * s);
-          const inkOf = dark ? ['#ffffff', '#ffe08a', '#bfe9ff'][i % 3] : ['#8c1d18', '#0b4f7a', '#14532d'][i % 3], cx = x + ((i % cols) - (cols - 1) / 2) * cw, cy = top + (Math.floor(i / cols) + 0.5) * ch;
-          ctx.save();
+        const n = r.cities.length, list = r.cities.slice(0, wide ? 5 : 6), at = wide ? W * 0.24 : x, bw = wide ? W * 0.40 : W - 36 * s, bx = at - bw / 2, rh = 38 * s;
+        const more = n > list.length ? 24 * s : 0, bh = list.length * rh + 14 * s + more, by = wide ? 96 * s + Math.max(0, (H - 24 * s - 96 * s - bh) / 2) : H - 30 * s - bh;
+        line(0, `${numFmt.format(n)} ${n === 1 ? 'city' : 'cities'}`, (wide ? 56 : 60) * s, wide ? 30 : 34, 800, ink, at, bw);
+        line(1, `in ${sum.countries.length === 1 ? sum.countries[0] : `${sum.countries.length} countries`}`, (wide ? 77 : 82) * s, 13.5, 500, soft, at, bw);
+        list.forEach((c, i) => { // each one lights up on the map as it is named
+          const a = fade(2 + i * 1.6), [cx, cy] = spot(c);
           ctx.globalAlpha = a * leave;
-          ctx.translate(cx, cy);
-          ctx.rotate(((seed % 21) - 10) / 70);
-          ctx.scale(k, k);
-          ctx.strokeStyle = ctx.fillStyle = inkOf;
-          const ring = (m) => { if (i % 2) { ctx.beginPath(); ctx.ellipse(0, 0, w / 2 - m, h / 2 - m, 0, 0, Math.PI * 2); } else rRect(ctx, -w / 2 + m, -h / 2 + m, w - 2 * m, h - 2 * m, 9 * s); };
-          ring(0); ctx.save(); ctx.fillStyle = dark ? 'rgba(60, 18, 8, 0.72)' : 'rgba(255, 253, 248, 0.86)'; ctx.fill(); ctx.restore();
-          ctx.lineWidth = 2.4 * s; ctx.stroke();
-          ring(4.5 * s); ctx.lineWidth = 1 * s; ctx.stroke();
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          fitText((c.country || 'Arrived').toUpperCase(), 0, -h * 0.24, w * 0.58, 9 * s, 700);
-          fitText(c.city.toUpperCase(), 0, h * 0.02, w * 0.78, 19 * s, 800);
-          const day = Array.from(c.dates || []).sort()[0];
-          if (day) fitText(new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase(), 0, h * 0.26, w * 0.56, 9.5 * s, 700);
-          ctx.restore();
+          const hue = C.many[i % 6];
+          ctx.beginPath(); ctx.arc(cx, cy, (7 + 6 * (1 - a)) * s, 0, Math.PI * 2); ctx.fillStyle = hexA(hue, 0.30); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 3.4 * s, 0, Math.PI * 2); ctx.fillStyle = hue; ctx.fill();
+          ctx.lineWidth = 1.3 * s; ctx.strokeStyle = dark ? '#ffffff' : '#fffdf8'; ctx.stroke();
         });
-        if (n > list.length) line(8, `and ${n - list.length} more`, H - 22 * s, 14, 700, soft);
-      } else if (sc.name === 'longest') {
-        line(0, 'Your longest trip', 46 * s, 25, 800);
-        // Its ticket slides up from below
-        const a = easeOutCubic((t - 0.3) / 0.6), cw = Math.min(W - 32 * s, 400 * s), ch = 116 * s, stub = cw * 0.24;
-        const [from, to] = r.longest.title.split(' → ');
-        if (a > 0) {
-          ctx.save();
-          ctx.globalAlpha = leave;
-          ctx.translate(x - cw / 2, H - 34 * s - ch * a + (1 - a) * 60 * s);
-          ctx.shadowColor = 'rgba(3, 8, 18, 0.45)'; ctx.shadowBlur = 18 * s;
-          ctx.fillStyle = '#fffdf8';
-          rRect(ctx, 0, 0, cw, ch, 13 * s);
-          ctx.fill();
-          ctx.shadowColor = 'transparent';
-          ctx.save();
-          rRect(ctx, 0, 0, cw, ch, 13 * s); ctx.clip();
-          ctx.fillStyle = '#0272ab'; ctx.fillRect(0, 0, cw, 25 * s);
-          ctx.restore();
-          ctx.textBaseline = 'middle';
+        ctx.globalAlpha = 1;
+        drawGlass(() => rRect(ctx, bx, by, bw, bh, 14 * s), bx, by, bw, bh, s, dark, fade(1) * leave, C.from);
+        list.forEach((c, i) => show(2 + i * 1.6, () => {
+          const y = by + 7 * s + rh * i, day = Array.from(c.dates || []).sort()[0], when = day ? new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+          if (i) { ctx.fillStyle = C.rule; ctx.fillRect(bx + 16 * s, y, bw - 32 * s, Math.max(1, 0.7 * s)); }
+          ctx.beginPath(); ctx.arc(bx + 19 * s, y + 13 * s, 3.4 * s, 0, Math.PI * 2); ctx.fillStyle = C.many[i % 6]; ctx.fill();
           ctx.textAlign = 'left';
-          ctx.fillStyle = '#ffffff';
-          fitText(`ROVELOG · ${MODES[r.longest.topMode].name.toUpperCase()}`, 14 * s, 13 * s, cw - stub - 28 * s, 10.5 * s, 800);
-          ctx.fillStyle = NAVY;
-          const half = (cw - stub - 28 * s) / 2, words = (label, value, lx, ly, w) => { ctx.fillStyle = '#4a5c74'; fitText(label, lx, ly, w, 9 * s, 700); ctx.fillStyle = NAVY; fitText(value, lx, ly + 15 * s, w, 16 * s, 800); };
-          if (to) { words('FROM', from, 14 * s, 41 * s, half - 8 * s); words('TO', to, 14 * s + half, 41 * s, half - 8 * s); } else words('TRIP', from, 14 * s, 41 * s, half * 2 - 8 * s);
-          words('DATE', formatDateTimeInActiveTz(r.longest.startTs, true), 14 * s, 80 * s, half - 8 * s);
-          words('DISTANCE', distRound(r.longest.distanceKm * count), 14 * s + half, 80 * s, half - 8 * s);
-          ctx.strokeStyle = 'rgba(6, 21, 42, 0.34)'; ctx.lineWidth = 1.2 * s; ctx.setLineDash([4 * s, 4 * s]);
-          ctx.beginPath(); ctx.moveTo(cw - stub, 32 * s); ctx.lineTo(cw - stub, ch - 8 * s); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = NAVY;
-          for (let bx = cw - stub + 14 * s, i = 0; bx < cw - 15 * s; i++) { const w = [1.4, 2.8, 1.2, 2, 3.4][(i * 7 + 3) % 5] * s; ctx.fillRect(bx, 38 * s, w, ch - 54 * s); bx += w + [1.6, 2.4, 1.3][i % 3] * s; }
-          ctx.restore();
-        }
-      } else if (sc.name === 'place') {
-        // A postcard from the top place
-        road();
-        const a = clamp01((t - 0.1) / 0.6), cw = Math.min(W - 40 * s, 400 * s, (H - 130 * s) * 1.5), ch = cw / 1.5, seed = r.top.city.length * 7 + r.top.city.charCodeAt(0), cy = mid - (wide ? 18 : 24) * s;
+          ctx.fillStyle = ink; fitText(c.city, bx + 30 * s, y + 17.5 * s, bw - 110 * s, 14 * s, 700);
+          ctx.fillStyle = soft; fitText(c.country || '', bx + 30 * s, y + 31 * s, bw - 110 * s, 10.5 * s, 500);
+          ctx.textAlign = 'right'; fitText(when, bx + bw - 16 * s, y + 23.5 * s, 62 * s, 12 * s, 500);
+        }));
+        if (more) show(2 + list.length * 1.6, () => { ctx.fillStyle = soft; fitText(`and ${numFmt.format(n - list.length)} more`, at, by + bh - 12 * s, bw - 32 * s, 11 * s, 500); });
+      } else if (sc.name === 'longest') {
+        line(0, 'Your longest trip', 48 * s, 24, 800);
+        // Its ticket, clear enough to see the map through
+        const a = fade(2), cw = Math.min(W - 32 * s, 400 * s), ch = 112 * s, stub = cw * 0.23, bx = x - cw / 2, by = H - 30 * s - ch, n = 6 * s, R = 12 * s, cut = bx + cw - stub;
+        const shape = () => {
+          ctx.beginPath();
+          ctx.moveTo(bx + R, by);
+          ctx.lineTo(cut - n, by); ctx.arc(cut, by, n, Math.PI, 0, true);
+          ctx.arcTo(bx + cw, by, bx + cw, by + ch, R); ctx.arcTo(bx + cw, by + ch, bx, by + ch, R);
+          ctx.lineTo(cut + n, by + ch); ctx.arc(cut, by + ch, n, 0, Math.PI, true);
+          ctx.arcTo(bx, by + ch, bx, by, R); ctx.arcTo(bx, by, bx + cw, by, R);
+          ctx.closePath();
+        };
+        drawGlass(shape, bx, by, cw, ch, s, dark, a * leave, '#d6effa', 0.84);
         ctx.save();
-        ctx.globalAlpha = Math.min(1, a * 2.5) * leave;
-        ctx.translate(x, cy - (1 - popIn(a)) * 130 * s);
-        ctx.rotate(-0.045 - (1 - easeOutCubic(a)) * 0.35);
-        ctx.shadowColor = 'rgba(3, 8, 18, 0.5)'; ctx.shadowBlur = 24 * s; ctx.shadowOffsetY = 8 * s;
-        ctx.fillStyle = '#fffdf8';
-        rRect(ctx, -cw / 2, -ch / 2, cw, ch, 8 * s); ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.save();
-        rRect(ctx, -cw / 2, -ch / 2, cw, ch, 8 * s); ctx.clip();
-        for (let i = 0, bx = -cw / 2 - ch; bx < cw / 2; bx += 13 * s, i++) { // airmail border
-          if (i % 2) continue;
-          ctx.fillStyle = i % 4 ? '#0272ab' : '#d43d4b';
-          ctx.beginPath(); ctx.moveTo(bx, ch / 2); ctx.lineTo(bx + 10 * s, ch / 2); ctx.lineTo(bx + 10 * s + ch, -ch / 2); ctx.lineTo(bx + ch, -ch / 2); ctx.fill();
-        }
-        ctx.restore();
-        const iw = cw - 18 * s, ih = ch - 18 * s;
-        rRect(ctx, -iw / 2, -ih / 2, iw, ih, 4 * s); ctx.clip();
-        const sky = ctx.createLinearGradient(0, -ih / 2, 0, ih / 2);
-        for (const [q, c] of [[0, '#0b4f8a'], [0.55, '#e0607a'], [1, '#ffb45e']]) sky.addColorStop(q, c);
-        ctx.fillStyle = sky; ctx.fillRect(-iw / 2, -ih / 2, iw, ih);
-        ctx.fillStyle = 'rgba(255, 236, 179, 0.95)';
-        ctx.beginPath(); ctx.arc(-iw * 0.24, ih * (0.30 - 0.16 * share), 25 * s, 0, Math.PI * 2); ctx.fill();
-        [['#7a2f5b', 0.20, 0.30], ['#43204f', 0.10, 0.36], ['#1b1537', 0.02, 0.44]].forEach(([c, up, base], k) => {
-          ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-iw / 2, ih / 2);
-          for (let i = 0; i <= 8; i++) ctx.lineTo(-iw / 2 + iw * i / 8 - share * 5 * k * s, ih * (base - (i % 2 ? up : 0) - ((seed * (i + 3 + k)) % 7) / 70));
-          ctx.lineTo(iw / 2 + 9 * s, ih / 2); ctx.fill();
-        });
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.shadowColor = 'rgba(20, 8, 40, 0.7)'; ctx.shadowBlur = 9 * s; ctx.shadowOffsetY = 2 * s;
+        ctx.globalAlpha = a * leave;
         ctx.textBaseline = 'alphabetic';
-        fitText('Greetings from', 0, -ih * 0.14, iw * 0.7, 16 * s, 700);
-        fitText(r.top.city, 0, ih * 0.13, iw * 0.88, 52 * s, 800);
+        ctx.textAlign = 'left';
+        const [from, to] = r.longest.title.split(' → '), left = bx + 16 * s, half = (cw - stub - 28 * s) / 2;
+        const paper = '#0c2536', words = (label, value, lx, ly, w, size) => { ctx.fillStyle = 'rgba(12, 37, 54, 0.76)'; fitText(label, lx, ly, w, 9.5 * s, 600); ctx.fillStyle = paper; fitText(value, lx, ly + 17 * s, w, size * s, 700); };
+        if (to) { words('From', from, left, by + 24 * s, half - 14 * s, 16); words('To', to, left + half, by + 24 * s, half - 8 * s, 16); } else words('Trip', from, left, by + 24 * s, half * 2 - 8 * s, 16);
+        ctx.fillStyle = 'rgba(12, 37, 54, 0.20)'; ctx.fillRect(left, by + 54 * s, half * 2 - 6 * s, Math.max(1, 0.7 * s));
+        words(MODES[r.longest.topMode].name, distRound(r.longest.distanceKm * count), left, by + 74 * s, half - 14 * s, 14);
+        words('Date', formatDateTimeInActiveTz(r.longest.startTs, true), left + half, by + 74 * s, half - 8 * s, 14);
+        ctx.strokeStyle = 'rgba(12, 37, 54, 0.34)'; ctx.lineWidth = 1.2 * s; ctx.setLineDash([3 * s, 4 * s]);
+        ctx.beginPath(); ctx.moveTo(cut, by + n + 4 * s); ctx.lineTo(cut, by + ch - n - 4 * s); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = paper; ctx.globalAlpha *= 0.8;
+        for (let q = cut + 16 * s, i = 0; q < bx + cw - 17 * s; i++) { const w = [1, 2, 0.9, 1.5, 2.4][(i * 7 + 3) % 5] * s; ctx.fillRect(q, by + 20 * s, w, ch - 40 * s); q += w + [1.5, 2.2, 1.3][i % 3] * s; }
         ctx.restore();
-        line(3, r.awayFromHome ? 'Your top place away from home' : 'Your top place', cy + ch / 2 + 37 * s, 17, 800);
-        line(4, r.top.stayHrs >= 1 ? `${formatStayHours(r.top.stayHrs)} there${r.top.visits > 1 ? ` over ${r.top.visits} visits` : ''}` : plural(r.top.legs, 'journey'), cy + ch / 2 + 59 * s, 14.5, 600, soft);
+      } else if (sc.name === 'place') {
+        const [cx, cy] = spot(r.top), a = fade(1);
+        ctx.globalAlpha = a * leave;
+        ctx.strokeStyle = accent; ctx.lineWidth = 1.4 * s;
+        ctx.beginPath(); ctx.arc(cx, cy, (13 + 3 * easeOutCubic(share)) * s, 0, Math.PI * 2); ctx.fillStyle = C.glow; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 3.6 * s, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+        ctx.globalAlpha = 1;
+        const bw = Math.min(W - 36 * s, 340 * s), bh = 104 * s, by = H - (wide ? 24 : 46) * s - bh;
+        drawGlass(() => rRect(ctx, x - bw / 2, by, bw, bh, 14 * s), x - bw / 2, by, bw, bh, s, dark, fade(1) * leave, C.from);
+        line(2, r.awayFromHome ? 'Your top place away from home' : 'Your top place', by + 27 * s, 12.5, 500, soft, x, bw - 32 * s);
+        line(3, r.top.city, by + 62 * s, 32, 800, ink, x, bw - 32 * s);
+        line(4, r.top.stayHrs >= 1 ? `${formatStayHours(r.top.stayHrs)} there${r.top.visits > 1 ? ` over ${r.top.visits} visits` : ''}` : plural(r.top.legs, 'journey'), by + 86 * s, 13, 600, accent, x, bw - 32 * s);
       } else if (sc.name === 'modes') {
-        // Every way of travelling in its own lane, as far as its share
-        const list = sum.modes.slice(0, 4), lane = Math.min(wide ? 66 * s : 96 * s, (H - 110 * s) / list.length), w = Math.min(W - 44 * s, 540 * s), left = x - w / 2, top = mid - lane * list.length / 2 + (wide ? 22 : 26) * s;
-        line(0, 'How you got around', top - 30 * s, 25, 800);
-        list.forEach((m, i) => show(1 + i, () => {
-          const y = top + lane * (i + 0.62), h = 27 * s, idx = MODES.findIndex((q) => q.key === m.key), go = easeInOutCubic(clamp01((t - 0.35 - i * 0.1) / Math.max(0.7, sc.sec * 0.6)));
-          const nose = left + 30 * s + (w - 58 * s) * (m.pct / list[0].pct) * go;
-          ctx.fillStyle = ink;
-          ctx.textAlign = 'left'; fitText(m.name, left, y - h / 2 - 8 * s, w * 0.55, 14.5 * s, 800);
-          ctx.textAlign = 'right'; ctx.fillStyle = soft; fitText(`${distRound(m.km * go)} · ${Math.max(1, Math.round(m.pct))}%`, left + w, y - h / 2 - 8 * s, w * 0.42, 13 * s, 700);
-          rRect(ctx, left, y - h / 2, w, h, h / 2); ctx.fillStyle = dark ? 'rgba(3, 12, 26, 0.36)' : 'rgba(255, 255, 255, 0.60)'; ctx.fill();
-          rRect(ctx, left, y - h / 2, Math.max(h, nose - left), h, h / 2); ctx.fillStyle = dark ? 'rgba(255, 209, 102, 0.34)' : 'rgba(2, 132, 199, 0.30)'; ctx.fill();
-          for (let c = idx === 5 ? 2 : 0; c >= 0; c--) if (nose - c * 26 * s > left + 10 * s) drawVehicle(idx, nose - c * 26 * s, y, 0, 0.95 * s, dark, t);
+        // The year as one ring, shared out between the ways of travelling
+        const ways = sum.modes.map((m) => ({ name: m.name, km: m.km, pct: m.pct, idx: MODES.findIndex((q) => q.key === m.key) }));
+        if (ways.length > 6) { const rest = ways.splice(5); ways.push({ name: 'Other ways', km: rest.reduce((v, q) => v + q.km, 0), pct: rest.reduce((v, q) => v + q.pct, 0), idx: 8 }); }
+        const n = ways.length, rh = (wide ? (n > 5 ? 44 : 48) : 52) * s, R = (wide ? 92 : 90) * s, tall = R * 2 + 44 * s + n * rh, y0 = wide ? 0 : Math.max(98 * s, mid - tall / 2 + 36 * s);
+        const rx = wide ? W * 0.27 : x, ry = wide ? mid + 18 * s : y0 + R, lw = wide ? W * 0.42 : Math.min(W - 52 * s, 420 * s), lx = wide ? W * 0.50 : x - lw / 2, ly = wide ? ry - n * rh / 2 : ry + R + 34 * s;
+        const go = easeInOutCubic(clamp01((t - 0.3) / Math.max(0.7, sc.sec * 0.5))), size = ways.map((q) => Math.max(4, q.pct)), all = size.reduce((a, b) => a + b, 0);
+        line(0, 'How you got around', wide ? 46 * s : y0 - 34 * s, 24, 800);
+        ctx.save();
+        ctx.globalAlpha = fade(1) * leave;
+        ctx.lineWidth = 13 * s;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)'; ctx.beginPath(); ctx.arc(rx, ry, R - 7 * s, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineCap = 'butt';
+        let from = 0;
+        ways.forEach((q, i) => {
+          const a0 = from / all, a1 = (from += size[i]) / all, end = Math.min(a1, go), gap = n > 1 ? 0.0045 : 0;
+          if (end - a0 <= gap * 2) return;
+          ctx.strokeStyle = C.many[i % 6];
+          ctx.beginPath(); ctx.arc(rx, ry, R - 7 * s, (a0 + gap - 0.25) * Math.PI * 2, (end - gap - 0.25) * Math.PI * 2); ctx.stroke();
+        });
+        ctx.restore();
+        const [num, unit] = distRound(sum.totalKm * go).split(' ');
+        line(1, num, ry + 8 * s, 32, 800, ink, rx, R * 1.5);
+        line(1, unit === 'mi' ? 'miles' : 'kilometres', ry + 27 * s, 12.5, 600, soft, rx, R * 1.4);
+        ways.forEach((q, i) => show(2 + i, () => {
+          const y = ly + rh * (i + 0.5), hue = C.many[i % 6];
+          if (i) { ctx.fillStyle = C.rule; ctx.fillRect(lx + 44 * s, y - rh / 2, lw - 44 * s, Math.max(1, 0.7 * s)); }
+          ctx.beginPath(); ctx.arc(lx + 16 * s, y, 16 * s, 0, Math.PI * 2); ctx.fillStyle = hue; ctx.fill();
+          drawVehicle(q.idx, lx + 16 * s, y, 0, s, 19, '#0d1b26', null);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = ink; fitText(q.name, lx + 44 * s, y - 1 * s, lw - 108 * s, 14.5 * s, 700);
+          ctx.fillStyle = soft; fitText(distRound(q.km), lx + 44 * s, y + 15 * s, lw - 108 * s, 11.5 * s, 500);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = ink; fitText(q.pct < 1 ? '<1%' : `${Math.round(q.pct)}%`, lx + lw, y + 7 * s, 60 * s, 20 * s, 800);
         }));
       } else if (sc.name === 'months') {
-        // Bars rise as the vehicle drives past them
-        const w = Math.min(W - 40 * s, 540 * s), left = x - w / 2, ground = H - (wide ? 72 : 170) * s, tall = ground - (wide ? 122 : 215) * s, most = Math.max(...r.byMonth), step = w / 12, vx = left - 20 * s + (w + 40 * s) * clamp01(share * 1.25);
-        line(0, 'Your busiest month', wide ? 40 * s : 108 * s, 15, 700, soft);
-        line(1, r.busyName, wide ? 74 * s : 148 * s, 36, 800);
-        line(2, distRound(r.busy[1]), wide ? 97 * s : 174 * s, 16, 700, GOLD);
+        const w = Math.min(W - 56 * s, 500 * s), left = x - w / 2, ground = H - (wide ? 58 : 190) * s, tall = ground - (wide ? 134 : 250) * s, most = Math.max(...r.byMonth), step = w / 12;
+        line(0, 'Your busiest month', (wide ? 46 : 122) * s, 14, 500, soft);
+        line(1, r.busyName, (wide ? 80 : 158) * s, 34, 800);
+        line(2, distRound(r.busy[1]), (wide ? 102 : 182) * s, 14.5, 600, accent);
         r.byMonth.forEach((km, i) => {
-          const bx = left + step * i, up = popIn(clamp01((vx - bx) / (step * 2.2))), h = Math.max(3 * s, tall * km / most * Math.max(0, up)), top = km === most;
-          ctx.globalAlpha = leave;
-          rRect(ctx, bx + step * 0.14, ground - h, step * 0.72, h, 4 * s);
-          ctx.fillStyle = top ? (dark ? '#ffd166' : '#0272ab') : dark ? 'rgba(255, 255, 255, 0.40)' : 'rgba(6, 21, 42, 0.30)';
+          const up = easeOutCubic(clamp01((t - 0.35 - i * 0.05) / 0.9)), bw = 10 * s, h = Math.max(km ? bw : 2 * s, tall * km / most * up), top = km === most, cx = left + step * (i + 0.5);
+          ctx.globalAlpha = leave * fade(1);
+          rRect(ctx, cx - bw / 2, ground - h, bw, h, Math.min(bw, h) / 2);
+          ctx.fillStyle = !km ? C.bar : top ? slope(0, ground, 0, ground - h) : hexA(C.many[i % 6], 0.72);
           ctx.fill();
           ctx.fillStyle = top ? ink : soft;
           ctx.textAlign = 'center';
-          ctx.font = `${top ? 800 : 600} ${11 * s}px ${FONT_FAM}`;
-          ctx.fillText('JFMAMJJASOND'[i], bx + step / 2, ground + 44 * s);
+          ctx.font = `${top ? 700 : 500} ${11 * s}px ${FONT_FAM}`;
+          ctx.fillText('JFMAMJJASOND'[i], cx, ground + 20 * s);
         });
-        ctx.globalAlpha = leave;
-        ctx.fillStyle = dark ? 'rgba(3, 12, 26, 0.34)' : 'rgba(6, 21, 42, 0.14)';
-        ctx.fillRect(0, ground + 3 * s, W, 26 * s);
-        for (let c = ride === 5 ? 3 : 0; c >= 0; c--) drawVehicle(ride, vx - c * 26 * s, ground + 16 * s, 0, 0.95 * s, dark, t);
       } else if (sc.name === 'climb') {
-        // Up the mountain, with a flag at the top
-        const base = H, peak = [x + W * 0.16, wide ? H * 0.40 : H * 0.44], path = [[-20 * s, H * 0.93], [W * 0.16, H * 0.80], [W * 0.27, H * 0.83], [W * 0.46, wide ? H * 0.60 : H * 0.62], [W * 0.54, wide ? H * 0.63 : H * 0.645], peak];
-        const hill = (pts, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(pts[0][0], base); for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.lineTo(W + 20 * s, base); ctx.fill(); };
-        hill([[0, H * 0.72], [W * 0.2, H * 0.56], [W * 0.4, H * 0.72], [W * 0.9, H * 0.52], [W, H * 0.6]], dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(2, 76, 122, 0.10)');
-        hill([...path, [W * 0.80, H * 0.60], [W * 0.88, H * 0.58], [W + 20 * s, H * 0.80]], dark ? 'rgba(3, 20, 26, 0.62)' : 'rgba(2, 76, 90, 0.34)');
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)'; // snow
-        ctx.beginPath(); ctx.moveTo(peak[0], peak[1]); ctx.lineTo(peak[0] - W * 0.052, peak[1] + H * 0.050); ctx.lineTo(peak[0] - W * 0.014, peak[1] + H * 0.036); ctx.lineTo(peak[0] + W * 0.012, peak[1] + H * 0.058); ctx.lineTo(peak[0] + W * 0.046, peak[1] + H * 0.050); ctx.fill();
-        const seg = path.slice(1).map((q, i) => Math.hypot(q[0] - path[i][0], q[1] - path[i][1])), all = seg.reduce((v, q) => v + q, 0);
-        let left = all * easeInOutCubic(clamp01(share * 1.35)), i = 0;
-        while (i < seg.length - 1 && left > seg[i]) left -= seg[i++];
-        const k = Math.min(1, left / seg[i]), vx = path[i][0] + (path[i + 1][0] - path[i][0]) * k, vy = path[i][1] + (path[i + 1][1] - path[i][1]) * k;
-        ctx.beginPath(); path.slice(0, i + 1).forEach((q, n) => (n ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.lineTo(vx, vy);
-        ctx.strokeStyle = GOLD; ctx.lineWidth = 3.4 * s; ctx.lineJoin = 'round'; ctx.stroke();
-        const flag = popIn(clamp01((share * 1.35 - 1) / 0.14));
-        if (share * 1.35 > 1) {
-          ctx.save(); ctx.translate(peak[0], peak[1]); ctx.scale(1, Math.max(0, flag));
-          ctx.fillStyle = dark ? '#ffffff' : NAVY; ctx.fillRect(-1.2 * s, -44 * s, 2.4 * s, 44 * s);
-          ctx.fillStyle = '#e23c4e'; ctx.beginPath(); ctx.moveTo(1 * s, -44 * s); ctx.quadraticCurveTo(14 * s, (-46 + Math.sin(t * 7) * 3) * s, 27 * s, -36 * s); ctx.quadraticCurveTo(14 * s, (-31 + Math.sin(t * 7) * 3) * s, 1 * s, -27 * s); ctx.fill();
-          ctx.restore();
+        // Contour lines, as on a hiking map
+        ctx.strokeStyle = C.contour;
+        ctx.lineWidth = 0.9 * s;
+        for (let i = 1; i <= 13; i++) {
+          ctx.beginPath();
+          for (let q = 0; q <= 72; q++) {
+            const a = q / 72 * Math.PI * 2, R = i * 25 * s * (1 + 0.16 * Math.sin(a * 2 + 0.7 + i * 0.09) + 0.08 * Math.sin(a * 3 + 2 - i * 0.13) + 0.03 * Math.sin(a * 5 + i * 0.3));
+            const cx = W * 0.66 + Math.cos(a) * R * 1.25, cy = H * (wide ? 0.70 : 0.74) + Math.sin(a) * R * 0.85;
+            if (q) ctx.lineTo(cx, cy); else ctx.moveTo(cx, cy);
+          }
+          ctx.stroke();
         }
-        drawVehicle(landRide === undefined ? 3 : landRide, vx, vy - 9 * s, Math.atan2(path[i + 1][1] - path[i][1], path[i + 1][0] - path[i][0]), 1.05 * s, dark, t);
-        const top = wide ? 46 * s : H * 0.14;
-        line(0, 'You climbed', top, 19, 700);
-        line(1, heightText(sum.gainM * count), top + 46 * s, 46, 800);
-        line(2, sum.gainM >= 8849 ? `${(sum.gainM / 8849).toFixed(1)} times the height of Everest` : `${Math.max(1, Math.round(sum.gainM / 88.49))}% of the height of Everest`, top + 71 * s, 14.5, 600, soft);
+        if (wide) trail(222 * s, 326 * s, landRide === undefined ? 3 : landRide); else trail(H * 0.60, H * 0.88, landRide === undefined ? 3 : landRide);
+        const top = wide ? 62 * s : H * 0.25;
+        line(0, 'You climbed', top, 16, 600, soft);
+        line(1, heightText(sum.gainM * count), top + 56 * s, 56, 800);
+        line(2, sum.gainM >= 8849 ? `${(sum.gainM / 8849).toFixed(1)} times the height of Everest` : `${Math.max(1, Math.round(sum.gainM / 88.49))}% of the height of Everest`, top + 86 * s, 13.5, 500, soft);
       } else if (sc.name === 'photos') {
-        road([(wide ? 36 : 66) * s, 22 * s]);
-        const list = r.photos.length > 4 ? [0, 1, 2, 3].map((i) => r.photos[Math.floor(i * r.photos.length / 4)]) : r.photos, n = list.length;
-        line(0, 'Moments from the road', wide ? 44 * s : 74 * s, 25, 800);
-        const cols = wide ? n : n > 2 ? 2 : 1, rows = Math.ceil(n / cols), top = (wide ? 62 : 100) * s, cellW = Math.min(W - 30 * s, n === 1 ? W : 640 * s) / cols, cellH = (H - top - 30 * s) / rows;
-        list.forEach((ph, i) => { // thrown onto the table from the sides
-          const a = clamp01((t - 0.25 - i * 0.2) / 0.55), e = easeOutCubic(a), side = i % 2 ? 1 : -1;
-          if (a > 0) photoCard(ph, x + ((i % cols) - (cols - 1) / 2) * cellW + side * (1 - e) * W * 0.8, top + (Math.floor(i / cols) + 0.5) * cellH + (1 - e) * H * 0.2, cellW * 0.94, cellH * 0.92, s, 1 + 0.03 * Math.sin(t * 1.6 + i), side * (0.05 + (1 - e) * 1.1), Math.min(1, a * 3) * leave, '');
+        const most = 5, list = r.photos.length > most ? Array.from({ length: most }, (_, i) => r.photos[Math.floor(i * r.photos.length / most)]) : r.photos;
+        const named = new Set(list.map((q) => (q.spot && q.spot.label) || '').filter(Boolean)).size, x0 = 16 * s, y0 = (wide ? 74 : 116) * s;
+        line(0, 'Moments from the road', (wide ? 40 : 72) * s, 24, 800);
+        line(1, `${plural(r.photos.length, 'photo')}${named > 1 ? ` from ${named} places` : ''}`, (wide ? 59 : 92) * s, 12.5, 500, soft);
+        photoRows(list, W - x0 * 2, H - y0 - (wide ? 18 : 34) * s, 7 * s).forEach((b, i) => {
+          const a = fade(1 + i * 1.3), { img, spot } = list[i];
+          if (a <= 0) return;
+          const bx = x0 + b.x, by = y0 + b.y + (1 - a) * 10 * s, k = Math.max(b.w / img.width, b.h / img.height) * (1.02 + 0.05 * share), when = photoTime(list[i]);
+          ctx.save();
+          ctx.globalAlpha = a * leave;
+          rRect(ctx, bx, by, b.w, b.h, 12 * s);
+          ctx.save();
+          ctx.clip();
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, bx + (b.w - img.width * k) / 2, by + (b.h - img.height * k) / 2, img.width * k, img.height * k);
+          const place = (spot && spot.label) || '', day = Number.isFinite(when) ? formatDateTimeInActiveTz(when, true) : '';
+          if (place || day) {
+            const g = ctx.createLinearGradient(0, by + b.h - 62 * s, 0, by + b.h);
+            g.addColorStop(0, 'rgba(6, 14, 22, 0)'); g.addColorStop(1, 'rgba(6, 14, 22, 0.78)');
+            ctx.fillStyle = g; ctx.fillRect(bx, by + b.h - 62 * s, b.w, 62 * s);
+            ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#ffffff'; fitText(place || day, bx + 12 * s, by + b.h - (place && day ? 25 : 12) * s, b.w - 24 * s, 14 * s, 700);
+            if (place && day) { ctx.fillStyle = 'rgba(255, 255, 255, 0.86)'; fitText(day, bx + 12 * s, by + b.h - 11 * s, b.w - 24 * s, 10.5 * s, 500); }
+          }
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'; ctx.lineWidth = s; ctx.stroke();
+          ctx.restore();
         });
       } else if (sc.name === 'finale') {
-        road();
-        const rnd = (n) => { const q = Math.sin(n * 127.1 + 11.7) * 43758.5453; return q - Math.floor(q); };
-        for (let i = 0; i < 46; i++) { // confetti
-          const f = (t * (0.13 + (i % 7) * 0.018) + rnd(i)) % 1.15 - 0.1, cx = rnd(i + 90) * W + Math.sin(t * 2 + i) * 9 * s;
-          ctx.save();
-          ctx.globalAlpha = clamp01(t / 0.6) * 0.85;
-          ctx.translate(cx, f * H); ctx.rotate(t * (1 + i % 4) + i); ctx.scale(1, Math.cos(t * 3 + i));
-          ctx.fillStyle = ['#38bdf8', '#ffd166', '#f0607a', '#4adea0'][i % 4];
-          ctx.fillRect(-3 * s, -4.5 * s, 6 * s, 9 * s);
-          ctx.restore();
-        }
         const tiles = [['Distance', distRound(sum.totalKm)], ['Trips', numFmt.format(r.trips.length)], [r.cities.length === 1 ? 'City' : 'Cities', numFmt.format(r.cities.length)], [sum.countries.length === 1 ? 'Country' : 'Countries', numFmt.format(sum.countries.length)]];
         tiles.push(['Longest trip', distRound(r.longest.distanceKm)]);
         if (r.top) tiles.push(['Top place', r.top.city]);
         if (hasClimb()) tiles.push(['Elevation gain', heightText(sum.gainM)]);
         if (r.busy && r.months > 1) tiles.push(['Busiest month', r.busyName]);
         if (tiles.length % 2) tiles.pop();
-        const cols = !wide ? 2 : tiles.length === 6 ? 3 : 4, rows = Math.ceil(tiles.length / cols), gap = 9 * s, full = Math.min(W - 36 * s, wide ? 560 * s : 330 * s), tw = (full - gap * (cols - 1)) / cols, th = 62 * s;
-        const top = mid - (rows * (th + gap)) / 2 + 30 * s;
-        show(0, () => drawLogoEmblem(x, top - 78 * s, 20 * s, dark));
-        line(1, `My ${r.year} in travel`, top - 22 * s, 25, 800);
-        tiles.forEach(([a, b], i) => {
-          const q = clamp01((t - 0.35 - i * 0.09) / 0.45);
-          if (q <= 0) return;
-          const e = popIn(q);
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, q * 2.5);
-          ctx.translate(x - full / 2 + (i % cols) * (tw + gap) + tw / 2, top + Math.floor(i / cols) * (th + gap) + th / 2);
-          ctx.scale(0.6 + 0.4 * e, 0.6 + 0.4 * e);
-          rRect(ctx, -tw / 2, -th / 2, tw, th, 13 * s);
-          ctx.fillStyle = dark ? 'rgba(14, 48, 84, 0.93)' : 'rgba(255, 253, 248, 0.93)';
-          ctx.fill();
-          ctx.strokeStyle = dark ? 'rgba(125, 211, 252, 0.40)' : 'rgba(2, 132, 199, 0.32)';
-          ctx.lineWidth = s;
-          ctx.stroke();
-          ctx.textAlign = 'center';
-          ctx.fillStyle = ink;
-          fitText(b, 0, -1 * s, tw - 14 * s, 19 * s, 800);
-          ctx.fillStyle = soft;
-          fitText(a, 0, 17 * s, tw - 14 * s, 11 * s, 600);
-          ctx.restore();
+        const n = tiles.length, bend = (wide ? 27 : 36) * s, a0 = wide ? 72 * s : 178 * s, a1 = wide ? W - 72 * s : H - 88 * s, axis = wide ? 214 * s : x;
+        const at = (u) => { const along = a0 + (a1 - a0) * u, off = axis - bend * Math.cos(Math.PI * u * (n - 1)); return wide ? [along, off] : [off, along]; };
+        const raw = (t - 0.35) / Math.max(0.9, sc.sec * 0.55), go = easeInOutCubic(clamp01(raw)), past1 = Math.max(0, raw - 1) * 1.5;
+        const road = (to) => { ctx.beginPath(); for (let i = 0; i <= 160; i++) { const q = at(to * i / 160); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } };
+        show(0, () => drawLogoEmblem(x, (wide ? 38 : 62) * s, 18 * s, dark));
+        line(1, `My ${r.year} in travel`, (wide ? 84 : 116) * s, 26, 800);
+        ctx.save();
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.globalAlpha = fade(1);
+        road(1); ctx.setLineDash([0.1, 6 * s]); ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)'; ctx.lineWidth = 1.8 * s; ctx.stroke(); ctx.setLineDash([]);
+        road(go); stroke();
+        tiles.forEach(([name, value], i) => { // each figure appears as the trail reaches it
+          const stop = i / (n - 1), a = easeOutCubic(clamp01((go + past1 - stop) * (n - 1) * 1.6 + (i ? 0.25 : 0.6))), [cx, cy] = at(stop), hue = C.many[i % 6], first = i % 2 === 0;
+          if (go < stop - 0.004 || a <= 0) return;
+          ctx.globalAlpha = a * fade(1);
+          ctx.beginPath(); ctx.arc(cx, cy, (11 + 7 * (1 - a)) * s, 0, Math.PI * 2); ctx.fillStyle = hexA(hue, 0.30); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 5.6 * s, 0, Math.PI * 2); ctx.fillStyle = C.from; ctx.fill(); ctx.strokeStyle = hue; ctx.lineWidth = 2.6 * s; ctx.stroke();
+          ctx.textAlign = wide ? 'center' : first ? 'right' : 'left';
+          const tx = wide ? cx : cx + (first ? -20 : 20) * s, ty = wide ? cy + (first ? -34 : 34) * s : cy + 2 * s, room = wide ? 126 * s : W / 2 - bend - 38 * s;
+          ctx.fillStyle = ink; fitText(value, tx, ty, room, 21 * s, 800);
+          ctx.fillStyle = soft; fitText(name, tx, ty + 15 * s, room, 11.5 * s, 600);
         });
-        line(8, 'ROVELOG', top + rows * (th + gap) + 20 * s, 11.5, 800, soft);
+        if (go > 0 && go < 1) { // the vehicle changes at every stop
+          const [hx, hy] = at(go), [bx, by] = at(Math.max(0, go - 0.004)), [fx, fy] = at(Math.min(1, go + 0.004));
+          ctx.globalAlpha = fade(1);
+          drawVehicle(rides.length ? rides[Math.floor(go * (n - 1)) % rides.length] : 8, hx, hy, Math.atan2(fy - by, fx - bx), s, 13);
+        }
+        ctx.restore();
+        line(4, 'ROVELOG', H - (wide ? 26 : 34) * s, 11, 700, soft);
       }
 
-      ctx.globalAlpha = 1;
-      if (onMap && t < 0.35) { // out of the last scene's colour
-        ctx.globalAlpha = 1 - t / 0.35;
-        wash(sc.color);
-        ctx.fillRect(0, 0, W, H);
-      }
-      const gone = clamp01((t - sc.sec + 0.34) / 0.32);
-      if (!last && gone > 0) { // the next scene's colour sweeps in on a slant
-        const e = easeInOutCubic(gone), lean = W * 0.3, way = no % 2 ? -1 : 1, edge = (W + lean + 14 * s) * e;
-        const sweep = (to) => { ctx.beginPath(); if (way > 0) { ctx.moveTo(0, 0); ctx.lineTo(to, 0); ctx.lineTo(to - lean, H); ctx.lineTo(0, H); } else { ctx.moveTo(W, 0); ctx.lineTo(W - to, 0); ctx.lineTo(W - to + lean, H); ctx.lineTo(W, H); } ctx.closePath(); ctx.fill(); };
-        ctx.globalAlpha = 1;
-        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-        ctx.fillStyle = '#ffd166'; sweep(edge);
-        wash(r.scenes[no + 1].color); sweep(edge - 14 * s);
-        ctx.restore();
-      }
+      // Slides melt into each other
+      if (no && t < 0.35) cover(easeInOutCubic(clamp01(1 - t / 0.35)));
+      const ending = last ? 0 : 1 - (sc.sec - t) / 0.30;
+      if (ending > 0) cover(easeInOutCubic(clamp01(ending)), reviewColors(r.scenes[no + 1].name, theme).veil);
       ctx.restore();
-      return onMap;
+      return true;
     }
     function setReview(on) {
       if (on === state.review || (on && (state.exporting || !state.hasData))) return;
@@ -8403,6 +8607,8 @@
     (function restoreSettings() {
       const v = readSettings();
       if (v.theme === 'light') setTheme('light');
+      state.hideHome = $('hideHome').checked = v.hideHome === true;
+      showHomeNote();
       if (v.ratio === '16:9') setRatio('16:9');
       if (v.units === 'mi') setUnits('mi');
       if ($('camViewSelect') && ['ultrawide', 'wide', 'balanced', 'close'].includes(v.camera)) $('camViewSelect').value = state.camMode = v.camera;
