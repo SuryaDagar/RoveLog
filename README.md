@@ -1,18 +1,18 @@
-# <img src="logo.svg" alt="Rovelog logo" width="40" height="40" align="top"> Rovelog
+# <img src="logo.svg" alt="RoveLog logo" width="40" height="40" align="top"> RoveLog
 
 **Turn any location input into shareable travel recap videos, exact-coordinate PDFs, and Google Maps navigation links—made in your browser and privacy-first.**
 
-[![Live Site](https://img.shields.io/badge/Live%20Site-Rovelog-2ea44f?style=for-the-badge)](https://suryadagar.github.io/rovelog/)
+[![Live Site](https://img.shields.io/badge/Live%20Site-RoveLog-2ea44f?style=for-the-badge)](https://suryadagar.github.io/rovelog/)
 ![Privacy](https://img.shields.io/badge/Files-Stay%20On%20Your%20Device-blue?style=for-the-badge)
 ![OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white)
 
-Rovelog is a lightweight web tool built to make travel easier and help you turn any journey into shareable visual stories and practical route guides.
+RoveLog is a lightweight web tool built to make travel easier and help you turn any journey into shareable visual stories and practical route guides.
 
 <p align="center">
   <img src="rovelog-demo.gif" alt="A route drawn on the map, city by city, ending in a trip summary" width="270">
 </p>
 
-![Rovelog on a laptop: the video, its controls and the trip figures side by side](rovelog-screenshot.jpg)
+![RoveLog on a laptop: the video, its controls and the trip figures side by side](rovelog-screenshot.jpg)
 
 *Both show a sample trip, not anyone's real travels.*
 
@@ -37,7 +37,7 @@ Rovelog is a lightweight web tool built to make travel easier and help you turn 
 
 ## 🚀 How to Use
 
-1. Visit **[Rovelog](https://suryadagar.github.io/rovelog/)**.
+1. Visit **[RoveLog](https://suryadagar.github.io/rovelog/)**.
 2. Enter or upload your travel locations.
 3. Customize your view, theme (Light/Dark), and aspect ratio (`9:16` or `16:9`).
 4. Preview your animated route and export your **video**, **shareable PDF with exact coordinates**, or **Google Maps navigation link**.
@@ -61,5 +61,5 @@ Rovelog is a lightweight web tool built to make travel easier and help you turn 
 ## 👨‍💻 Author
 
 **Surya Dagar**
-* **Website:** [Rovelog](https://suryadagar.github.io/rovelog/)
+* **Website:** [RoveLog](https://suryadagar.github.io/rovelog/)
 * **Instagram:** [@surya.dagar](https://instagram.com/surya.dagar)

@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rovelog</title>
+  <title>RoveLog</title>
   <meta name="description" content="Turn your travel history into a shareable recap video, route PDF and Google Maps links. Your files never leave your device." />
   <link rel="canonical" href="https://suryadagar.github.io/rovelog/" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Rovelog" />
-  <meta property="og:title" content="Rovelog: your trips as a travel video" />
+  <meta property="og:site_name" content="RoveLog" />
+  <meta property="og:title" content="RoveLog: your trips as a travel video" />
   <meta property="og:description" content="Turn your travel history into a shareable recap video, route PDF and Google Maps links. Your files never leave your device." />
   <meta property="og:url" content="https://suryadagar.github.io/rovelog/" />
   <meta property="og:image" content="https://suryadagar.github.io/rovelog/og-map.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="A travel route drawn on a map by Rovelog, with the distance and the cities" />
+  <meta property="og:image:alt" content="A travel route drawn on a map by RoveLog, with the distance and the cities" />
   <meta name="twitter:card" content="summary_large_image" />
   <script>
     /* Theme and video shape first, so the page never flashes or jumps. Dark, with 16:9 on phones and 9:16
@@ -29,8 +29,9 @@
       if (v.theme === 'light') root.setAttribute('data-theme', 'light');
       root.setAttribute('data-ratio', v.ratio === '16:9' || v.ratio === '9:16' ? v.ratio : phone ? '16:9' : '9:16');
     })();
-    /* The welcome shows on every visit, but not again when the same tab reloads */
-    try { if (!sessionStorage.getItem('rovelog.welcomed')) document.documentElement.classList.add('welcome-open'); } catch (_) { document.documentElement.classList.add('welcome-open'); }
+    /* The welcome shows every time the page loads, also on a refresh, and the page starts at the top behind it */
+    document.documentElement.classList.add('welcome-open');
+    try { history.scrollRestoration = 'manual'; } catch (_) {}
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230d1729'/%3E%3Cg transform='translate(-43 -28) scale(.42)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304' stroke='%23fff' stroke-width='18'/%3E%3Cg fill='%230d1729' stroke='%2338bdf8' stroke-width='14'%3E%3Ccircle cx='198' cy='304' r='15'/%3E%3Ccircle cx='310' cy='304' r='15'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -155,7 +156,7 @@
     #mapBackdrop.rest canvas { animation: none; }
     @keyframes mapDrift { from { transform: translate(-2%, -1.5%); } to { transform: translate(2%, 1.5%); } }
     @media (prefers-reduced-motion: reduce), (pointer: coarse) { #mapBackdrop canvas { animation: none; } }
-    /* Rovelog logo: the route takes the text colour and its two stops the accent, so it follows the theme */
+    /* RoveLog logo: the route takes the text colour and its two stops the accent, so it follows the theme */
     .app-header { --logo-bg: #0d1729; }
     html[data-theme="light"] .app-header { --logo-bg: #fffdf8; }
     .app-footer { --logo-bg: #070d18; }
@@ -253,44 +254,41 @@
     /* Page Container */
     /* Welcome: the points are stops along one winding road */
     html.welcome-open { overflow: hidden; }
+    html.welcome-open #errorBanner { visibility: hidden; } /* a message waits until the welcome is closed */
     html:not(.welcome-open) .welcome:not(.leaving) { display: none; }
     .welcome { position: fixed; inset: 0; z-index: 400; overflow-y: auto; background: var(--bg); color: var(--text); }
     .welcome.leaving { transform: translateY(-100%); transition: transform 0.6s cubic-bezier(0.7, 0, 0.25, 1); pointer-events: none; }
-    .welcome-in { min-height: 100%; box-sizing: border-box; max-width: 1040px; margin: 0 auto; padding: 26px 22px 0; display: grid; align-content: center; gap: 18px 56px; }
-    .welcome-brand { display: flex; align-items: center; gap: 6px; margin: 0 0 14px -6px; font-size: 17px; font-weight: 700; }
+    .welcome-in { min-height: 100%; box-sizing: border-box; max-width: 820px; margin: 0 auto; padding: 24px 20px 0; display: grid; align-content: center; gap: 14px; text-align: center; }
+    .welcome-brand { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 10px; font-size: 17px; font-weight: 700; }
     .welcome-brand svg { width: 38px; height: 38px; }
-    .welcome h2 { margin: 0; font-size: clamp(28px, 7.4vw, 48px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
-    .welcome-sub { margin: 12px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--text-2); }
-    .welcome-route { position: relative; list-style: none; margin: 0; padding: 0; }
-    .welcome-route li { position: relative; padding: 11px 0 11px 66px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 100' preserveAspectRatio='none'%3E%3Cpath d='M24 0C46 30 46 70 24 100' fill='none' stroke='%231b7fb5' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 48px 100% no-repeat; }
-    .welcome-route li:not(:last-child) { background-size: 48px calc(100% + 1px); }
-    .welcome-route li:nth-child(even) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 100' preserveAspectRatio='none'%3E%3Cpath d='M24 0C2 30 2 70 24 100' fill='none' stroke='%231b7fb5' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
-    .welcome-route li::before { content: ""; position: absolute; left: 33px; top: calc(50% - 8px); width: 9px; height: 9px; border: 3.5px solid var(--accent); border-radius: 50%; background: var(--bg); }
-    .welcome-route li:nth-child(even)::before { left: 0; }
-    .welcome-route strong { display: block; font-size: 16px; line-height: 1.3; font-weight: 600; }
-    .welcome-route span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: var(--text-2); max-width: 46ch; }
-    .welcome-route.drawn li { background: none; }
-    .welcome-route { isolation: isolate; }
-    .welcome-line { position: absolute; z-index: -1; left: 0; top: 0; overflow: visible; pointer-events: none; }
-    .welcome-line path { fill: none; stroke: #1b7fb5; stroke-width: 3; }
-    .welcome-dot { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; }
+    .welcome h2 { margin: 0; font-size: clamp(28px, 7.4vw, 44px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
+    .welcome-sub { margin: 10px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--text-2); text-wrap: balance; }
+    /* The path winds down the middle, --swing to each side; the points stand outside its bends, left and right in turn */
+    .welcome-route { --swing: 28px; position: relative; isolation: isolate; list-style: none; margin: 0; padding: 14px 0; }
+    .welcome-route li { position: relative; box-sizing: border-box; height: 81px; display: flex; flex-direction: column; justify-content: center; padding-left: calc(50% + var(--swing) + 18px); text-align: left; }
+    .welcome-route li:nth-child(even) { padding: 0 calc(50% + var(--swing) + 18px) 0 0; text-align: right; }
+    .welcome-route li::before { content: ""; position: absolute; left: calc(50% + var(--swing) - 8px); top: calc(50% - 8px); width: 9px; height: 9px; border: 3.5px solid var(--accent); border-radius: 50%; background: var(--bg); }
+    .welcome-route li:nth-child(even)::before { left: calc(50% - var(--swing) - 8px); }
+    .welcome-route strong { font-size: 15px; line-height: 1.25; font-weight: 600; }
+    .welcome-route span { margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--text-2); text-wrap: balance; }
+    .welcome-line { position: absolute; z-index: -1; left: 50%; top: 0; overflow: visible; pointer-events: none; }
+    .welcome-line path { fill: none; stroke: #1b7fb5; stroke-width: 3; stroke-linecap: round; }
+    .welcome-dot { position: absolute; left: calc(50% - 3.5px); top: -3.5px; width: 7px; height: 7px; }
     .welcome-dot::before, .welcome-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #1fe574; }
     .welcome-dot::before { animation: welcome-beep 1.5s ease-out infinite; }
     .welcome-dot::after { box-shadow: 0 0 0 1px #fff, 0 0 7px 2px rgba(31, 229, 116, 0.75); }
     @keyframes welcome-beep { from { transform: scale(1); opacity: 0.65; } to { transform: scale(3.2); opacity: 0; } }
     .welcome-go { position: sticky; bottom: 0; padding: 12px 0 max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 26%); }
     .welcome-go .link-btn { display: block; margin: 8px auto 0; font-size: 14px; }
+    .welcome-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); text-wrap: balance; }
     .welcome-go .btn { width: 100%; padding: 15px 26px; font-size: 16.5px; border-radius: 14px; }
-    @media (min-width: 860px) {
-      .welcome-in { grid-template-columns: 1.05fr 1fr; padding: 40px 36px; }
-      .welcome-lead { align-self: end; }
-      .welcome-route { grid-column: 2; grid-row: 1 / 3; align-self: center; }
-      .welcome-route li { padding-block: 17px; }
-      .welcome-route strong { font-size: 18px; }
-      .welcome-route span { font-size: 14.5px; }
-      .welcome-go { position: static; align-self: start; padding: 10px 0 0; background: none; }
-      .welcome-go .btn { width: auto; }
-      .welcome-go .link-btn { display: inline-block; margin: 0 0 0 20px; }
+    @media (min-width: 700px) {
+      .welcome-route { --swing: 62px; }
+      .welcome-route li { height: clamp(62px, 9.4vh, 92px); }
+      .welcome-route strong { font-size: 17px; }
+      .welcome-route span { font-size: 14px; }
+      .welcome-go { position: static; padding: 4px 0 20px; background: none; }
+      .welcome-go .btn { width: auto; min-width: 200px; }
     }
     @media (prefers-reduced-motion: reduce) { .welcome.leaving { transition: none; } }
 
@@ -981,19 +979,19 @@
       <div class="welcome-lead">
         <p class="welcome-brand">
           <svg viewBox="0 0 128 128" aria-hidden="true"><g transform="translate(-43 -28) scale(0.42)"><path class="logo-route" stroke-width="16" d="M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304" /><circle class="logo-stop" stroke-width="12" cx="198" cy="304" r="14" /><circle class="logo-stop" stroke-width="12" cx="310" cy="304" r="14" /></g></svg>
-          Rovelog
+          RoveLog
         </p>
         <h2 id="welcomeHeading">Look back on where you've been.</h2>
-        <p class="welcome-sub">Start with a travel file, an itinerary, a few place names or your photos.</p>
+        <p class="welcome-sub">Draft a trip, or build on one you've already taken.</p>
       </div>
       <ol id="welcomeRoute" class="welcome-route">
-        <li><strong>Private to you</strong><span>Your files and photos stay on this device.</span></li>
-        <li><strong>Your route, retraced</strong><span>A short video of the trip, with your photos along the way.</span></li>
-        <li><strong>Your year in review</strong><span>The distance, the cities and the longest trip.</span></li>
-        <li><strong>For family and friends</strong><span>Itineraries, hikes, treks and off-road trails they can navigate.</span></li>
-        <li><strong>Easy to share</strong><span>On Instagram, WhatsApp, Snapchat and more.</span></li>
+        <li><strong>Private to you</strong><span>Your files, photos and videos stay on this device. You can hide your home in the video too.</span></li>
+        <li><strong>Your route, retraced</strong><span>A short video that draws your trip on the map, with your photos, the distance and the climb along the way.</span></li>
+        <li><strong>Your year in review</strong><span>The whole year in one video: how far you went, the cities and countries, your longest trip and how you got around.</span></li>
+        <li><strong>For family and friends</strong><span>A PDF with Google Maps links to follow, or a trail file for hikes, treks and <span style="white-space: nowrap">off-road</span> drives.</span></li>
+        <li><strong>Easy to share</strong><span>Tall for Instagram, WhatsApp and Snapchat, or wide for a bigger screen.</span></li>
       </ol>
-      <div class="welcome-go"><button id="btnWelcome" type="button" class="btn btn-primary">Begin</button><button type="button" class="link-btn" data-open-example>Watch an example</button></div>
+      <div class="welcome-go"><button id="btnWelcome" type="button" class="btn btn-primary">Begin</button><button type="button" class="link-btn" data-open-example>Watch an example</button><p class="welcome-hint">Forgot to track a trip? Google Timeline may have it. No app, no account.</p></div>
     </div>
   </div>
   <script>
@@ -1008,26 +1006,28 @@
       function drive() {
         var at = run ? run.currentTime : 0;
         if (run) run.cancel();
-        var pts = [], items = Array.prototype.slice.call(list.querySelectorAll('li')), path = 'M24 0';
+        var pts = [], times = [0], items = Array.prototype.slice.call(list.querySelectorAll('li')), path = '', top = items[0].offsetTop, reach = parseFloat(getComputedStyle(list).getPropertyValue('--swing')) / 0.75;
         // The same bend at both ends of every part, so the parts join without a kink whatever their heights
         var bend = 0.3 * Math.min.apply(null, items.map(function (li) { return li.offsetHeight; }));
         items.forEach(function (li, n) {
-          var side = n % 2 ? -22 : 22, y = li.offsetTop, h = li.offsetHeight;
-          path += 'C' + [24 + side, y + bend, 24 + side, y + h - bend, 24, y + h].join(' ');
-          for (var i = n ? 1 : 0; i <= 12; i++) {
-            var t = i / 12, u = 1 - t;
-            pts.push([24 + 3 * side * t * u, y + 3 * u * u * t * bend + 3 * u * t * t * (h - bend) + t * t * t * h]);
+          var side = n % 2 ? -reach : reach, y = li.offsetTop, h = li.offsetHeight;
+          path += (n ? '' : 'M0 ' + top) + 'C' + [side, y + bend, side, y + h - bend, 0, y + h].join(' ');
+          for (var i = n ? 1 : 0; i <= 24; i++) {
+            var t = i / 24, u = 1 - t;
+            pts.push([3 * side * t * u, y + 3 * u * u * t * bend + 3 * u * t * t * (h - bend) + t * t * t * h]);
+            // Each step takes longer in the bend, at the middle of a part, than on the straighter way between two bends
+            var k = pts.length - 1, mid = Math.sin(Math.PI * (t - 1 / 48));
+            if (k) times.push(times[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]) * (0.5 + 1.7 * mid * mid));
           }
         });
         if (line) line.remove();
-        list.insertAdjacentHTML('beforeend', '<svg class="welcome-line" width="48" height="' + list.offsetHeight + '" aria-hidden="true"><path d="' + path + '"/></svg>');
+        list.insertAdjacentHTML('beforeend', '<svg class="welcome-line" width="1" height="' + list.offsetHeight + '" aria-hidden="true"><path d="' + path + '"/></svg>');
         line = list.lastChild;
-        list.classList.add('drawn');
         if (!dot.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { dot.remove(); return; }
         list.append(dot);
         run = dot.animate(pts.map(function (p, i) {
-          return { transform: 'translate(' + p[0] + 'px,' + p[1] + 'px)', opacity: i && i < pts.length - 1 ? 1 : 0 };
-        }), { duration: 11000, iterations: Infinity });
+          return { transform: 'translate(' + p[0] + 'px,' + p[1] + 'px)', opacity: i && i < pts.length - 1 ? 1 : 0, offset: times[i] / times[times.length - 1] };
+        }), { duration: 13000, iterations: Infinity });
         run.currentTime = at || 0;
       }
       drive();
@@ -1039,7 +1039,6 @@
         if (!root.classList.contains('welcome-open')) return;
         root.classList.remove('welcome-open');
         if (watch) watch.disconnect(); else removeEventListener('resize', drive);
-        try { sessionStorage.setItem('rovelog.welcomed', '1'); } catch (_) {}
         box.classList.add('leaving');
         setTimeout(function () { box.remove(); }, 650);
         document.dispatchEvent(new Event('rovelog:enter'));
@@ -1054,7 +1053,7 @@
       <button id="btnExampleClose" type="button" class="btn btn-sm">Close</button>
     </div>
     <video id="exampleVideo" controls playsinline loop muted preload="none" width="720" height="1280" data-src="year-in-review-example.mp4"></video>
-    <p id="exampleNote">Made with Rovelog from a sample trip. Yours is made on your own device.</p>
+    <p id="exampleNote">Made with RoveLog from a sample trip. Yours is made on your own device.</p>
   </dialog>
   <script>
     (function () {
@@ -1078,7 +1077,7 @@
     <!-- Compact Header -->
     <header class="app-header">
       <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 128 128" role="img" aria-label="Rovelog logo">
+        <svg class="brand-logo" viewBox="0 0 128 128" role="img" aria-label="RoveLog logo">
           <rect class="logo-tile" x="1.5" y="1.5" width="125" height="125" rx="28" />
           <g transform="translate(-43 -28) scale(0.42)">
             <path class="logo-route" stroke-width="16" d="M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304" />
@@ -1087,7 +1086,7 @@
           </g>
         </svg>
         <div>
-          <h1 class="brand-title">Rovelog</h1>
+          <h1 class="brand-title">RoveLog</h1>
           <p class="brand-tag">Your real routes, ready to share</p>
         </div>
       </div>
@@ -1117,10 +1116,10 @@
             <input id="jsonFileInput" type="file" multiple aria-label="Choose travel files" />
           </div>
           <div class="file-btn-wrap">
-            <button type="button" class="btn" tabindex="-1">Upload Itinerary</button>
-            <input id="itineraryInput" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Upload an itinerary: PDF, DOC or DOCX" title="PDF, DOC or DOCX" />
+            <button type="button" class="btn" tabindex="-1">Upload Your Itinerary</button>
+            <input id="itineraryInput" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Upload your itinerary: PDF, DOC or DOCX" title="PDF, DOC or DOCX" />
           </div>
-          <button type="button" class="btn" data-open-trip>Type a Trip</button>
+          <button type="button" class="btn" data-open-trip>Draft a Trip</button>
           <button type="button" class="btn" data-open-photos>Add Photos</button>
           <div class="upload-links">
             <button type="button" class="link-btn" data-open-guide>How to get my file</button>
@@ -1135,7 +1134,7 @@
         <span id="uploadSlimText" class="tabular" style="font-size:12.5px;font-weight:600;"></span>
         <span class="upload-actions">
           <button type="button" class="btn btn-sm" data-open-photos>Add Photos</button>
-          <button type="button" class="btn btn-sm" data-open-trip>Type a Trip</button>
+          <button type="button" class="btn btn-sm" data-open-trip>Draft a Trip</button>
           <button id="btnChangeFile" type="button" class="btn btn-sm">Change File</button>
           <button type="button" class="link-btn" data-open-guide>How to get my file</button>
         </span>
@@ -1156,10 +1155,10 @@
       </div>
     </section>
 
-    <!-- Type a trip -->
+    <!-- Draft a trip -->
     <dialog id="tripDialog" class="guide" aria-labelledby="tripHeading">
       <div class="guide-head">
-        <h2 id="tripHeading">Type a trip</h2>
+        <h2 id="tripHeading">Draft a trip</h2>
         <button id="btnTripClose" type="button" class="btn btn-sm">Close</button>
       </div>
       <p id="tripFileNote" role="status" hidden></p>
@@ -1271,11 +1270,11 @@
         <h2 id="privacyHeading">What leaves your device</h2>
         <button id="btnPrivacyClose" type="button" class="btn btn-sm">Close</button>
       </div>
-      <p><strong>Your files, photos and finished videos are never uploaded.</strong> They are read and made in this browser. There are no accounts, ads or visitor tracking in Rovelog.</p>
+      <p><strong>Your files, photos and finished videos are never uploaded.</strong> They are read and made in this browser. There are no accounts, ads or visitor tracking in RoveLog.</p>
       <p>Some things do come from other services. Like any website, they can see your internet address (IP), and:</p>
       <ul>
         <li><strong>Maps</strong> (OpenStreetMap) and <strong>heights</strong> (open terrain tiles on Amazon): which map squares are loaded, so roughly the areas you travelled in.</li>
-        <li><strong>Type a Trip</strong> and <strong>Upload Itinerary</strong>: your document stays here, but place names from the list that Rovelog does not know go to a search service (Photon by komoot, or OpenStreetMap's Nominatim when that does not answer). For trips by road, the places' coordinates go to a routing service (routing.openstreetmap.de).</li>
+        <li><strong>Draft a Trip</strong> and <strong>Upload Your Itinerary</strong>: your document stays here, but place names from the list that RoveLog does not know go to a search service (Photon by komoot, or OpenStreetMap's Nominatim when that does not answer). For trips by road, the places' coordinates go to a routing service (routing.openstreetmap.de).</li>
         <li><strong>Lettering</strong> (Google Fonts): that this page was opened.</li>
         <li><strong>The page itself</strong> (GitHub Pages): that it was opened.</li>
       </ul>
@@ -1621,7 +1620,7 @@
 
     <!-- Subtle Bottom-Center Webpage Footer (Strictly Outside Canvas/Video) -->
     <footer class="app-footer">
-      <svg class="footer-logo" viewBox="126 118 260 282" role="img" aria-label="Rovelog">
+      <svg class="footer-logo" viewBox="126 118 260 282" role="img" aria-label="RoveLog">
         <path class="logo-route" stroke-width="14" d="M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304" />
         <circle class="logo-stop" stroke-width="11" cx="198" cy="304" r="13" />
         <circle class="logo-stop" stroke-width="11" cx="310" cy="304" r="13" />
@@ -2236,7 +2235,7 @@
     const isDetail = (key) => parseInt(key, 10) >= DETAIL_Z;
     const wantsHd = (key) => state.groupMode === 'city' && isDetail(key);
 
-    const REFUSED_TEXT = 'OpenStreetMap could not load here. Open Rovelog from its own web address to see the map.';
+    const REFUSED_TEXT = 'OpenStreetMap could not load here. Open RoveLog from its own web address to see the map.';
     class OSMTileManager {
       constructor() {
         this.lightCache = new Map();
@@ -3243,7 +3242,7 @@
       clearError();
       if (out.problems.length) showError(`Some files were skipped. ${out.problems.slice(0, 3).join(' ')}`, true);
       if (isSample && cutShort) {
-        showError(`The page closed while it was reading your ${cutShort} MB file. The phone most likely ran out of memory. Close other apps and tabs and try again, or send the file to a computer and open Rovelog there.`);
+        showError(`The page closed while it was reading your ${cutShort} MB file. The phone most likely ran out of memory. Close other apps and tabs and try again, or send the file to a computer and open RoveLog there.`);
         cutShort = 0;
       }
 
@@ -5234,7 +5233,7 @@
       }
     }
 
-    /* Rovelog logo, r = half its height. Same colours as the page logo in each theme */
+    /* RoveLog logo, r = half its height. Same colours as the page logo in each theme */
     function drawLogoEmblem(cx, cy, r, dark, g = ctx) {
       const k = r / 99;
       g.save();
@@ -5524,7 +5523,7 @@
           ctx.textAlign = 'center';
           ctx.fillStyle = state.mapMode === 'dark' ? '#ffffff' : '#06152a';
           fitText('Your trip will play here', W / 2, H / 2, W - 40 * s, 20 * s, 800);
-          fitText('Type a trip or choose your travel file', W / 2, H / 2 + 24 * s, W - 40 * s, 12.5 * s, 600);
+          fitText('Draft a trip or choose your travel file', W / 2, H / 2 + 24 * s, W - 40 * s, 12.5 * s, 600);
           ctx.restore();
         }
         return;
@@ -6415,7 +6414,7 @@
           sharedTrips = trips;
           savedBlob = state.shareNext ? null : mp4Blob;
         } else {
-          showError('This browser does not support H.264 MP4 encoding. You can still use Save Picture, or open Rovelog in Chrome or Safari.');
+          showError('This browser does not support H.264 MP4 encoding. You can still use Save Picture, or open RoveLog in Chrome or Safari.');
         }
       } catch (err) {
         if (err && err.message !== 'Export cancelled.') {
@@ -7181,7 +7180,7 @@
         const root = this.add(`/Type /Catalog /Pages ${tree} 0 R`);
         let hex = 'FEFF';
         for (let i = 0; i < this.title.length; i++) hex += this.title.charCodeAt(i).toString(16).padStart(4, '0');
-        const info = this.add(`/Title <${hex}> /Creator (Rovelog)`);
+        const info = this.add(`/Title <${hex}> /Creator (RoveLog)`);
         const parts = [], offs = [];
         let at = 0;
         const put = (b) => { const u = typeof b === 'string' ? latin(b) : b; parts.push(u); at += u.length; };
@@ -7640,7 +7639,7 @@
       for (let i = 0; i < doc.pages.length; i++) {
         const q = doc.pages[i];
         looks[i].add('line', X + 4, 32, FULL - 8, 0.6, 0, 'rgba(11, 60, 110, 0.14)');
-        await doc.text(q, 'Made with Rovelog', X + 4, 19, 8, { bold: true, color: grey });
+        await doc.text(q, 'Made with RoveLog', X + 4, 19, 8, { bold: true, color: grey });
         await doc.text(q, `Page ${i + 1} of ${doc.pages.length}`, X + FULL - 4, 19, 8, { color: grey, right: true });
         // The painted glass goes under the words
         const words = q.ops;
@@ -7680,7 +7679,7 @@
         close();
       }
       const name = clean(title), marks = shown.map((q) => `<wpt lat="${q.lat.toFixed(6)}" lon="${q.lon.toFixed(6)}"><name>${clean(q.label.trim() || 'Stop')}</name></wpt>`);
-      const text = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Rovelog" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${name}</name></metadata>\n${marks.join('\n')}\n<trk><name>${name}</name>\n${parts.map((q) => `<trkseg>\n${q.join('\n')}\n</trkseg>`).join('\n')}\n</trk>\n</gpx>\n`;
+      const text = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RoveLog" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${name}</name></metadata>\n${marks.join('\n')}\n<trk><name>${name}</name>\n${parts.map((q) => `<trkseg>\n${q.join('\n')}\n</trkseg>`).join('\n')}\n</trk>\n</gpx>\n`;
       return { text, points, km, ground: legs.length };
     }
 
@@ -8064,7 +8063,7 @@
       const on = photos.filter((p) => p.spot && p.spot.idx !== undefined), left = on.filter((p) => !p.shown).length;
       const label = photos.length ? `Photos (${photos.length})` : 'Add Photos';
       document.querySelectorAll('[data-open-photos]').forEach((b) => { b.textContent = label; });
-      $('photoStatus').textContent = note || (!photos.length ? '' : state.isSample || !state.hasData ? 'Now choose your travel file or type your trip, and these photos will appear along it.'
+      $('photoStatus').textContent = note || (!photos.length ? '' : state.isSample || !state.hasData ? 'Now choose your travel file or draft your trip, and these photos will appear along it.'
         : `${on.length - left} of ${photos.length} photos will show in the video.${left ? ' Make the video longer to fit the rest.' : ''}`);
     }
     function renderPhotoList() {
@@ -8197,7 +8196,7 @@
     }
 
     /* =========================================================================
-       17. TYPE A TRIP
+       17. DRAFT A TRIP
        Places come from the built-in list; others are looked up in OpenStreetMap. Roads come from its routing service.
     ========================================================================= */
     const isoIn = (off) => (t) => { const pad = (v) => String(v).padStart(2, '0'), a = Math.abs(off); return new Date(t + off * 60000).toISOString().slice(0, 19) + (off < 0 ? '-' : '+') + pad(Math.floor(a / 60)) + ':' + pad(a % 60); };
@@ -8312,7 +8311,7 @@
       if ($('mp4ReadyBox')) $('mp4ReadyBox').classList.remove('show');
       state.modeFilter = 'all';
       populateModes([]);
-      if ($('uploadTitleText')) $('uploadTitleText').textContent = 'Type a trip or upload your own travel file';
+      if ($('uploadTitleText')) $('uploadTitleText').textContent = 'Draft a trip or upload your own travel file';
       renderDashboardDOM();
       showClimb('');
       updateTzInfoBox();
@@ -8430,7 +8429,7 @@
       } finally { if (job === tripJob) $('btnTripMake').disabled = false; }
     }
     function showTripBox(note) {
-      $('tripHeading').textContent = tripFile || note ? 'Your itinerary' : 'Type a trip';
+      $('tripHeading').textContent = tripFile || note ? 'Your itinerary' : 'Draft a trip';
       $('tripFileNote').textContent = note || '';
       $('tripFileNote').hidden = !note;
       $('tripStatus').textContent = '';
@@ -8459,7 +8458,7 @@
     /* =========================================================================
        17B. ITINERARY FILES
        PDF, DOC, DOCX, RTF or plain text. The words are read here in the page; the stops found in them fill in
-       "Type a Trip", where they can be checked before anything is looked up.
+       "Draft a Trip", where they can be checked before anything is looked up.
     ========================================================================= */
     const latin = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return s; };
     const bytesOf = (s) => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
@@ -9660,7 +9659,7 @@
     }
     if ($('btnVideoRoute')) $('btnVideoRoute').addEventListener('click', () => { if (!state.exporting) setReview(false); });
     if ($('btnVideoReview')) $('btnVideoReview').addEventListener('click', () => {
-      if (!state.hasData) { showError('Choose your travel file or type a trip first, then open Year in Review.'); return; }
+      if (!state.hasData) { showError('Choose your travel file or draft a trip first, then open Year in Review.'); return; }
       setReview(true);
     });
 
