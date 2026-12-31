@@ -169,6 +169,9 @@
     .guide a { color: var(--accent); }
     .guide [hidden] { display: none; }
 
+    .share-sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
+    .share-sites a.btn { color: var(--text); text-decoration: none; }
+
     .pdf-field { display: grid; gap: 4px; margin-bottom: 10px; font-size: 12.5px; color: var(--text-2); }
     .pdf-stops { max-height: 38vh; overflow-y: auto; margin-bottom: 12px; padding-right: 4px; }
     .pdf-stop { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; }
@@ -912,6 +915,31 @@
       </div>
     </dialog>
 
+    <!-- Share the video -->
+    <dialog id="shareDialog" class="guide" aria-labelledby="shareHeading">
+      <div class="guide-head">
+        <h2 id="shareHeading">Your video is ready to share</h2>
+        <button id="btnShareClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <div id="shareSheetPart">
+        <p>Pick Instagram, WhatsApp, Snapchat or any other app on this device. The video goes with it.</p>
+        <button id="btnShareSheet" type="button" class="btn btn-primary" style="width:100%;">Choose an app</button>
+      </div>
+      <div id="shareSitesPart" style="margin-top:14px;">
+        <p>Or open a site. The video is saved to your downloads, ready to add to your post or chat.</p>
+        <div id="shareSites" class="share-sites">
+          <a class="btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a class="btn" href="https://web.snapchat.com/" target="_blank" rel="noopener noreferrer">Snapchat</a>
+          <a class="btn" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a class="btn" href="https://www.youtube.com/upload" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a class="btn" href="https://x.com/compose/post" target="_blank" rel="noopener noreferrer">X</a>
+          <a class="btn" href="https://web.telegram.org/" target="_blank" rel="noopener noreferrer">Telegram</a>
+        </div>
+      </div>
+      <p id="shareStatus" role="status" style="margin:12px 0 0;"></p>
+    </dialog>
+
     <!-- Guide: how to export Timeline data -->
     <dialog id="guideDialog" class="guide" aria-labelledby="guideTitle">
       <div class="guide-head">
@@ -1017,7 +1045,8 @@
                 <option value="1440x2560">1440 × 2560 (2K)</option>
                 <option value="2160x3840">2160 × 3840 (4K)</option>
               </select>
-              <button id="btnExportMp4" type="button" class="btn btn-primary">Export MP4</button>
+              <button id="btnShareVideo" type="button" class="btn btn-primary" title="Share the video to Instagram, WhatsApp, Snapchat and other apps">Share</button>
+              <button id="btnExportMp4" type="button" class="btn btn-primary">Export</button>
               <button id="btnCancelExport" type="button" class="btn btn-sm" style="display:none;">Cancel</button>
             </div>
 
@@ -1037,7 +1066,7 @@
                 <a id="btnDownloadMp4" class="btn btn-primary btn-sm" download="rovelog.mp4" style="text-decoration:none;">Download MP4</a>
                 <button id="btnPreviewMp4" type="button" class="btn btn-sm">Preview Video</button>
                 <button id="btnOpenMp4Tab" type="button" class="btn btn-sm">Open in New Tab</button>
-                <button id="btnShareMp4" type="button" class="btn btn-sm" style="display:none;">Share MP4</button>
+                <button id="btnShareMp4" type="button" class="btn btn-sm">Share</button>
               </div>
               <video id="mp4PreviewVideo" controls playsinline muted></video>
             </div>
@@ -5157,8 +5186,8 @@
         vid.classList.remove('show');
       }
       if ($('btnPreviewMp4')) $('btnPreviewMp4').textContent = 'Preview Video';
-      if ($('btnShareMp4')) $('btnShareMp4').style.display = (navigator.canShare && typeof File !== 'undefined') ? 'inline-flex' : 'none';
       if ($('mp4ReadyBox')) $('mp4ReadyBox').classList.add('show');
+      if (state.shareNext) return; // made for sharing: the share box saves it if needed
 
       try {
         const a = document.createElement('a');
@@ -5267,8 +5296,10 @@
       state.exporting = true;
       state.exportAbort = false;
       state.playing = false;
+      const look = videoLook(), trips = state.trips;
       if ($('btnPlayPause')) $('btnPlayPause').textContent = 'Play';
       if ($('btnExportMp4')) $('btnExportMp4').disabled = true;
+      if ($('btnShareVideo')) $('btnShareVideo').disabled = true;
       if ($('btnCancelExport')) $('btnCancelExport').style.display = 'inline-flex';
       if ($('exportProgress')) $('exportProgress').classList.add('show');
       if ($('exportProgFill')) $('exportProgFill').style.width = '0%';
@@ -5409,6 +5440,9 @@
           if ($('exportProgFill')) $('exportProgFill').style.width = '100%';
           if ($('exportProgText')) $('exportProgText').textContent = 'MP4 export complete!';
           deliverMp4Blob(mp4Blob, W, H, encoderLabel);
+          sharedLook = look;
+          sharedTrips = trips;
+          savedBlob = state.shareNext ? null : mp4Blob;
         } else {
           showError('This browser does not support H.264 MP4 encoding. You can still use "Save Snapshot PNG" or open in Chrome/Safari.');
         }
@@ -5425,6 +5459,7 @@
         glTexSize = 0;
         state.camInit = false;
         if ($('btnExportMp4')) $('btnExportMp4').disabled = false;
+        if ($('btnShareVideo')) $('btnShareVideo').disabled = false;
         if ($('btnCancelExport')) $('btnCancelExport').style.display = 'none';
         setTimeout(() => { if ($('exportProgress')) $('exportProgress').classList.remove('show'); }, 1200);
         resizePreviewCanvas();
@@ -5702,16 +5737,59 @@
         if (state.lastMp4Url) window.open(state.lastMp4Url, '_blank', 'noopener');
       });
     }
-    if ($('btnShareMp4')) {
-      $('btnShareMp4').addEventListener('click', async () => {
-        if (!state.lastMp4Blob) return;
-        try {
-          const file = new File([state.lastMp4Blob], 'rovelog.mp4', { type: 'video/mp4' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: 'Rovelog', files: [file] });
-          }
-        } catch (_) {}
+    /* Share: makes the video if needed, then hands it to the device's own share sheet. Browsers let a page
+       open that sheet only right after a tap, so a new video ends in a box with one more button to press. */
+    const shareBox = $('shareDialog');
+    let sharedLook = '', sharedTrips = null, savedBlob = null;
+    const videoLook = () => [state.ratio, state.units, state.mapMode, state.viewMode, state.camMode, state.durationSec, state.targetFps,
+      state.tiltDeg, state.autoOrbit, state.selectedYear, $('resSelect') ? $('resSelect').value : ''].join('|');
+    function shareFile() {
+      if (!state.lastMp4Blob || typeof File !== 'function' || !navigator.share || !navigator.canShare) return null;
+      const file = new File([state.lastMp4Blob], 'rovelog.mp4', { type: 'video/mp4' });
+      try { return navigator.canShare({ files: [file] }) ? file : null; } catch (_) { return null; }
+    }
+    function openShareBox(note) {
+      const sheet = !!shareFile();
+      $('shareSheetPart').style.display = sheet ? '' : 'none';
+      // Phones with a share sheet do not need the sites
+      $('shareSitesPart').style.display = sheet && !note && matchMedia('(pointer: coarse)').matches ? 'none' : '';
+      $('shareStatus').textContent = note || '';
+      if (!shareBox.open) shareBox.showModal();
+    }
+    async function openShareSheet() {
+      const file = shareFile();
+      if (!file) { openShareBox(); return; }
+      try {
+        await navigator.share({ files: [file] });
+        if (shareBox.open) shareBox.close();
+      } catch (err) {
+        if (err && err.name === 'AbortError') return; // closed by the user
+        openShareBox('The app list could not be opened here. Open a site below instead.');
+      }
+    }
+    if (shareBox && shareBox.showModal && $('btnShareVideo')) {
+      $('btnShareVideo').addEventListener('click', async () => {
+        if (state.exporting) return;
+        if (!state.hasData || !state.trips.length) { showError('There are no trips to share. Change the filters or load a file first.'); return; }
+        if (state.lastMp4Blob && sharedLook === videoLook() && sharedTrips === state.trips) {
+          if (matchMedia('(pointer: coarse)').matches) openShareSheet(); else openShareBox();
+          return;
+        }
+        const before = state.lastMp4Blob;
+        state.shareNext = true;
+        try { await exportMp4Video(); } finally { state.shareNext = false; }
+        if (state.lastMp4Blob && state.lastMp4Blob !== before) openShareBox();
       });
+      $('btnShareSheet').addEventListener('click', openShareSheet);
+      $('btnShareClose').addEventListener('click', () => shareBox.close());
+      shareBox.addEventListener('click', (e) => { if (e.target === shareBox) shareBox.close(); });
+      $('shareSites').addEventListener('click', (e) => {
+        const site = e.target.closest('a');
+        if (!site || !state.lastMp4Blob) return;
+        if (savedBlob !== state.lastMp4Blob) { savedBlob = state.lastMp4Blob; $('btnDownloadMp4').click(); }
+        $('shareStatus').textContent = `rovelog.mp4 is in your downloads. Add it to your post or chat on ${site.textContent}.`;
+      });
+      if ($('btnShareMp4')) $('btnShareMp4').addEventListener('click', () => { if (state.lastMp4Blob) openShareBox(); });
     }
 
     function updateSubModeUI() {
