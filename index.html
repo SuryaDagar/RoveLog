@@ -18,8 +18,17 @@
   <meta property="og:image:alt" content="Rovelog logo with an animated travel route between cities" />
   <meta name="twitter:card" content="summary_large_image" />
   <script>
-    /* Saved theme first, so the page never flashes the other one */
-    try { if (JSON.parse(localStorage.getItem('rovelog.settings') || '{}').theme === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (_) {}
+    /* Theme and video shape first, so the page never flashes or jumps. Dark, with 16:9 on phones and 9:16
+       elsewhere, until the visitor picks something else. Choices from before these defaults are dropped once. */
+    (function () {
+      var root = document.documentElement, v = {}, phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+      try {
+        v = JSON.parse(localStorage.getItem('rovelog.settings') || '{}') || {};
+        if (v.look !== 2) { delete v.theme; delete v.ratio; v.look = 2; localStorage.setItem('rovelog.settings', JSON.stringify(v)); }
+      } catch (_) {}
+      if (v.theme === 'light') root.setAttribute('data-theme', 'light');
+      root.setAttribute('data-ratio', v.ratio === '16:9' || v.ratio === '9:16' ? v.ratio : phone ? '16:9' : '9:16');
+    })();
     /* The welcome shows on every visit, but not again when the same tab reloads */
     try { if (!sessionStorage.getItem('rovelog.welcomed')) document.documentElement.classList.add('welcome-open'); } catch (_) { document.documentElement.classList.add('welcome-open'); }
   </script>
@@ -139,7 +148,7 @@
     #mapBackdrop.first canvas { transition: opacity 0.45s ease-out; }
     #mapBackdrop.rest canvas { animation: none; }
     @keyframes mapDrift { from { transform: translate(-2%, -1.5%); } to { transform: translate(2%, 1.5%); } }
-    @media (prefers-reduced-motion: reduce) { #mapBackdrop canvas { animation: none; } }
+    @media (prefers-reduced-motion: reduce), (pointer: coarse) { #mapBackdrop canvas { animation: none; } }
     /* Rovelog logo: the route takes the text colour and its two stops the accent, so it follows the theme */
     .app-header { --logo-bg: #0d1729; }
     html[data-theme="light"] .app-header { --logo-bg: #fffdf8; }
@@ -248,9 +257,9 @@
     .welcome-route strong { display: block; font-size: 16px; line-height: 1.3; font-weight: 600; }
     .welcome-route span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: var(--text-2); max-width: 46ch; }
     .welcome-dot { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; }
-    .welcome-dot::before, .welcome-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #ff9d2e; }
+    .welcome-dot::before, .welcome-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #1fe574; }
     .welcome-dot::before { animation: welcome-beep 1.5s ease-out infinite; }
-    .welcome-dot::after { box-shadow: 0 0 0 1px #fff; }
+    .welcome-dot::after { box-shadow: 0 0 0 1px #fff, 0 0 7px 2px rgba(31, 229, 116, 0.75); }
     @keyframes welcome-beep { from { transform: scale(1); opacity: 0.65; } to { transform: scale(3.2); opacity: 0; } }
     .welcome-go { position: sticky; bottom: 0; padding: 12px 0 max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 26%); }
     .welcome-go .btn { width: 100%; padding: 15px 26px; font-size: 16.5px; border-radius: 14px; }
@@ -716,7 +725,7 @@
     /* KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
       gap: 8px;
     }
     .kpi-card {
@@ -838,6 +847,19 @@
     .trip-meta { font-size: 10.5px; color: var(--muted); }
     .trip-km { font-size: 12px; font-weight: 800; color: var(--accent-2); white-space: nowrap; }
 
+    :is(button, a, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (pointer: coarse) {
+      .btn, .seg-btn { min-height: 36px; }
+    }
+
+    /* After the welcome: this is the one to try. Only transform and opacity move, so it costs nothing. */
+    .nudge { position: relative; color: var(--text); }
+    .nudge::before, .nudge::after { content: ''; position: absolute; inset: 0; border: 2px solid #1fe574; border-radius: 999px; pointer-events: none; }
+    .nudge::before { box-shadow: 0 0 10px rgba(31, 229, 116, 0.6); }
+    .nudge::after { animation: nudge 1.6s ease-out infinite; }
+    @keyframes nudge { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.22, 1.75); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .nudge::after { animation: none; } }
+
     /* Subtle Bottom-Center Webpage Footer (Strictly Outside Canvas/Video) */
     .app-footer {
       margin-top: 20px;
@@ -849,10 +871,10 @@
       letter-spacing: 0.01em;
     }
 
-    /* The segment under the cursor lifts a touch with a green halo and a light glow. Only the innermost one:
-       a panel stays put while something inside it is raised. Mouse only, never on touch screens. */
+    /* The small card under the cursor lifts a touch with a green halo; the large panels stay still.
+       Mouse only, never on touch screens. */
     @media (hover: hover) and (pointer: fine) {
-      .app-header, .upload-bar, .card, .kpi-card, .city-stay-card, .trip-item, .tz-box, .place-tag {
+      .kpi-card, .city-stay-card, .trip-item, .tz-box, .place-tag {
         transition: translate 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out, background 0.2s;
       }
       .city-stay-card:hover, .trip-item:hover, .tz-box:hover, .place-tag:hover, .kpi-card:hover {
@@ -862,16 +884,9 @@
         border-color: var(--halo-edge);
         box-shadow: inset 0 1px 0 var(--sheen), var(--halo);
       }
-      :is(.app-header, .upload-bar, .card):hover:not(:has(:is(.city-stay-card, .trip-item, .tz-box, .place-tag):hover)) {
-        position: relative;
-        z-index: 2;
-        translate: 0 -2px;
-        border-color: var(--halo-edge);
-        box-shadow: inset 0 1px 0 var(--sheen), var(--halo);
-      }
       .trip-item:hover { content-visibility: visible; }
       /* Fills the gap a raised segment leaves, so it never flickers with the cursor on its lower edge */
-      :is(.app-header, .upload-bar, .card, .kpi-card, .city-stay-card, .trip-item, .tz-box, .place-tag):hover::after {
+      :is(.kpi-card, .city-stay-card, .trip-item, .tz-box, .place-tag):hover::after {
         content: '';
         position: absolute;
         inset: auto 0 -4px;
@@ -879,7 +894,7 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .app-header, .upload-bar, .card, .kpi-card, .city-stay-card, .trip-item, .tz-box, .place-tag { translate: none !important; }
+      .kpi-card, .city-stay-card, .trip-item, .tz-box, .place-tag { translate: none !important; }
     }
   </style>
 </head>
@@ -899,7 +914,7 @@
           Rovelog
         </p>
         <h2 id="welcomeHeading">Look back on where you've been.</h2>
-        <p class="welcome-sub">Start with a travel file, a few place names or your photos.</p>
+        <p class="welcome-sub">Start with a travel file, an itinerary, a few place names or your photos.</p>
       </div>
       <ol id="welcomeRoute" class="welcome-route">
         <li><strong>Private to you</strong><span>Your files and photos stay on this device.</span></li>
@@ -1003,12 +1018,16 @@
       <div class="upload-full">
         <div>
           <p id="uploadTitleText" class="upload-title">Playing a random trip. Upload your own travel file</p>
-          <p class="upload-hint">Google Timeline JSON, GPX, KML, KMZ, GeoJSON, TCX, FIT, NMEA, IGC, CSV or ZIP · read only on this device</p>
+          <p class="upload-hint">Google Timeline JSON, GPX, KML, KMZ, GeoJSON, TCX, FIT, NMEA, IGC, CSV or ZIP · Itineraries in PDF, DOC or DOCX · read only on this device</p>
         </div>
         <div class="upload-actions">
           <div class="file-btn-wrap">
             <button type="button" class="btn btn-primary">Choose Files</button>
             <input id="jsonFileInput" type="file" multiple aria-label="Choose travel files" />
+          </div>
+          <div class="file-btn-wrap">
+            <button type="button" class="btn btn-primary" tabindex="-1">Upload Itinerary</button>
+            <input id="itineraryInput" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Upload an itinerary: PDF, DOC or DOCX" title="PDF, DOC or DOCX" />
           </div>
           <button type="button" class="btn btn-primary" data-open-trip>Type a Trip</button>
           <button type="button" class="btn" data-open-photos>Add Photos</button>
@@ -1048,8 +1067,9 @@
         <h2 id="tripHeading">Type a trip</h2>
         <button id="btnTripClose" type="button" class="btn btn-sm">Close</button>
       </div>
+      <p id="tripFileNote" role="status" hidden></p>
       <label class="pdf-field">Places, in order
-        <textarea id="tripStops" class="field-input" maxlength="600" placeholder="Delhi → Manali → Leh"></textarea>
+        <textarea id="tripStops" class="field-input" maxlength="1500" placeholder="Delhi → Manali → Leh"></textarea>
       </label>
       <p>Put →, &gt;, "to" or a new line between places. If a name is common, add the country: Paris, France.</p>
       <div class="trip-fields">
@@ -1066,7 +1086,7 @@
           </select>
         </label>
         <label class="pdf-field">Start date <input id="tripStart" type="date" class="field-input" /></label>
-        <label class="pdf-field">Nights at each stop <input id="tripNights" type="number" class="field-input" min="0" max="30" value="1" inputmode="numeric" /></label>
+        <label class="pdf-field">Nights at each stop <input id="tripNights" type="number" class="field-input" min="0" max="30" value="1" placeholder="As in file" inputmode="numeric" /></label>
       </div>
       <div id="tripLegs" class="trip-legs" role="group" aria-labelledby="tripLegsHint" hidden>
         <p id="tripLegsHint">Different transport on some parts? Change it here.</p>
@@ -1074,7 +1094,7 @@
       </div>
       <button id="btnTripMake" type="button" class="btn btn-primary">Make my video</button>
       <p id="tripStatus" role="status" style="margin:10px 0 0;color:var(--text);"></p>
-      <p style="margin:10px 0 0;">To find places and roads, names you type here, and where those places are, can be sent to free OpenStreetMap search and routing services.</p>
+      <p style="margin:10px 0 0;">To find places and roads, the names in this list, and where those places are, can be sent to free OpenStreetMap search and routing services.</p>
     </dialog>
 
     <!-- Photos on the route -->
@@ -1159,7 +1179,7 @@
       <p>Some things do come from other services. Like any website, they can see your internet address (IP), and:</p>
       <ul>
         <li><strong>Maps</strong> (OpenStreetMap) and <strong>heights</strong> (open terrain tiles on Amazon): which map squares are loaded, so roughly the areas you travelled in.</li>
-        <li><strong>Type a Trip</strong>: place names that Rovelog does not know go to a search service (Photon by komoot). For trips by road, the places' coordinates go to a routing service (routing.openstreetmap.de).</li>
+        <li><strong>Type a Trip</strong> and <strong>Upload Itinerary</strong>: your document stays here, but place names from the list that Rovelog does not know go to a search service (Photon by komoot, or OpenStreetMap's Nominatim when that does not answer). For trips by road, the places' coordinates go to a routing service (routing.openstreetmap.de).</li>
         <li><strong>Lettering</strong> (Google Fonts): that this page was opened.</li>
         <li><strong>The page itself</strong> (GitHub Pages): that it was opened.</li>
       </ul>
@@ -3068,7 +3088,7 @@
       const note = $('hideHomeNote'), far = state.units === 'mi' ? '1.5 mi' : '2 km';
       if (!note) return;
       note.textContent = !state.hideHome ? `Leaves out about ${far} around your home. City names still show.`
-        : state.source === 'typed' ? 'You typed these places yourself, so this has no effect here. Leave your home address out of the list.'
+        : state.source === 'typed' ? 'These places come from your own list, so this has no effect here. Leave your home address out of the list.'
         : state.source === 'sample' || !state.hasData ? 'Works once you choose your own travel file or photos.'
         : !state.trips.length ? 'Nothing left to show: every trip in this selection is close to home.'
         : findHomes().marked ? `Left out: about ${far} around the home and work marked in your file. City names still show.`
@@ -6143,6 +6163,8 @@
     });
 
     function handleFiles(list) {
+      const paper = Array.from(list || []).find((f) => /\.(?:pdf|docx?|rtf)$/i.test(f.name));
+      if (paper) { openItinerary(paper); return; }
       const files = Array.from(list || []).map((f) => ({ name: f.name, blob: f, modified: f.lastModified }));
       if (files.length) loadTravelFiles(files, false);
     }
@@ -7779,12 +7801,12 @@
        Places come from the built-in list; others are looked up in OpenStreetMap. Roads come from its routing service.
     ========================================================================= */
     const isoIn = (off) => (t) => { const pad = (v) => String(v).padStart(2, '0'), a = Math.abs(off); return new Date(t + off * 60000).toISOString().slice(0, 19) + (off < 0 ? '-' : '+') + pad(Math.floor(a / 60)) + ':' + pad(a % 60); };
-    const CITY_ALIASES = { delhi: 'New Delhi', bangalore: 'Bengaluru', bombay: 'Mumbai', calcutta: 'Kolkata', madras: 'Chennai', mysore: 'Mysuru', mangalore: 'Mangaluru', pondicherry: 'Puducherry', gurgaon: 'Gurugram', trivandrum: 'Thiruvananthapuram', cochin: 'Kochi', calicut: 'Kozhikode', allahabad: 'Prayagraj', banaras: 'Varanasi', benares: 'Varanasi', baroda: 'Vadodara', saigon: 'Ho Chi Minh City', nyc: 'New York', 'new york city': 'New York', 'são paulo': 'Sao Paulo' };
+    const CITY_ALIASES = { delhi: 'New Delhi', alleppey: 'Alappuzha', simla: 'Shimla', dharamsala: 'Dharamshala', 'leh ladakh': 'Leh', danang: 'Da Nang', dalat: 'Da Lat', halong: 'Ha Long', 'halong bay': 'Ha Long', 'ha long bay': 'Ha Long', hoian: 'Hoi An', bangalore: 'Bengaluru', bombay: 'Mumbai', calcutta: 'Kolkata', madras: 'Chennai', mysore: 'Mysuru', mangalore: 'Mangaluru', pondicherry: 'Puducherry', gurgaon: 'Gurugram', trivandrum: 'Thiruvananthapuram', cochin: 'Kochi', calicut: 'Kozhikode', allahabad: 'Prayagraj', banaras: 'Varanasi', benares: 'Varanasi', baroda: 'Vadodara', saigon: 'Ho Chi Minh City', nyc: 'New York', 'new york city': 'New York', 'são paulo': 'Sao Paulo' };
     const COUNTRY_SHORT = { 'United Kingdom': 'UK', 'United States': 'USA', 'United States of America': 'USA', 'United Arab Emirates': 'UAE', 'Türkiye': 'Turkey', 'Czech Republic': 'Czechia' };
     const TRAVEL = { car: ['IN_PASSENGER_VEHICLE', 50, 1.3, 'car'], moto: ['MOTORCYCLING', 45, 1.3, 'car'], bus: ['IN_BUS', 40, 1.3, 'car'], train: ['IN_TRAIN', 60, 1.15, ''], plane: ['FLYING', 700, 1, ''], bike: ['CYCLING', 15, 1.25, 'bike'], walk: ['WALKING', 4.5, 1.2, 'foot'], boat: ['IN_FERRY', 30, 1.1, ''] };
-    const MAX_STOPS = 15;
-    async function askJson(url) {
-      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
+    const MAX_STOPS = 25;
+    async function askJson(url, ms = 12000) {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
       try { const r = await fetch(url, { signal: stop.signal, referrerPolicy: 'strict-origin-when-cross-origin' }); return r.ok ? await r.json() : null; } catch (_) { return null; } finally { clearTimeout(timer); }
     }
     function splitStops(text) {
@@ -7800,16 +7822,52 @@
       return c ? { name: c[0], country: c[1], lat: c[2], lon: c[3] } : null;
     }
     /* The same name exists in many countries, so the stops beside it decide which one is meant */
+    const sameName = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim();
+    const foundPlaces = new Map(); // so that trying again goes on where it stopped
     async function findPlace(text, beside) {
-      const near = beside ? `&lat=${beside.lat.toFixed(2)}&lon=${beside.lon.toFixed(2)}` : '';
-      for (const only of ['&osm_tag=place', '']) {
-        const j = await askJson(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(text)}${near}${only}`);
-        if (!j) return null;
-        const hits = (j.features || []).filter((f) => f.geometry && Array.isArray(f.geometry.coordinates));
-        if (!hits.length) continue;
-        const cost = (f, i) => i * 400 + (beside ? haversineKm(beside.lat, beside.lon, f.geometry.coordinates[1], f.geometry.coordinates[0]) : 0);
-        const f = hits.map((h, i) => [cost(h, i), h]).sort((a, b) => a[0] - b[0])[0][1], land = f.properties.country || '';
-        return { name: plainName(text.split(',')[0]), country: plainName(COUNTRY_SHORT[land] || land) || 'International', lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], extra: true };
+      const key = `${text.toLowerCase()}|${beside ? `${beside.lat.toFixed(1)},${beside.lon.toFixed(1)}` : ''}`;
+      if (!foundPlaces.has(key)) { const p = await searchPlace(text, beside); if (!p) return p; foundPlaces.set(key, p); }
+      return { ...foundPlaces.get(key) };
+    }
+    /* Photon first. When it does not answer, OpenStreetMap's own search takes over, at one question a second */
+    let photonDown = 0, lastAsked = 0;
+    async function askPlaces(ask, near, only, beside) {
+      if (performance.now() > photonDown) {
+        const j = await askJson(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(ask)}${near}${only}`, 6000);
+        if (j) return j;
+        photonDown = performance.now() + 300000;
+      }
+      if (only) return { features: [] }; // one question covers both kinds here
+      const wait = lastAsked + 1100 - performance.now(), box = beside ? `&viewbox=${[beside.lon - 4, beside.lat - 4, beside.lon + 4, beside.lat + 4].map((v) => v.toFixed(2)).join(',')}` : '';
+      if (lastAsked && wait > 0) await pause(wait);
+      lastAsked = performance.now();
+      const list = await askJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=en&q=${encodeURIComponent(ask)}${box}`);
+      return Array.isArray(list) ? { features: list.map((x) => ({ geometry: { coordinates: [+x.lon, +x.lat] }, properties: { name: x.name, osm_key: x.category, osm_value: x.addresstype || x.type, country: (x.address || {}).country } })) } : null;
+    }
+    async function searchPlace(text, beside) {
+      const near = beside ? `&lat=${beside.lat.toFixed(2)}&lon=${beside.lon.toFixed(2)}` : '', first = text.split(',')[0], short = first.replace(/\s+(?:valley|lake|city|town|village|hills?|islands?|region|base camp|camp|top|peak|pass)$/i, '');
+      let answered = false, spare = null; // spare: a town under another name, used when nothing else fits
+      for (const ask of short !== first ? [text, short] : [text]) {
+        const want = sameName(ask.split(',')[0]), found = [];
+        for (const only of ['&osm_tag=place', '']) {
+          const j = await askPlaces(ask, near, only, beside);
+          if (!j) { if (!answered) return null; break; }
+          answered = true;
+          (j.features || []).forEach((f, i) => {
+            if (!f.geometry || !Array.isArray(f.geometry.coordinates)) return;
+            const p = f.properties || {}, name = sameName(p.name || ''), exact = name === want, part = !exact && ` ${name} `.includes(` ${want} `);
+            const spot = p.osm_key === 'place' || p.osm_key === 'boundary', lived = spot && /^(?:city|town|village|municipality|island|suburb|state|county|region|district|city_district)$/.test(p.osm_value || '');
+            const nature = /^(?:natural|mountain_pass|tourism|leisure|water|historic|railway|aeroway)$/.test(p.osm_key || '') && !/^(?:hotel|guest_house|hostel|motel|apartment|camp_site|camp_pitch|information)$/.test(p.osm_value || '');
+            // The same words first; another name only for a town, which may be listed under its newer name
+            const off = exact ? (spot || nature ? 0 : 1500) : part ? (spot || nature ? 300 : NaN) : lived && !i ? 1500 : NaN;
+            const away = beside ? haversineKm(beside.lat, beside.lon, f.geometry.coordinates[1], f.geometry.coordinates[0]) : 0;
+            if (!exact && !part) { if (Number.isFinite(off) && !spare && ask === text && away < 1000) spare = f; } else if (Number.isFinite(off)) found.push([off + i * 400 + away, f, off]);
+          });
+          if (found.some((x) => !x[2])) break;
+        }
+        if (!found.length && (ask === text && short !== first || !spare)) continue;
+        const f = found.length ? found.sort((a, b) => a[0] - b[0])[0][1] : spare, land = f.properties.country || '';
+        return { name: plainName(first), country: plainName(COUNTRY_SHORT[land] || land) || 'International', lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], extra: true };
       }
       return undefined;
     }
@@ -7864,20 +7922,20 @@
     const tripBox = $('tripDialog');
     let tripJob = 0;
     /* Every part of the trip follows "Travel by" until it gets a transport of its own */
-    let tripLegs = [];
+    let tripLegs = [], tripFile = ''; // parts from an itinerary also know their day; tripFile is its name
     const legMode = (i) => (tripLegs[i] && tripLegs[i].own) || $('tripMode').value;
     function syncLegs() {
       const names = splitStops($('tripStops').value).slice(0, MAX_STOPS), old = tripLegs;
-      tripLegs = names.slice(1).map((to, i) => ({ from: names[i], to, own: '' }));
+      tripLegs = names.slice(1).map((to, i) => ({ from: names[i], to, own: '', day: undefined }));
       // A corrected name keeps its choice by position; an added or removed place, by the names on both sides
       const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-      if (tripLegs.length < 2) { /* one part: the choice above is the only one */ }
-      else if (old.length === tripLegs.length) tripLegs.forEach((l, i) => { if (same(l.from, old[i].from) || same(l.to, old[i].to)) l.own = old[i].own; });
+      if (tripLegs.length < 2) { if (tripLegs.length && old.length === 1) tripLegs[0].day = old[0].day; /* one part: the choice above is the only one */ }
+      else if (old.length === tripLegs.length) tripLegs.forEach((l, i) => { if (same(l.from, old[i].from) || same(l.to, old[i].to)) { l.own = old[i].own; l.day = old[i].day; } });
       else {
         const left = old.slice();
         for (const l of tripLegs) {
           const k = left.findIndex((o) => same(o.from, l.from) && same(o.to, l.to));
-          if (k >= 0) l.own = left.splice(k, 1)[0].own;
+          if (k >= 0) { const o = left.splice(k, 1)[0]; l.own = o.own; l.day = o.day; }
         }
       }
       $('tripLegs').hidden = tripLegs.length < 2;
@@ -7885,7 +7943,7 @@
         const row = document.createElement('li'), name = document.createElement('span'), pick = $('tripMode').cloneNode(true);
         pick.removeAttribute('id');
         pick.value = legMode(i);
-        name.textContent = `${l.from} → ${l.to}`;
+        name.textContent = `${l.day === undefined ? '' : `Day ${l.day + 1} · `}${l.from} → ${l.to}`;
         pick.setAttribute('aria-label', `Travel from ${l.from} to ${l.to} by`);
         pick.addEventListener('change', () => { l.own = pick.value === $('tripMode').value ? '' : pick.value; });
         row.append(name, pick);
@@ -7896,12 +7954,14 @@
       const job = ++tripJob, say = (t) => { if (job === tripJob) $('tripStatus').textContent = t; };
       const names = splitStops($('tripStops').value);
       syncLegs();
-      const hows = tripLegs.map((_, i) => TRAVEL[legMode(i)] || TRAVEL.car);
+      const hows = tripLegs.map((_, i) => TRAVEL[legMode(i)] || TRAVEL.car), dayOf = tripLegs.map((l) => l.day), gone = [];
       if (names.length < 2) { say('Type at least two places, for example: Delhi → Manali → Leh'); return; }
       if (names.length > MAX_STOPS) { say(`${MAX_STOPS} places at most, please.`); return; }
       $('btnTripMake').disabled = true;
       try {
         const stops = names.map(knownCity);
+        /* Words from a document that turn out not to be a place are left out; typed ones are asked about */
+        const drop = (i, tell) => { if (tell) gone.push(names[i]); names.splice(i, 1); stops.splice(i, 1); hows.splice(Math.max(0, i - 1), 1); dayOf.splice(Math.max(0, i - 1), 1); };
         for (let i = 0; i < names.length; i++) {
           if (stops[i]) continue;
           const again = names.findIndex((n, k) => k < i && n.toLowerCase() === names[i].toLowerCase());
@@ -7911,8 +7971,17 @@
           stops[i] = await findPlace(names[i], beside);
           if (job !== tripJob) return;
           if (stops[i] === null) { say(`The place search did not answer, so ${names[i]} could not be found. Check your connection and try again.`); return; }
+          if (!stops[i] && tripFile) { drop(i--, true); continue; }
           if (!stops[i]) { say(`${names[i]} was not found. Check the spelling, or add the country: ${names[i]}, India`); return; }
           await pause(300);
+        }
+        if (tripFile) {
+          for (let i = stops.length - 1; i >= 0 && stops.length > 2; i--) { // a wrong word can match a place on the other side of the world
+            const p = stops[i], flown = [hows[i - 1], hows[i]].some((h) => h && h[0] === 'FLYING');
+            if (p.extra && !flown && stops.every((q) => q === p || haversineKm(p.lat, p.lon, q.lat, q.lon) > 1500)) drop(i, true);
+          }
+          for (let i = stops.length - 1; i > 0; i--) if (haversineKm(stops[i - 1].lat, stops[i - 1].lon, stops[i].lat, stops[i].lon) < 0.3) drop(i, false);
+          if (stops.length < 2) { say(`Fewer than two places were found. ${gone.length ? `Not found: ${gone.join(', ')}. ` : ''}Correct the list above and try again.`); return; }
         }
         for (let i = 1; i < stops.length; i++) if (haversineKm(stops[i - 1].lat, stops[i - 1].lon, stops[i].lat, stops[i].lon) < 0.3) { say(`${names[i - 1]} and ${names[i]} are the same place. Remove one of them.`); return; }
 
@@ -7921,7 +7990,7 @@
         const at = (lat, lon) => `${lat.toFixed(5)}°, ${lon.toFixed(5)}°`, segs = [];
         const stay = (p, a, b) => segs.push({ startTime: iso(a), endTime: iso(b), visit: { topCandidate: { placeLocation: { latLng: at(p.lat, p.lon) } } } });
         let t = day, guess = false, lost = false, asked = 0;
-        stay(stops[0], t, t += 8 * HOUR);
+        stay(stops[0], t, t = Math.max(t + 8 * HOUR, day + (dayOf[0] || 0) * DAY + 8 * HOUR));
         for (let i = 1; i < stops.length; i++) {
           const a = stops[i - 1], b = stops[i], how = hows[i - 1];
           let road = null;
@@ -7942,7 +8011,7 @@
           segs.push({ startTime: iso(t), endTime: iso(end), timelinePath: pts.map((p, k) => ({ point: at(p[0], p[1]), time: iso(t + ms * run[k] / all) })),
             activity: { start: { latLng: at(a.lat, a.lon) }, end: { latLng: at(b.lat, b.lon) }, distanceMeters: km * 1000, topCandidate: { type: how[0] } } });
           // On again at 8 in the morning after the nights here, or after two hours without a night
-          const next = i === stops.length - 1 ? end + DAY : nights ? day + (Math.floor((end - day) / DAY) + nights) * DAY + 8 * HOUR : end + 2 * HOUR;
+          const next = i === stops.length - 1 ? end + DAY : dayOf[i] !== undefined ? Math.max(end + HOUR, day + dayOf[i] * DAY + 8 * HOUR) : nights ? day + (Math.floor((end - day) / DAY) + nights) * DAY + 8 * HOUR : end + 2 * HOUR;
           stay(b, end, next);
           t = next;
         }
@@ -7951,8 +8020,8 @@
         state.groupMode = 'trips';
         if ($('groupSelect')) $('groupSelect').value = 'trips';
         updateSubModeUI();
-        await loadTravelFiles([{ name: stops.map((p) => p.name).join(' → '), text: JSON.stringify({ semanticSegments: segs }) }], false,
-          { kind: 'typed', extra, note: lost ? 'some roads were not found, so distances are estimated' : guess ? `${hows.every((h) => !h[3]) ? '' : 'some '}distances are estimated` : '' });
+        await loadTravelFiles([{ name: tripFile || stops.map((p) => p.name).join(' → '), text: JSON.stringify({ semanticSegments: segs }) }], false,
+          { kind: 'typed', extra, note: [lost ? 'some roads were not found, so distances are estimated' : guess ? `${hows.every((h) => !h[3]) ? '' : 'some '}distances are estimated` : '', gone.length ? `not found and left out: ${gone.join(', ')}` : ''].filter(Boolean).join(' · ') });
         if (job !== tripJob || state.source !== 'typed') { say('This trip could not be made. Please check the places.'); return; }
         say('');
         tripBox.close();
@@ -7960,16 +8029,25 @@
         if (box.bottom < 160 || box.top > window.innerHeight - 160) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } finally { if (job === tripJob) $('btnTripMake').disabled = false; }
     }
+    function showTripBox(note) {
+      $('tripHeading').textContent = tripFile || note ? 'Your itinerary' : 'Type a trip';
+      $('tripFileNote').textContent = note || '';
+      $('tripFileNote').hidden = !note;
+      $('tripStatus').textContent = '';
+      $('tripStops').rows = Math.max(3, Math.min(9, splitStops($('tripStops').value).length + 1));
+      syncLegs();
+      tripBox.showModal();
+      if (!tripFile) $('tripStops').focus();
+    }
     if (tripBox && tripBox.showModal) {
       document.querySelectorAll('[data-open-trip]').forEach((b) => b.addEventListener('click', () => {
         if (state.exporting) return;
         if (state.isSample) clearTrips();
         if (!$('tripStart').value) { const d = new Date(); $('tripStart').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-        $('tripStatus').textContent = '';
-        syncLegs();
-        tripBox.showModal();
-        $('tripStops').focus();
+        if (tripFile) { tripFile = ''; $('tripStops').value = ''; $('tripNights').value = '1'; tripLegs = []; }
+        showTripBox('');
       }));
+      $('tripNights').addEventListener('input', () => { tripLegs.forEach((l) => { l.day = undefined; }); syncLegs(); }); // the same nights everywhere instead
       $('tripStops').addEventListener('input', syncLegs);
       $('tripMode').addEventListener('change', syncLegs);
       $('btnTripMake').addEventListener('click', buildTypedTrip);
@@ -7977,6 +8055,589 @@
       tripBox.addEventListener('close', () => { tripJob++; $('btnTripMake').disabled = false; });
       tripBox.addEventListener('click', (e) => { if (e.target === tripBox) tripBox.close(); });
     }
+
+    /* =========================================================================
+       17B. ITINERARY FILES
+       PDF, DOC, DOCX, RTF or plain text. The words are read here in the page; the stops found in them fill in
+       "Type a Trip", where they can be checked before anything is looked up.
+    ========================================================================= */
+    const latin = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return s; };
+    const bytesOf = (s) => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+    /* Keeps what could be unpacked when the end of a stream is damaged or padded */
+    async function inflateText(s) {
+      for (const [format, from] of [['deflate', 0], ['deflate-raw', 2]]) {
+        const ds = new DecompressionStream(format), w = ds.writable.getWriter(), r = ds.readable.getReader(), out = [];
+        w.write(bytesOf(from ? s.slice(from) : s)).catch(() => {});
+        w.close().catch(() => {});
+        try { for (;;) { const { done, value } = await r.read(); if (done) break; out.push(latin(value)); } } catch (_) { /* use what came out */ }
+        if (out.length) return out.join('');
+      }
+      return '';
+    }
+
+    /* ---- PDF ---- names are { n }, strings { s }, references { ref }, operators { op }, streams { dict, raw } */
+    function pdfReader(s, p) {
+      const SPACE = /[\0\t\n\f\r ]/, END = /[\0\t\n\f\r ()<>[\]{}/%]/;
+      const skip = () => {
+        for (;;) {
+          while (p < s.length && SPACE.test(s[p])) p++;
+          if (s[p] !== '%') return;
+          while (p < s.length && s[p] !== '\n' && s[p] !== '\r') p++;
+        }
+      };
+      const word = () => { const a = p; while (p < s.length && !END.test(s[p])) p++; return s.slice(a, p); };
+      function string() {
+        let depth = 1, out = '';
+        p++;
+        while (p < s.length) {
+          const c = s[p++];
+          if (c === '\\') {
+            const e = s[p++];
+            if (e >= '0' && e <= '7') { let o = e; while (o.length < 3 && s[p] >= '0' && s[p] <= '7') o += s[p++]; out += String.fromCharCode(parseInt(o, 8) & 255); }
+            else if (e === '\r') { if (s[p] === '\n') p++; } else if (e !== '\n') out += { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' }[e] || e || '';
+          } else if (c === '(') { depth++; out += c; } else if (c === ')') { if (!--depth) break; out += c; } else out += c;
+        }
+        return { s: out };
+      }
+      function next() {
+        skip();
+        if (p >= s.length) return undefined;
+        const c = s[p];
+        if (c === '/') { p++; return { n: word().replace(/#([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))) }; }
+        if (c === '(') return string();
+        if (c === '<' && s[p + 1] === '<') {
+          p += 2;
+          const d = Object.create(null);
+          for (;;) {
+            const k = next();
+            if (k === undefined || k.op === '>>') return d;
+            if (!k.n) continue;
+            const v = next();
+            if (v === undefined || (v && v.op === '>>')) return d;
+            d[k.n] = v;
+          }
+        }
+        if (c === '<') { const e = s.indexOf('>', p), h = s.slice(p + 1, e < 0 ? s.length : e).replace(/[^0-9a-f]/gi, ''); p = e < 0 ? s.length : e + 1; let o = ''; for (let i = 0; i < h.length; i += 2) o += String.fromCharCode(parseInt((h[i] + (h[i + 1] || '0')), 16)); return { s: o }; }
+        if (c === '>' && s[p + 1] === '>') { p += 2; return { op: '>>' }; }
+        if (c === '[') { p++; const a = []; for (;;) { const v = next(); if (v === undefined || (v && v.op === ']')) return a; a.push(v); } }
+        if (c === ']' || c === '{' || c === '}' || c === ')' || c === '>') { p++; return { op: c }; }
+        const w = word();
+        if (/^[+-]?(?:\d+\.?\d*|\.\d+)/.test(w)) {
+          if (/^\d+$/.test(w)) { const m = /^[\0\t\n\f\r ]+\d+[\0\t\n\f\r ]+R(?![A-Za-z0-9])/.exec(s.slice(p, p + 24)); if (m) { p += m[0].length; return { ref: +w }; } }
+          return parseFloat(w);
+        }
+        return w === 'true' ? true : w === 'false' ? false : w === 'null' ? null : { op: w };
+      }
+      return { next, skip, get at() { return p; }, set at(v) { p = v; } };
+    }
+    const ACCENTS = { acute: '\u0301', grave: '\u0300', circumflex: '\u0302', dieresis: '\u0308', tilde: '\u0303', cedilla: '\u0327', caron: '\u030c', ring: '\u030a', macron: '\u0304', ogonek: '\u0328', breve: '\u0306' };
+    const GLYPHS = { space: ' ', hyphen: '-', minus: '-', endash: '–', emdash: '—', comma: ',', period: '.', colon: ':', semicolon: ';', slash: '/', parenleft: '(', parenright: ')', ampersand: '&', plus: '+', bar: '|', greater: '>', less: '<', arrowright: '→', bullet: '•', quoteright: '’', quoteleft: '‘', quotesingle: "'", quotedblleft: '“', quotedblright: '”', fi: 'fi', fl: 'fl', ff: 'ff', ffi: 'ffi', ffl: 'ffl', germandbls: 'ß', oslash: 'ø', Oslash: 'Ø', ae: 'æ', AE: 'Æ', dotlessi: 'ı', zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9' };
+    function glyphText(name) {
+      if (GLYPHS[name]) return GLYPHS[name];
+      if (/^[A-Za-z]$/.test(name)) return name;
+      const u = /^u(?:ni)?([0-9A-Fa-f]{4,6})/.exec(name), a = /^([A-Za-z])([a-z]+)$/.exec(name);
+      if (u) return String.fromCodePoint(Math.min(0x10ffff, parseInt(u[1], 16)));
+      return a && ACCENTS[a[2]] ? (a[1] + ACCENTS[a[2]]).normalize('NFC') : '';
+    }
+    const wide16 = (b) => { let o = ''; for (let i = 0; i + 1 < b.length; i += 2) o += String.fromCharCode(b.charCodeAt(i) << 8 | b.charCodeAt(i + 1)); return o; };
+    const codeOf = (b) => { let n = 0; for (let i = 0; i < b.length; i++) n = n * 256 + b.charCodeAt(i); return n; };
+    function readCMap(text) {
+      const map = new Map(), R = pdfReader(text, 0);
+      let args = [], size = 0;
+      for (let v = R.next(); v !== undefined; v = R.next()) {
+        if (!v || !v.op) { args.push(v); continue; }
+        const str = (x) => (x && typeof x.s === 'string' ? x.s : '');
+        if (v.op === 'endcodespacerange') size = Math.max(size, ...args.map((x) => str(x).length));
+        else if (v.op === 'endbfchar') for (let i = 0; i + 1 < args.length; i += 2) map.set(codeOf(str(args[i])), wide16(str(args[i + 1])));
+        else if (v.op === 'endbfrange') {
+          for (let i = 0; i + 2 < args.length; i += 3) {
+            const a = codeOf(str(args[i])), b = Math.min(codeOf(str(args[i + 1])), a + 65535), to = args[i + 2];
+            for (let c = a; c <= b; c++) {
+              if (Array.isArray(to)) { if (to[c - a]) map.set(c, wide16(str(to[c - a]))); } else { const t = wide16(str(to)); map.set(c, t.slice(0, -1) + String.fromCharCode(t.charCodeAt(t.length - 1) + c - a)); }
+            }
+          }
+        }
+        args = [];
+      }
+      return { map, size: size || 1 };
+    }
+    async function readPdfText(blob) {
+      const s = latin(new Uint8Array(await blob.arrayBuffer())), objs = new Map(), packs = [];
+      let locked = false, root = null;
+      const get = (v) => { for (let i = 0; v && v.ref !== undefined && i < 20; i++) v = objs.get(v.ref); return v; };
+      const num = (v, d) => { v = get(v); return typeof v === 'number' ? v : d; };
+      const dictOf = (v) => { v = get(v); return v && v.dict ? v.dict : v && typeof v === 'object' ? v : {}; };
+      const isName = (v, n) => { v = get(v); return !!v && v.n === n; };
+
+      const find = /(\d+)[\0\t\n\f\r ]+\d+[\0\t\n\f\r ]+obj\b|\btrailer\b/g;
+      for (let m = find.exec(s); m; m = find.exec(s)) {
+        const R = pdfReader(s, find.lastIndex), v = R.next();
+        if (!m[1]) { if (v && v.Encrypt) locked = true; if (v && v.Root) root = v.Root; continue; }
+        R.skip();
+        find.lastIndex = Math.max(find.lastIndex, R.at);
+        if (v && typeof v === 'object' && s.startsWith('stream', R.at)) {
+          let a = R.at + 6;
+          if (s[a] === '\r') a++;
+          if (s[a] === '\n') a++;
+          let b = typeof v.Length === 'number' ? a + v.Length : -1;
+          if (b < 0 || !/^\s*endstream/.test(s.slice(b, b + 14))) { b = s.indexOf('endstream', a); if (b < 0) b = s.length; }
+          const o = { dict: v, raw: [a, b] };
+          objs.set(+m[1], o);
+          if (isName(v.Type, 'ObjStm')) packs.push(o);
+          if (isName(v.Type, 'XRef')) { if (v.Encrypt) locked = true; if (v.Root) root = v.Root; }
+          find.lastIndex = b;
+        } else objs.set(+m[1], v);
+      }
+      if (locked) throw new Error('This PDF is locked, so its text cannot be read. Open it, print it to a new PDF and choose that one.');
+      async function unpack(o) {
+        let d = s.slice(o.raw[0], o.raw[1]);
+        const f = get(o.dict.Filter);
+        for (const x of Array.isArray(f) ? f : f ? [f] : []) {
+          const name = (get(x) || {}).n;
+          if (name === 'FlateDecode' || name === 'Fl') d = await inflateText(d);
+          else if (name === 'ASCIIHexDecode' || name === 'AHx') d = pdfReader('<' + d.replace(/>[\s\S]*/, '') + '>', 0).next().s;
+          else if (name === 'ASCII85Decode' || name === 'A85') {
+            const t = d.replace(/\s|<~/g, '').replace(/~[\s\S]*/, '').replace(/z/g, '!!!!!');
+            let out = '';
+            for (let i = 0; i < t.length; i += 5) {
+              const g = t.slice(i, i + 5), pad = 5 - g.length;
+              let n = 0;
+              for (const c of g.padEnd(5, 'u')) n = n * 85 + c.charCodeAt(0) - 33;
+              out += String.fromCharCode(n / 16777216 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255).slice(0, 4 - pad);
+            }
+            d = out;
+          } else return '';
+        }
+        return d;
+      }
+      for (const o of packs.reverse()) { // the newest first
+        const d = await unpack(o), R = pdfReader(d, 0), n = num(o.dict.N, 0), first = num(o.dict.First, 0), list = [];
+        for (let i = 0; i < n; i++) list.push([R.next(), R.next()]);
+        for (const [id, off] of list) if (Number.isInteger(id) && !objs.has(id)) objs.set(id, pdfReader(d, first + off).next());
+      }
+
+      const fonts = new Map();
+      async function fontOf(ref) {
+        const key = ref && ref.ref !== undefined ? ref.ref : ref;
+        if (fonts.has(key)) return fonts.get(key);
+        const f = dictOf(ref), out = { size: 1, map: new Map(), width: () => 0.5, two: isName(f.Subtype, 'Type0') }, uni = get(f.ToUnicode);
+        fonts.set(key, out);
+        if (uni && uni.raw) { const c = readCMap(await unpack(uni)); out.map = c.map; out.size = c.size; }
+        if (out.two) {
+          out.size = 2;
+          const cid = dictOf((get(f.DescendantFonts) || [])[0]), W = get(cid.W) || [], w = new Map(), dw = num(cid.DW, 1000);
+          for (let i = 0; i < W.length;) {
+            const a = num(W[i], 0), b = get(W[i + 1]);
+            if (Array.isArray(b)) { b.forEach((x, k) => w.set(a + k, num(x, dw))); i += 2; }
+            else { for (let c = a; c <= Math.min(b, a + 65535); c++) w.set(c, num(W[i + 2], dw)); i += 3; }
+          }
+          out.width = (c) => (w.has(c) ? w.get(c) : dw) / 1000;
+        } else {
+          out.size = 1;
+          const W = get(f.Widths), first = num(f.FirstChar, 0), enc = get(f.Encoding), base = enc && (enc.n || (get(enc.BaseEncoding) || {}).n), table = new TextDecoder(base === 'MacRomanEncoding' ? 'macintosh' : 'windows-1252');
+          const unit = isName(f.Subtype, 'Type3') ? Math.abs(num((get(f.FontMatrix) || [])[0], 0.001)) : 0.001;
+          if (Array.isArray(W)) out.width = (c) => num(W[c - first], 500) * unit;
+          const own = new Map();
+          if (enc && Array.isArray(get(enc.Differences))) { let c = 0; for (const x of get(enc.Differences)) { if (typeof x === 'number') c = x; else if (x && x.n !== undefined) own.set(c++, glyphText(x.n)); } }
+          for (let c = 0; c < 256; c++) if (!out.map.has(c)) out.map.set(c, own.has(c) ? own.get(c) : c < 32 ? '' : table.decode(new Uint8Array([c])));
+        }
+        return out;
+      }
+
+      const mul = (a, b) => [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3], a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]];
+      async function draw(code, res, ctm, bits, depth) {
+        const R = pdfReader(code, 0), stack = [], fontList = dictOf(res.Font), forms = dictOf(res.XObject);
+        let args = [], tm = [1, 0, 0, 1, 0, 0], line = tm, g = { ctm, font: null, size: 1, tc: 0, tw: 0, tz: 1, tl: 0 };
+        const move = (x, y) => { line = mul([1, 0, 0, 1, x, y], line); tm = line; };
+        const show = (str) => {
+          const f = g.font;
+          if (!f || !str) return;
+          const at = mul(tm, g.ctm), high = Math.hypot(at[2], at[3]) * Math.abs(g.size), step = f.two ? 2 : 1;
+          let text = '', w = 0, inked = 0;
+          for (let i = 0; i + step <= str.length; i += step) {
+            const c = codeOf(str.slice(i, i + step));
+            text += f.map.get(c) || '';
+            w += (f.width(c) * g.size + g.tc + (step === 1 && c === 32 ? g.tw : 0)) * g.tz;
+            if (/\S$/.test(text)) inked = w;
+          }
+          const end = mul(mul([1, 0, 0, 1, inked, 0], tm), g.ctm);
+          tm = mul([1, 0, 0, 1, w, 0], tm);
+          if (text.trim()) bits.push({ x: Math.min(at[4], end[4]), to: Math.max(at[4], end[4]), y: at[5], high: high || 1, text: text.trimEnd() });
+        };
+        for (let v = R.next(); v !== undefined; v = R.next()) {
+          if (!v || v.op === undefined) { args.push(v); continue; }
+          const n = (i) => (typeof args[i] === 'number' ? args[i] : 0), str = (x) => (x && typeof x.s === 'string' ? x.s : '');
+          switch (v.op) {
+            case 'q': stack.push({ ...g }); break;
+            case 'Q': if (stack.length) g = stack.pop(); break;
+            case 'cm': g.ctm = mul([n(0), n(1), n(2), n(3), n(4), n(5)], g.ctm); break;
+            case 'BT': tm = line = [1, 0, 0, 1, 0, 0]; break;
+            case 'Tf': g.font = args[0] && fontList[args[0].n] ? await fontOf(fontList[args[0].n]) : null; g.size = n(1); break;
+            case 'Tc': g.tc = n(0); break;
+            case 'Tw': g.tw = n(0); break;
+            case 'Tz': g.tz = n(0) / 100; break;
+            case 'TL': g.tl = n(0); break;
+            case 'Td': move(n(0), n(1)); break;
+            case 'TD': g.tl = -n(1); move(n(0), n(1)); break;
+            case 'Tm': tm = line = [n(0), n(1), n(2), n(3), n(4), n(5)]; break;
+            case 'T*': move(0, -g.tl); break;
+            case 'Tj': show(str(args[0])); break;
+            case "'": move(0, -g.tl); show(str(args[0])); break;
+            case '"': g.tw = n(0); g.tc = n(1); move(0, -g.tl); show(str(args[2])); break;
+            case 'TJ': for (const x of Array.isArray(args[0]) ? args[0] : []) { if (typeof x === 'number') tm = mul([1, 0, 0, 1, -x / 1000 * g.size * g.tz, 0], tm); else show(str(x)); } break;
+            case 'BI': { const e = /[\0\t\n\f\r ]EI(?=[\0\t\n\f\r ]|$)/g; e.lastIndex = R.at; const m = e.exec(code); R.at = m ? m.index + 3 : code.length; break; }
+            case 'Do': {
+              const o = args[0] && get(forms[args[0].n]);
+              if (o && o.raw && depth < 6 && isName(o.dict.Subtype, 'Form')) {
+                const m = get(o.dict.Matrix);
+                await draw(await unpack(o), o.dict.Resources ? dictOf(o.dict.Resources) : res, Array.isArray(m) ? mul(m.map((x) => num(x, 0)), g.ctm) : g.ctm, bits, depth + 1);
+              }
+              break;
+            }
+          }
+          args = [];
+        }
+      }
+      /* Pieces on one height make a line; a wide gap in it is a new column */
+      function linesOf(bits) {
+        const rows = [];
+        for (const b of bits.sort((a, c) => c.y - a.y || a.x - c.x)) {
+          const r = rows[rows.length - 1];
+          if (r && Math.abs(r.y - b.y) < Math.min(r.high, b.high) * 0.45) r.bits.push(b); else rows.push({ y: b.y, high: b.high, bits: [b] });
+        }
+        return rows.map((r) => {
+          let out = '', end = null;
+          for (const b of r.bits.sort((a, c) => a.x - c.x)) {
+            const gap = end === null ? 0 : b.x - end;
+            out += (gap > b.high * 1.1 ? ' | ' : gap > b.high * 0.17 ? ' ' : '') + b.text;
+            end = Math.max(end === null ? -1e9 : end, b.to);
+          }
+          return out;
+        }).join('\n');
+      }
+      const pages = [], seen = new Set();
+      const walk = (ref, res) => {
+        const d = dictOf(ref);
+        if (seen.has(d) || pages.length >= 80) return;
+        seen.add(d);
+        const own = d.Resources ? dictOf(d.Resources) : res, kids = get(d.Kids);
+        if (Array.isArray(kids)) kids.forEach((k) => walk(k, own)); else if (d.Contents) pages.push([d, own]);
+      };
+      if (root) walk(dictOf(root).Pages, {});
+      if (!pages.length) for (const o of objs.values()) if (o && isName(o.Type, 'Page')) walk(o, {});
+      const text = [];
+      for (const [d, res] of pages) {
+        const c = get(d.Contents), bits = [], parts = [];
+        for (const x of Array.isArray(c) ? c : [c]) { const o = get(x); if (o && o.raw) parts.push(await unpack(o)); }
+        await draw(parts.join('\n'), res, [1, 0, 0, 1, 0, 0], bits, 0);
+        text.push(linesOf(bits));
+      }
+      return text.join('\n');
+    }
+
+    /* ---- DOCX ---- a table row becomes one line, with its cells between bars */
+    async function readDocxText(blob) {
+      const part = (await unzipFiles(blob, /^word\/document\d*\.xml$/))[0];
+      if (!part) throw new Error('This is not a Word document that can be read. Save it as DOCX or PDF and try again.');
+      const doc = new DOMParser().parseFromString(await (await part.open()).text(), 'application/xml');
+      const walk = (node) => {
+        let out = '';
+        for (const c of node.childNodes) {
+          const k = c.localName;
+          if (k === 't') out += c.textContent;
+          else if (k === 'tab') out += ' ';
+          else if (k === 'br' || k === 'cr') out += '\n';
+          else if (k === 'noBreakHyphen') out += '-';
+          else if (k === 'p') out += walk(c) + '\n';
+          else if (k === 'tr') out += Array.from(c.childNodes).filter((x) => x.localName === 'tc' || x.localName === 'sdt').map((x) => walk(x).trim()).join(' | ') + '\n';
+          else if (c.nodeType === 1 && !/^(?:Fallback|del|instrText|pPr|rPr|sectPr|tblPr)$/.test(k)) out += walk(c);
+        }
+        return out;
+      };
+      return walk(doc);
+    }
+
+    /* ---- DOC, Word 97 to 2003 ---- a small file system with the text in pieces inside */
+    function readDocText(buffer) {
+      const v = new DataView(buffer), bad = () => new Error('This Word file could not be read. Save it as DOCX or PDF and try again.');
+      const big = 1 << v.getUint16(30, true), small = 1 << v.getUint16(32, true), per = big / 4, FREE = 0xfffffffa, at = (n) => (n + 1) * big;
+      const fatSectors = [];
+      for (let i = 0; i < 109; i++) { const n = v.getUint32(76 + i * 4, true); if (n < FREE) fatSectors.push(n); }
+      for (let n = v.getUint32(68, true), turns = 0; n < FREE && turns < 5000; turns++) {
+        for (let i = 0; i < per - 1; i++) { const k = v.getUint32(at(n) + i * 4, true); if (k < FREE) fatSectors.push(k); }
+        n = v.getUint32(at(n) + big - 4, true);
+      }
+      const nextOf = (n) => { const f = fatSectors[Math.floor(n / per)]; return f === undefined ? 0xfffffffe : v.getUint32(at(f) + n % per * 4, true); };
+      const chain = (n) => {
+        const list = [];
+        while (n < FREE && list.length < 400000) { list.push(n); n = nextOf(n); }
+        const out = new Uint8Array(list.length * big);
+        list.forEach((k, i) => { const a = at(k); if (a < buffer.byteLength) out.set(new Uint8Array(buffer, a, Math.min(big, buffer.byteLength - a)), i * big); });
+        return out;
+      };
+      const view = (u) => new DataView(u.buffer, u.byteOffset, u.byteLength);
+      const dir = chain(v.getUint32(48, true)), dv = view(dir), found = {};
+      for (let p = 0; p + 128 <= dir.length; p += 128) {
+        const len = dv.getUint16(p + 64, true);
+        if (len > 1 && len <= 64) found[new TextDecoder('utf-16le').decode(dir.subarray(p, p + len - 2))] = { start: dv.getUint32(p + 116, true), size: dv.getUint32(p + 120, true) };
+      }
+      const cut = v.getUint32(56, true), rootDir = found['Root Entry'];
+      let mini = null, miniFat = null;
+      const stream = (e) => {
+        if (!e) throw bad();
+        if (e.size >= cut) return chain(e.start).subarray(0, e.size);
+        if (!mini) { mini = chain(rootDir.start); miniFat = view(chain(v.getUint32(60, true))); }
+        const out = new Uint8Array(Math.ceil(e.size / small) * small);
+        for (let n = e.start, o = 0; n < FREE && o < out.length; o += small, n = miniFat.getUint32(n * 4, true)) out.set(mini.subarray(n * small, n * small + small), o);
+        return out.subarray(0, e.size);
+      };
+      const doc = stream(found.WordDocument), d = view(doc);
+      if (d.getUint16(0, true) !== 0xa5ec || d.getUint16(2, true) < 0xc1) throw bad();
+      const flags = d.getUint16(10, true);
+      if (flags & 0x100) throw new Error('This Word file has a password. Remove it, or save it as PDF, and try again.');
+      const table = stream(found[flags & 0x200 ? '1Table' : '0Table']), t = view(table), clx = d.getUint32(0x1a2, true), stop = clx + d.getUint32(0x1a6, true);
+      let p = clx, text = '';
+      while (p < stop && table[p] === 1) p += 3 + t.getUint16(p + 1, true);
+      if (table[p] !== 2) throw bad();
+      const n = (t.getUint32(p + 1, true) - 4) / 12, all = d.getUint32(0x4c, true);
+      p += 5;
+      for (let i = 0; i < n; i++) {
+        const a = t.getUint32(p + i * 4, true), b = Math.min(all, t.getUint32(p + i * 4 + 4, true)), fc = t.getUint32(p + (n + 1) * 4 + i * 8 + 2, true);
+        if (b <= a) continue;
+        const one = fc & 0x40000000, from = one ? (fc & 0x3fffffff) / 2 : fc;
+        text += new TextDecoder(one ? 'windows-1252' : 'utf-16le').decode(doc.subarray(from, from + (b - a) * (one ? 1 : 2)));
+      }
+      return text.replace(/\x13[^\x13\x14\x15]*\x14/g, '').replace(/\x13[^\x15]*\x15|\x15/g, '').replace(/\x07\x07/g, '\n').replace(/\x07/g, ' | ').replace(/[\r\x0b\x0c]/g, '\n').replace(/\x1e/g, '-').replace(/[\x00-\x08\x0e-\x1f]/g, '');
+    }
+    function readRtfText(s) {
+      return s.replace(/\{\\\*[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, '').replace(/\{\\(?:fonttbl|colortbl|stylesheet|info|pict)(?:[^{}]|\{[^{}]*\})*\}/g, '')
+        .replace(/\\'([0-9a-f]{2})/gi, (_, h) => new TextDecoder('windows-1252').decode(new Uint8Array([parseInt(h, 16)]))).replace(/\\u(-?\d+) ?\??/g, (_, n) => String.fromCharCode(+n & 65535))
+        .replace(/[\r\n]+/g, '').replace(/\\cell\b ?/g, ' | ').replace(/\\(?:par|line|row|page)\b ?/g, '\n').replace(/\\tab\b ?/g, ' ').replace(/\\endash\b ?/g, '–').replace(/\\emdash\b ?/g, '—').replace(/\\[a-z]+-?\d* ?/gi, '').replace(/[{}]/g, '');
+    }
+    async function documentText(file) {
+      if (file.size > 60e6) throw new Error('This file is very large. Please choose one under 60 MB.');
+      const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer()), start = latin(head);
+      if (start.includes('%PDF-')) return readPdfText(file);
+      if (start.startsWith('PK')) return readDocxText(file);
+      if (head[0] === 0xd0 && head[1] === 0xcf && head[2] === 0x11) return readDocText(await file.arrayBuffer());
+      if (start.startsWith('{\\rtf')) return readRtfText(latin(new Uint8Array(await file.arrayBuffer())));
+      if (head[0] === 0xff && head[1] === 0xfe) return new TextDecoder('utf-16le').decode(await file.arrayBuffer());
+      if (/[\0-\x08]/.test(start)) throw new Error('This file is not a PDF, Word or text document.');
+      const text = await file.text();
+      return /<(?:html|body|p|div)\b/i.test(text) ? new DOMParser().parseFromString(text.replace(/<\/(?:p|div|tr|h\d|li)>|<br[^>]*>/gi, '\n$&'), 'text/html').body.textContent : text;
+    }
+
+    /* ---- From words to stops ---- */
+    const MONTHS = ['jan(?:uary)?', 'feb(?:ruary)?', 'mar(?:ch)?', 'apr(?:il)?', 'may', 'june?', 'july?', 'aug(?:ust)?', 'sept?(?:ember)?', 'oct(?:ober)?', 'nov(?:ember)?', 'dec(?:ember)?'], MONTH = `(${MONTHS.join('|')})\\b\\.?`;
+    const DATE_FORMS = [
+      ['ymd', /\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/g],
+      ['dMy', new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-./]*(?:of\\s+)?${MONTH}(?:[\\s,\\-./'’]*(\\d{4}|\\d{2})\\b(?![:.]\\d|\\s*(?:am|pm|hrs?|kms?)\\b))?`, 'gi')],
+      ['Mdy', new RegExp(`\\b${MONTH}\\s*(\\d{1,2})(?:st|nd|rd|th)?\\b(?![:.]\\d)(?:,?\\s*(\\d{4})\\b)?`, 'gi')],
+      ['dmy', /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/g]
+    ];
+    let yearHint = 0; // the year the document speaks of, for dates without one
+    function datesIn(text) {
+      const out = [], monthEnd = new RegExp(`${MONTH}\\s*$`, 'i');
+      for (const [form, re] of DATE_FORMS) {
+        re.lastIndex = 0;
+        for (let m = re.exec(text); m; m = re.exec(text)) {
+          let y, mo, d;
+          const month = (x) => MONTHS.findIndex((k) => new RegExp(`^${k}$`, 'i').test(x)) + 1;
+          if (form === 'ymd') [y, mo, d] = [+m[1], +m[2], +m[3]];
+          else if (form === 'dMy') { if (monthEnd.test(text.slice(Math.max(0, m.index - 12), m.index))) { re.lastIndex = m.index + m[1].length; continue; } [d, mo, y] = [+m[1], month(m[2]), +m[3]]; }
+          else if (form === 'Mdy') { if (!/^[A-Z]/.test(m[1])) continue; [mo, d, y] = [month(m[1]), +m[2], +m[3]]; }
+          else { [d, mo, y] = [+m[1], +m[2], +m[3]]; if (mo > 12) [d, mo] = [mo, d]; }
+          if (!y) y = yearHint || new Date().getFullYear(); else if (y < 100) y += 2000;
+          const t = Date.UTC(y, mo - 1, d);
+          if (mo < 1 || mo > 12 || d < 1 || new Date(t).getUTCDate() !== d || y < 1950 || y > 2100) continue;
+          if (!out.some((o) => m.index < o.at + o.len && o.at < m.index + m[0].length)) out.push({ at: m.index, len: m[0].length, t });
+        }
+      }
+      return out.sort((a, b) => a.at - b.at);
+    }
+    const withoutDates = (s) => { let out = s; for (const d of datesIn(s).reverse()) out = out.slice(0, d.at) + ' ' + out.slice(d.at + d.len); return out.replace(/\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\b\.?/gi, ' '); };
+    const WAYS = [
+      ['plane', /\b(?:fly(?:ing)?|flights?|by air|airlines?)\b/i], ['train', /\b(?:trains?|by rail|rail journey|shatabdi|rajdhani|vande bharat|eurostar|shinkansen)\b/i], ['bus', /\b(?:bus|volvo|coach)\b/i],
+      ['boat', /\b(?:ferry|speed ?boat(?! ride)|by (?:boat|ship)|catamaran|cruise to)\b/i], ['moto', /\b(?:motor ?(?:cycles?|bikes?)|royal enfield|bikes?|ride to)\b/i], ['bike', /\b(?:bicycles?|cycling|cycle)\b/i],
+      ['walk', /\b(?:trek(?:king)?|hik(?:e|ing)|walk to|on foot)\b/i], ['car', /\b(?:drive|driving|cabs?|taxi|car|road ?trip|by road|jeep|suv|tempo)\b/i]
+    ];
+    const wayIn = (s) => { let best = '', at = Infinity; for (const [k, re] of WAYS) { const m = re.exec(s); if (m && m.index < at) { at = m.index; best = k; } } return best; };
+
+    const FILLER = 'arriv(?:e|al|ing)|depart(?:ure|ing)?|leave|leaving|drive|driving|fly|flying|flight|transfers?|travel|trip|train|bus|road|proceed|reach|check[- ]?(?:in|out)|explor(?:e|ing|ation)|visit(?:ing)?|see|sight ?seeing|full|half|day|days|early|morning|afternoon|evening|overnight|nights?|stay|halt|return|back|local|onwards?|pick ?up|drop|start|end|begin|tour|trek|hike|excursion|the|city|welcome|scenic|international|domestic|airport|railway|station|junction|route|journey|head|heading|move|continue|town|area|destination|place|private|shared|cars?|cabs?|taxi|volvo|ferry|motorbike|from|to|in|at|of|a|an|our|your|via';
+    const FILL_A = new RegExp(`^(?:${FILLER})\\b[\\s.,:'’-]*`, 'i'), FILL_Z = new RegExp(`[\\s.,:-]+(?:${FILLER})$`, 'i'), FILL_ALL = new RegExp(`^(?:${FILLER})$`, 'i');
+    const NOT_PLACE = /\b(?:hotels?|resorts?|inn|lodge|hostel|homestay|houseboat|guest ?house|villa|suites?|breakfast|lunch|dinner|meals?|rest|leisure|acclimati[sz]ation|shopping|departure|arrival|home|free|optional|relax\w*|party|bonfire|markets?|mall|museum|temples?|mandir|palace|church|cathedral|mosque|monastery|gompa|beach(?:es)?|waterfalls?|safari|rafting|paragliding|cruise|show|activit(?:y|ies)|itinerary|package|tours?|guide|driver|group|remarks?|distance|duration|date|details?|plan|summary|overview|highlights?|inclusions?|exclusions?|total|cost|price|note|time|yes|no|na|nil|car|cab|taxi|flights?|trains?|bus|volvo|suv|jeep|innova|sedan|ferry|boat|mode|transport|activities|stay|book\w*|ticket|sunrise|sunset|orientation|ceremony|reserve|end|bed)\b/i;
+    const SMALL = 'de|del|la|las|los|le|les|el|al|di|da|do|du|dos|das|of|upon|sur|am|an|der|den|van|y|e|ka|ki';
+    const PLACE_WORD = new RegExp(`^(?:[\\p{Lu}\\p{Lo}][\\p{L}\\p{M}'’.]*(?:-[\\p{L}\\p{M}]+)*|${SMALL})$`, 'u');
+    const REGIONS = /^(?:himachal(?: pradesh)?|uttar pradesh|madhya pradesh|andhra pradesh|arunachal pradesh|uttarakhand|rajasthan|kerala|karnataka|tamil ?nadu|maharashtra|gujarat|punjab|haryana|sikkim|assam|meghalaya|odisha|west bengal|bihar|jharkhand|chhattisgarh|telangana|ladakh|kashmir|jammu (?:and|&) kashmir|north|south|east|west|central|europe|asia|africa|usa|uk|uae)$/i;
+    let countryNames = null;
+    function isCountry(t) {
+      if (!countryNames) {
+        countryNames = new Set(CITIES.slice(0, BUILT_IN_CITIES).map((c) => c[1].toLowerCase()));
+        try {
+          const names = new Intl.DisplayNames(['en'], { type: 'region' });
+          for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++) { const k = String.fromCharCode(a, b), n = names.of(k); if (n && n !== k) countryNames.add(n.toLowerCase()); }
+        } catch (_) { /* the built-in list has to do */ }
+      }
+      return countryNames.has(t.toLowerCase());
+    }
+    /* One piece of a heading: the place in it, or '' */
+    function placeIn(raw) {
+      let t = raw.replace(/\s+/g, ' ').replace(/^[^\p{L}]+|[^\p{L}\p{M}]+$/gu, ''), sight = false;
+      for (;;) {
+        if (!t) return '';
+        if (knownCity(t)) break;
+        const a = FILL_A.exec(t) || FILL_Z.exec(t);
+        if (!a) break;
+        if (/^(?:visit|see\b|explor)|visit$/i.test(a[0].trim())) sight = true;
+        t = a.index ? t.slice(0, a.index) : t.slice(a[0].length);
+      }
+      if (!/\p{Ll}/u.test(t) && t.length > 3) t = t.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, x, c) => x + c.toUpperCase());
+      if (knownCity(t)) return t.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+      const words = t.split(' ');
+      if (sight || t.length < 3 || words.length > 4 || FILL_ALL.test(t) || NOT_PLACE.test(t) || REGIONS.test(t) || isCountry(t)) return '';
+      return /^[\p{Lu}\p{Lo}]/u.test(t) && words.every((w) => PLACE_WORD.test(w)) ? t : '';
+    }
+    const tidyLine = (s) => withoutDates(s.replace(/https?:\S+|www\.\S+|\S+@\S+/g, ' ')).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\b(St|Mt|Ft)\.\s*/g, '$1 ')
+      .replace(/\b\d{1,2}[:.]\d{2}\s*(?:am|pm|hrs?)?\b|\b\d{1,2}\s*(?:am|pm)\b/gi, ' ').replace(/[~≈]?\s*\b\d[\d,.]*\s*(?:-\s*\d+\s*)?(?:kms?|m|mtrs?|met(?:er|re)s?|ft|feet|hrs?|hours?|h|mins?|minutes|miles?|mi|nights?|days?|n|d)?\b\.?/gi, ' ');
+    const CUT = /\s*(?:→|⟶|➔|➜|➝|⇒|[-=]+>|>|–|—|\/|;|:|,|&|\+|!|\.(?=\s|$)|\s-|-\s|\b(?:to|via|and|from|then|in|at|through|towards?|until|up ?to|till|near|into|on)\b)\s*/i;
+    function placesInHead(head) {
+      const one = (cell) => {
+        const s = cell.replace(/\b(to|[–—→-])\s+([^|,;.]+?)\s+via\s+([^|;.]+)/gi, '$1 $3 to $2').replace(/\b(leave|depart\w*|proceed|head\w*|drive|bound|start)\s+for\b/gi, '$1 to').replace(/(\p{L})\s?-\s?(?=\p{Lu})/gu, '$1 → ')
+          .replace(/\b(?:with|by|for|after|before|enjoy\w*)\b.*?(?=$|[→–—;,/>]|\s-\s|\s(?:to|from)\s)/gi, ' ');
+        return s.split(CUT).map((x) => placeIn(x || '')).filter(Boolean);
+      };
+      const cells = tidyLine(head).split('|').map(one), route = cells.find((c) => c.length > 1);
+      return route || cells.flat();
+    }
+    const NAME_RUN = new RegExp(`^(?:the\\s+)?([\\p{Lu}\\p{Lo}][\\p{L}\\p{M}'’-]*(?:\\s+(?:(?:${SMALL})\\s+)?[\\p{Lu}\\p{Lo}][\\p{L}\\p{M}'’-]*){0,3})`, 'u');
+    /* "drive to Leh", "arrive in Hanoi", "overnight at Hotel Snow, Manali" inside sentences */
+    function placesInBody(body, nightsOnly) {
+      const out = [], s = tidyLine(body.replace(/\n/g, ' ').replace(/\b(?:Mr|Mrs|Dr)\./g, '')), add = (at, t) => { const p = placeIn(t); if (p) out.push([at, p]); return p; };
+      const night = /\b(?:over ?night|night)\s*(?:stay|halt)?\s*(?::|-|–|at|in)*\s+/gi;
+      for (let m = night.exec(s); m; m = night.exec(s)) {
+        const rest = s.slice(night.lastIndex).split(/[.;|!]|\b(?:Day|Meals?|Breakfast|Dinner)\b/)[0].slice(0, 70);
+        for (const part of rest.split(/,|\b(?:in|at|near)\b/i).reverse()) { const r = NAME_RUN.exec(part.trim()); if (r && add(m.index, r[1])) break; }
+      }
+      if (!nightsOnly) {
+        const go = /\b(?:(?:drive|fly|flight|train|bus|transfer|travel|proceed|head|depart|leave|move|trek|hike|ferry|cruise|return|back|continue|journey|ride|onwards?)\s+(?:back\s+)?(?:to|for|towards?|from)|(?:arrive|arrival|reach|landing|land|check[- ]?in|stay)(?:\s+(?:in|at))?|from|to)\s+/gi;
+        for (let m = go.exec(s); m; m = go.exec(s)) {
+          const r = NAME_RUN.exec(s.slice(go.lastIndex, go.lastIndex + 60));
+          if (!r) continue;
+          // A bare "to" or "from" is weak: only a place from the list counts
+          if (/^(?:to|from)\s/i.test(m[0]) && !knownCity(r[1])) continue;
+          add(m.index, r[1]);
+        }
+      }
+      return out.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    }
+    const placeKey = (t) => { const k = knownCity(t); return (k ? k.name : t).toLowerCase(); };
+    const NUMBERS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+    const DAY_LINE = new RegExp(`^(?:[^|]{0,25}\\|)?[\\s|•●▪*#>–-]*(?:days?|d(?=[\\s-]?\\d))[\\s:.#–-]*(?:no\\.?\\s*)?0?(\\d{1,3}|${NUMBERS.slice(1).reverse().join('|')})\\b(?:\\s*(?:-|–|to|&|and|\\/)\\s*(?:day\\s*)?0?(\\d{1,3})\\b(?!\\s*(?:st|nd|rd|th|of|${MONTHS.join('|')}|kms?|hrs?|[/.:-]\\s*\\d)\\b)(?![/.:-]\\d))?(?!\\s*(?:nights?|days?)\\b)[\\s:.)|,–-]*(.*)$`, 'i');
+    const AFTER_DAYS = /^\W*(?:(?:package|tour|trip|cost|price)\s+)?(?:inclusions?|exclusions?|includes?|excludes?|included|not included|terms|conditions|cost|price|pricing|cancellation|payment|hotels? (?:used|details|list)|important|things to (?:carry|pack)|what to (?:pack|carry|bring)|packing|about us|contact|faqs?|notes?)\b/i;
+    function readItinerary(text) {
+      const lines = text.replace(/[\ufb00-\ufb06]/g, (c) => c.normalize('NFKC')).normalize('NFC').replace(/[\u00a0\u2000-\u200a\t]/g, ' ').replace(/[\u200b-\u200d\ufeff\u00ad]/g, '').replace(/[\u2010\u2011\u2212]/g, '-').split(/\n+/).map((l) => l.replace(/\s+/g, ' ').replace(/^[\s|]+|[\s|]+$/g, '')).filter(Boolean);
+      yearHint = +(/\b20[2-4]\d\b/.exec(text) || [0])[0];
+      const days = new Map(), open = (n) => { if (!days.has(n)) days.set(n, { n, heads: [], body: [] }); return days.get(n); };
+      const fill = (marks) => { // marks: line number → { n, head }
+        let day = null, wait = false;
+        lines.forEach((l, i) => {
+          const m = marks.get(i);
+          if (m) { day = open(m.n); wait = !m.head; if (m.head) day.heads.push(m.head); if (m.head) day.body.push(m.head); return; }
+          if (!day) return;
+          if (AFTER_DAYS.test(l) && l.length < 60) { day = null; return; }
+          const last = day.heads[day.heads.length - 1];
+          if (wait) { if (/\p{L}{3}/u.test(withoutDates(l))) { day.heads.push(l); wait = false; } } else if (last && day.body[day.body.length - 1] === last && /(?:\bto|\bvia|\band|\bfrom|[-–—→>,&])\s*$/i.test(last)) { day.heads[day.heads.length - 1] = `${last} ${l}`; day.body[day.body.length - 1] = `${last} ${l}`; return; }
+          day.body.push(l);
+        });
+      };
+      let marks = new Map();
+      lines.forEach((l, i) => { const m = DAY_LINE.exec(l); if (m) marks.set(i, { n: +m[1] || NUMBERS.indexOf(m[1].toLowerCase()), head: m[3] }); });
+      let dated = false;
+      if (!marks.size) { // no "Day 1": lines that begin with a date
+        const found = [];
+        lines.forEach((l, i) => { const d = datesIn(l)[0]; if (d && !/[\p{L}\d]/u.test(l.slice(0, d.at).replace(/\b(?:date|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\b/gi, ''))) found.push([i, d]); });
+        if (new Set(found.map((f) => f[1].t)).size > 1) { const t0 = Math.min(...found.map((f) => f[1].t)); dated = t0; for (const [i, d] of found) marks.set(i, { n: Math.round((d.t - t0) / 86400000) + 1, head: lines[i].slice(d.at + d.len).replace(/^[\s:|,.–-]+/, '') }); }
+      }
+      if (!marks.size) { // or a table with 1, 2, 3 in front
+        let want = 1;
+        lines.forEach((l, i) => { const m = /^0?(\d{1,2})\s*[.):|-]?\s+(.*)$/.exec(l); if (m && +m[1] === want) { marks.set(i, { n: want++, head: m[2].replace(/^[|\s]+/, '') }); } });
+        if (marks.size < 2) marks = new Map();
+      }
+      fill(marks);
+
+      const list = Array.from(days.values()).filter((d) => d.n < 200).sort((a, b) => a.n - b.n), stops = [], first = list.length ? Math.min(1, list[0].n) : 1;
+      const push = (name, day, how) => { const last = stops[stops.length - 1]; if (!last || placeKey(last.name) !== placeKey(name)) stops.push({ name, day, how: how || '' }); };
+      const sentence = (h) => { const m = /^(.{12,}?[a-z)])\.\s+\p{Lu}/u.exec(h); return (m ? m[1] : h).slice(0, 220); };
+      const howTo = (name, d) => {
+        const all = [...d.heads, d.body.filter((l) => !d.heads.includes(l)).join(' ')].join('\n'), key = name.toLowerCase(), clause = all.split(/[.;,\n|]/).filter((c) => c.toLowerCase().includes(key)).map(wayIn).find(Boolean);
+        return clause || d.heads.map(wayIn).find(Boolean) || wayIn(all);
+      };
+      for (const d of list) {
+        const heads = d.heads.map((h) => placesInHead(sentence(h))), body = d.body.join('\n');
+        let names = heads.find((h) => h.length > 1) || heads.find((h) => h.length) || [];
+        if (!names.length) names = placesInBody(body, false);
+        const night = placesInBody(body, true).pop();
+        if (night && (!names.length || !names.some((n) => placeKey(n) === placeKey(night)))) names = [...names, night];
+        names.forEach((n, i) => push(n, d.n - first, !i && names.length > 1 && stops.length ? stops[stops.length - 1].how : howTo(n, d))); // back to where the day's route starts: as on the way out
+      }
+      if (stops.length < 2) { // no days, or nothing in them: routes and sentences first, then any place from the list
+        const loose = [];
+        const from = (names, l) => { for (const n of names) if (!loose.length || placeKey(loose[loose.length - 1].name) !== placeKey(n)) loose.push({ name: n, how: wayIn(l.split(/[.;,]|\band\b/).find((c) => c.includes(n)) || '') || (l.length < 80 ? wayIn(l) : '') }); };
+        for (const l of lines) {
+          if (AFTER_DAYS.test(l) && l.length < 60 && loose.length > 1) break;
+          const h = l.length < 160 && /→|⟶|➔|➜|>|–|—|\s-\s|\p{L}-\p{Lu}|\sto\s/u.test(l) ? placesInHead(l) : [];
+          from(h.length > 1 ? h : placesInBody(l, false), l);
+        }
+        if (loose.length < 2) {
+          loose.length = 0;
+          const names = [...CITIES.slice(0, BUILT_IN_CITIES).map((c) => c[0]).filter((n) => n !== 'Nice' && n !== 'Male'), ...Object.keys(CITY_ALIASES).map((n) => n.replace(/(^|\s)(\p{L})/gu, (_, a, c) => a + c.toUpperCase()))].sort((a, b) => b.length - a.length);
+          const any = new RegExp(`(^|[^\\p{L}])(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');
+          for (const l of lines) for (let m = any.exec(l); m; m = any.exec(l)) from([m[2]], l);
+        }
+        if (loose.length > stops.length) stops.splice(0, stops.length, ...loose);
+      }
+      const bikes = /\b(?:bike trip|motorcycle|motorbike|biking tour)\b/i.test(lines.slice(0, 12).join(' '));
+      stops.forEach((s, i) => {
+        if (s.how || !i) return;
+        const a = knownCity(stops[i - 1].name), b = knownCity(s.name);
+        s.how = a && b && haversineKm(a.lat, a.lon, b.lat, b.lon) > 900 ? 'plane' : bikes ? 'moto' : 'car';
+      });
+      const day1 = list.length && list[0].n - first === 0 ? datesIn([...marks.keys()].filter((i) => marks.get(i).n === list[0].n).map((i) => `${lines[i]} \n ${lines[i + 1] || ''}`).join('\n'))[0] : null;
+      let said = null; // "Travel date: 12 June 2026", but not the day it was booked
+      for (const l of lines) { const m = /\b(?:start\w*|travel|departure|journey|arrival|trip|tour)\b(?:\s+dates?)?[^\d]{0,20}(?=\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/i.exec(l); if (m && (said = datesIn(l.slice(m.index))[0])) break; }
+      const start = dated || (day1 ? day1.t : said ? said.t : (datesIn(lines.join('\n'))[0] || {}).t);
+      return { stops, start: Number.isFinite(start) ? start : NaN, days: list.length ? list[list.length - 1].n - first + 1 : 0 };
+    }
+
+    let itineraryRun = 0;
+    async function openItinerary(file) {
+      if (state.exporting || !tripBox || !tripBox.showModal) return;
+      const run = ++itineraryRun, pWrap = $('parseProgress');
+      clearError();
+      pWrap.classList.add('show');
+      $('parseProgFill').style.width = '40%';
+      $('parseProgText').textContent = 'Reading your itinerary...';
+      let plan = null, words = '';
+      try { words = await documentText(file); plan = readItinerary(words); } catch (err) {
+        if (run === itineraryRun) showError(/^This /.test(err.message) ? err.message : 'This document could not be read. Save it as a new PDF or DOCX and try again.');
+        return;
+      } finally { if (run === itineraryRun) pWrap.classList.remove('show'); }
+      if (run !== itineraryRun) return;
+      const stops = plan.stops.slice(0, MAX_STOPS), more = plan.stops.length - stops.length, name = file.name.length > 40 ? file.name.slice(0, 37) + '...' : file.name;
+      const note = stops.length > 1 ? `Found ${stops.length} stops${plan.days > 1 ? ` over ${plan.days} days` : ''} in ${name}. Check the places and transport, then make the video.${more > 0 ? ` The last ${more} did not fit: ${MAX_STOPS} is the most.` : ''}`
+        : (words.match(/\p{L}/gu) || []).length < 20 ? `${name} has no text to read; its pages may be pictures. Type the places here instead.`
+        : `The stops in ${name} were not clear${stops.length ? `, only ${stops[0].name}` : ''}. Type the places here, in order.`;
+      if (state.isSample) clearTrips();
+      $('tripStops').value = stops.map((s) => s.name).join('\n');
+      $('tripMode').value = stops.length === 2 ? stops[1].how : 'car';
+      tripLegs = stops.slice(1).map((s, i) => ({ from: stops[i].name, to: s.name, own: s.how === $('tripMode').value ? '' : s.how, day: s.day }));
+      const now = new Date();
+      $('tripStart').value = new Date(Number.isFinite(plan.start) ? plan.start : now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      $('tripNights').value = plan.days && stops.length > 1 ? '' : '1';
+      tripFile = stops.length > 1 ? file.name : '';
+      showTripBox(note);
+    }
+    if ($('itineraryInput')) $('itineraryInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openItinerary(f); });
 
     /* =========================================================================
        18. YEAR IN REVIEW
@@ -8603,13 +9264,22 @@
       setReview(true);
     });
 
+    /* Points at Year in Review once the visitor comes in, until it is tried or half a minute has passed */
+    function nudgeReview() {
+      const b = $('btnVideoReview');
+      if (!b || state.review) return;
+      const stop = () => { clearTimeout(timer); b.classList.remove('nudge'); b.removeEventListener('click', stop); }, timer = setTimeout(stop, 30000);
+      b.classList.add('nudge');
+      b.addEventListener('click', stop);
+    }
+
     /* Settings from the last visit; anything unknown is ignored */
     (function restoreSettings() {
       const v = readSettings();
       if (v.theme === 'light') setTheme('light');
       state.hideHome = $('hideHome').checked = v.hideHome === true;
       showHomeNote();
-      if (v.ratio === '16:9') setRatio('16:9');
+      setRatio(document.documentElement.getAttribute('data-ratio')); // chosen at the top of the page
       if (v.units === 'mi') setUnits('mi');
       if ($('camViewSelect') && ['ultrawide', 'wide', 'balanced', 'close'].includes(v.camera)) $('camViewSelect').value = state.camMode = v.camera;
       if ($('btnFpsCap') && v.fps === 30) { state.targetFps = 30; $('btnFpsCap').textContent = '30 FPS'; }
@@ -8633,6 +9303,7 @@
       document.addEventListener('rovelog:enter', () => {
         welcoming = false;
         shell.inert = false;
+        setTimeout(nudgeReview, 700); // when the welcome has slid away
         state.curSec = 0;
         requestRender(true);
       }, { once: true });
