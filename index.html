@@ -2,8 +2,25 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rovelog</title>
+  <meta name="description" content="Turn your travel history into a shareable recap video, route PDF and Google Maps links. Everything runs in your browser." />
+  <link rel="canonical" href="https://suryadagar.github.io/rovelog/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Rovelog" />
+  <meta property="og:title" content="Rovelog: your trips as a travel video" />
+  <meta property="og:description" content="Turn your travel history into a shareable recap video, route PDF and Google Maps links. Everything runs in your browser." />
+  <meta property="og:url" content="https://suryadagar.github.io/rovelog/" />
+  <meta property="og:image" content="https://suryadagar.github.io/rovelog/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rovelog logo with an animated travel route between cities" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    /* Saved theme first, so the page never flashes the other one */
+    try { if (JSON.parse(localStorage.getItem('rovelog.settings') || '{}').theme === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (_) {}
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230d1729'/%3E%3Cg transform='translate(-43 -28) scale(.42)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304' stroke='%23fff' stroke-width='18'/%3E%3Cg fill='%230d1729' stroke='%2338bdf8' stroke-width='14'%3E%3Ccircle cx='198' cy='304' r='15'/%3E%3Ccircle cx='310' cy='304' r='15'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -412,6 +429,8 @@
       outline: none;
     }
     .field-select:focus, .field-input:focus { border-color: var(--accent); }
+    /* iPhones zoom the page into any field with text under 16px */
+    @media (pointer: coarse) { .field-select, .field-input, .guide .field-select, .guide .field-input, textarea { font-size: 16px !important; } }
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
@@ -824,6 +843,10 @@
           <button id="btnRatioTall" type="button" class="seg-btn active" title="Vertical, for Reels and Shorts">9:16</button>
           <button id="btnRatioWide" type="button" class="seg-btn" title="Horizontal, for YouTube">16:9</button>
         </div>
+        <div class="seg-group" role="group" aria-label="Distance Unit">
+          <button id="btnUnitKm" type="button" class="seg-btn active" title="Kilometres">km</button>
+          <button id="btnUnitMi" type="button" class="seg-btn" title="Miles">mi</button>
+        </div>
       </div>
     </header>
 
@@ -873,7 +896,7 @@
         <h2 id="pdfHeading">Share your route as a PDF</h2>
         <button id="btnPdfClose" type="button" class="btn btn-sm">Close</button>
       </div>
-      <p>A map, a log of the route, and the coordinates of up to 10 places. Anyone with the PDF can see these places, so untick your home. The map still shows your whole route, and with exact coordinates the Google Maps links follow it too, keeping 2 km away from places you untick.</p>
+      <p>A map, a log of the route, and the coordinates of up to 10 places. Anyone with the PDF can see these places, so untick your home. The map still shows your whole route, and with exact coordinates the Google Maps links follow it too, keeping <span id="pdfKeepAway">2 km</span> away from places you untick.</p>
       <label class="pdf-field">Title <input id="pdfTitle" type="text" class="field-input" maxlength="80" /></label>
       <label class="pdf-field">Coordinates
         <select id="pdfExact" class="field-select">
@@ -1489,8 +1512,24 @@
       camInit: false,
       lastTileZ: 5,
       lastMp4Url: null,
-      lastMp4Blob: null
+      lastMp4Blob: null,
+      units: 'km'
     };
+
+    /* Distances are kept in km everywhere; these only turn them into text in the chosen unit */
+    const KM_PER_MILE = 1.609344;
+    const inUnit = (km) => (state.units === 'mi' ? km / KM_PER_MILE : km);
+    const distText = (km) => { const v = inUnit(km); return `${v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)} ${state.units}`; };
+    const distRound = (km) => `${Math.round(inUnit(km)).toLocaleString()} ${state.units}`;
+
+    /* Settings remembered on this device only. Never trip data. Storage can be blocked (private mode, embeds). */
+    const SETTINGS_KEY = 'rovelog.settings';
+    function readSettings() {
+      try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; }
+    }
+    function saveSetting(name, value) {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...readSettings(), [name]: value })); } catch (_) {}
+    }
 
     /* All non-playback redraws go through here: at most one per display frame.
        settle = keep animating until the camera has glided to its target. */
@@ -3040,7 +3079,7 @@
     ========================================================================= */
     function renderDashboardDOM() {
       const s = state.summary;
-      if ($('kpiDist')) $('kpiDist').textContent = s.totalKm >= 100 ? `${Math.round(s.totalKm).toLocaleString()} km` : `${s.totalKm.toFixed(1)} km`;
+      if ($('kpiDist')) $('kpiDist').textContent = distText(s.totalKm);
       if ($('kpiLegs')) $('kpiLegs').textContent = `${s.legCount.toLocaleString()} legs`;
       if ($('kpiTrips')) $('kpiTrips').textContent = `${state.trips.length}`;
       if ($('kpiDays')) $('kpiDays').textContent = `${s.daysCount} active day${s.daysCount === 1 ? '' : 's'}`;
@@ -3063,7 +3102,7 @@
                 </div>
                 <div class="city-stay-meta">${c.country} · ${c.visits || 1} visit${c.visits === 1 ? '' : 's'} · ${dCount} day${dCount === 1 ? '' : 's'}</div>
                 <div class="city-stay-foot">
-                  <span class="tabular" style="font-size:10.5px;color:var(--text-2);font-weight:700;">${Math.round(c.distKm).toLocaleString()} km</span>
+                  <span class="tabular" style="font-size:10.5px;color:var(--text-2);font-weight:700;">${distRound(c.distKm)}</span>
                   <button type="button" class="btn btn-sm" data-focus-city="${c.key}">Focus City</button>
                 </div>
               </div>`;
@@ -3083,7 +3122,7 @@
             <div class="mode-row">
               <div class="mode-row-top tabular">
                 <span>${m.icon} <strong>${m.name}</strong></span>
-                <span>${m.km >= 100 ? Math.round(m.km).toLocaleString() : m.km.toFixed(1)} km (${m.pct.toFixed(1)}%)</span>
+                <span>${distText(m.km)} (${m.pct.toFixed(1)}%)</span>
               </div>
               <div class="mode-bar-bg"><div class="mode-bar-fill" style="width:${Math.max(2, m.pct)}%;background:${m.color};"></div></div>
             </div>`).join('')
@@ -3100,7 +3139,7 @@
                 <div class="trip-name">${t.title}</div>
                 <div class="trip-meta">${formatDateTimeInActiveTz(t.startTs, true)} · ${MODES[t.topMode].icon} ${MODES[t.topMode].name} · ${t.legCount} legs</div>
               </div>
-              <div class="trip-km tabular">${t.distanceKm >= 100 ? Math.round(t.distanceKm).toLocaleString() : t.distanceKm.toFixed(1)} km</div>
+              <div class="trip-km tabular">${distText(t.distanceKm)}</div>
             </div>`).join('')
           : '<div style="font-size:12px;color:var(--muted);">No trips match the current filters.</div>';
       }
@@ -4269,7 +4308,7 @@
 
       const modeObj = MODES[activeModeIdx] || MODES[0];
       const cityLbl = activeTrip.cities[0] || activeTrip.countries[0] || activeTrip.title;
-      const pillText = `${formatDateTimeInActiveTz(activeTs, false)} · ${cityLbl} · +${Math.round(activeTrip.distanceKm)} km · ${modeObj.name.split(' ')[0]}`;
+      const pillText = `${formatDateTimeInActiveTz(activeTs, false)} · ${cityLbl} · +${Math.round(inUnit(activeTrip.distanceKm))} ${state.units} · ${modeObj.name.split(' ')[0]}`;
       ctx.font = `600 ${10.8 * s}px ${FONT_FAM}`;
       const pillW = Math.min(W - 22 * s, ctx.measureText(pillText).width + 36 * s);
       const pillH = 28 * s;
@@ -4305,7 +4344,7 @@
       ctx.fillText(pillText, pillX + 23 * s, pillY + 18 * s, pillW - 30 * s);
 
       const botOff = driftPx * s;
-      const numStr = liveKm >= 100 ? numFmt.format(Math.round(liveKm)) : liveKm.toFixed(1);
+      const live = inUnit(liveKm), numStr = live >= 100 ? numFmt.format(Math.round(live)) : live.toFixed(1);
       ctx.textAlign = 'left';
       ctx.font = `800 ${34 * s}px ${FONT_FAM}`;
       ctx.fillStyle = dark ? '#ffffff' : '#06152a';
@@ -4314,7 +4353,7 @@
       const nw = ctx.measureText(numStr).width;
       ctx.font = `700 ${16 * s}px ${FONT_FAM}`;
       ctx.fillStyle = dark ? '#38bdf8' : '#0272ab';
-      ctx.fillText(' km', bx + nw, by - 2 * s);
+      ctx.fillText(` ${state.units}`, bx + nw, by - 2 * s);
 
       const outroStart = getOutroStart();
       const prog = Math.max(0, Math.min(1, tSec / Math.max(1, outroStart)));
@@ -4508,7 +4547,7 @@
       y += 38 * s;
       ctx.font = `800 ${34 * s}px ${FONT_FAM}`;
       ctx.fillStyle = dark ? '#ffffff' : '#06152a';
-      const kmTxt = sum.totalKm >= 100 ? `${Math.round(sum.totalKm).toLocaleString()} km` : `${sum.totalKm.toFixed(1)} km`;
+      const kmTxt = distText(sum.totalKm);
       ctx.fillText(kmTxt, colX, y);
 
       const ulW = 84 * s * st1;
@@ -4615,7 +4654,7 @@
         ctx.fillText(`${m.name}`, rx0 + 18 * s, y + 10 * s);
         ctx.textAlign = 'right';
         ctx.fillStyle = dark ? '#ffffff' : '#06152a';
-        ctx.fillText(`${Math.round(m.km).toLocaleString()} km (${m.pct.toFixed(0)}%)`, rx0 + colW - 18 * s, y + 10 * s);
+        ctx.fillText(`${distRound(m.km)} (${m.pct.toFixed(0)}%)`, rx0 + colW - 18 * s, y + 10 * s);
 
         const bw = colW - 36 * s;
         ctx.fillStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.10)';
@@ -5501,11 +5540,12 @@
       if ($('btnThemeDark')) $('btnThemeDark').classList.toggle('active', mode === 'dark');
       if ($('btnThemeLight')) $('btnThemeLight').classList.toggle('active', mode === 'light');
       requestRender(false);
+      if (!state.hasData) return; // starting up: the boot code loads the map
       loadWorldTiles();
-      if (state.hasData) autoPreloadActiveMap(false);
+      autoPreloadActiveMap(false);
     }
-    if ($('btnThemeDark')) $('btnThemeDark').addEventListener('click', () => setTheme('dark'));
-    if ($('btnThemeLight')) $('btnThemeLight').addEventListener('click', () => setTheme('light'));
+    if ($('btnThemeDark')) $('btnThemeDark').addEventListener('click', () => { setTheme('dark'); saveSetting('theme', 'dark'); });
+    if ($('btnThemeLight')) $('btnThemeLight').addEventListener('click', () => { setTheme('light'); saveSetting('theme', 'light'); });
 
     /* 3D Open Maps belongs to By City only */
     function syncViewModeLock() {
@@ -5531,8 +5571,33 @@
     if ($('btnView2D')) $('btnView2D').addEventListener('click', () => setViewMode('2d'));
     if ($('btnView3D')) $('btnView3D').addEventListener('click', () => setViewMode('3d'));
 
-    if ($('btnRatioTall')) $('btnRatioTall').addEventListener('click', () => setRatio('9:16'));
-    if ($('btnRatioWide')) $('btnRatioWide').addEventListener('click', () => setRatio('16:9'));
+    if ($('btnRatioTall')) $('btnRatioTall').addEventListener('click', () => { setRatio('9:16'); saveSetting('ratio', state.ratio); });
+    if ($('btnRatioWide')) $('btnRatioWide').addEventListener('click', () => { setRatio('16:9'); saveSetting('ratio', state.ratio); });
+
+    function setUnits(units) {
+      if (state.exporting || units === state.units) return; // one video, one unit
+      state.units = units;
+      const mi = units === 'mi';
+      if ($('btnUnitKm')) $('btnUnitKm').classList.toggle('active', !mi);
+      if ($('btnUnitMi')) $('btnUnitMi').classList.toggle('active', mi);
+      if ($('pdfKeepAway')) $('pdfKeepAway').textContent = mi ? '1.2 mi' : '2 km';
+      if ($('pdfExact')) $('pdfExact').options[1].textContent = `Rounded, to about ${mi ? '0.6 mi' : '1 km'}`;
+      // The filter chips are round numbers in either unit: > 5 km or > 5 mi
+      let min = 0;
+      document.querySelectorAll('#minDistChips .chip').forEach((c) => {
+        const n = parseFloat(c.dataset.min) || 0;
+        if (n) c.textContent = `> ${n} ${units}`;
+        if (c.classList.contains('active')) min = n * (mi ? KM_PER_MILE : 1);
+      });
+      const refilter = min !== state.minDistKm;
+      state.minDistKm = min;
+      if (!state.hasData) return;
+      if (refilter) rebuildTimeline(false);
+      else { renderDashboardDOM(); requestRender(false); }
+    }
+    for (const [id, units] of [['btnUnitKm', 'km'], ['btnUnitMi', 'mi']]) {
+      if ($(id)) $(id).addEventListener('click', () => { setUnits(units); saveSetting('units', state.units); });
+    }
 
     if ($('btnPlayPause')) {
       $('btnPlayPause').addEventListener('click', () => {
@@ -5583,6 +5648,7 @@
       $('btnFpsCap').addEventListener('click', () => {
         state.targetFps = state.targetFps === 60 ? 30 : 60;
         $('btnFpsCap').textContent = `${state.targetFps} FPS`;
+        saveSetting('fps', state.targetFps);
       });
     }
     if ($('scrubber')) {
@@ -5611,6 +5677,7 @@
       $('durSlider').addEventListener('input', (e) => {
         state.durationSec = parseInt(e.target.value, 10) || 36;
         if ($('durValLbl')) $('durValLbl').textContent = `${state.durationSec}s`;
+        saveSetting('seconds', state.durationSec);
         rebuildSchedule();
         state.curSec = Math.min(state.curSec, state.durationSec);
         updateScrubberDOM();
@@ -5672,7 +5739,7 @@
     if ($('citySelect')) $('citySelect').addEventListener('change', (e) => { state.selectedCityKey = e.target.value; rebuildTimeline(false); });
     if ($('countrySelect')) $('countrySelect').addEventListener('change', (e) => { state.selectedCountry = e.target.value; rebuildTimeline(false); });
     if ($('monthSelect')) $('monthSelect').addEventListener('change', (e) => { state.selectedMonth = e.target.value; rebuildTimeline(false); });
-    if ($('camViewSelect')) $('camViewSelect').addEventListener('change', (e) => { state.camMode = e.target.value; requestRender(true); autoPreloadActiveMap(false); });
+    if ($('camViewSelect')) $('camViewSelect').addEventListener('change', (e) => { state.camMode = e.target.value; saveSetting('camera', state.camMode); requestRender(true); autoPreloadActiveMap(false); });
     if ($('tzSelect')) $('tzSelect').addEventListener('change', (e) => { state.tzChoice = e.target.value; rebuildTimeline(false); });
     if ($('startDateInput')) $('startDateInput').addEventListener('change', (e) => { state.startDate = e.target.value; rebuildTimeline(false); });
     if ($('endDateInput')) $('endDateInput').addEventListener('change', (e) => { state.endDate = e.target.value; rebuildTimeline(false); });
@@ -5691,7 +5758,7 @@
       $('minDistChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip');
         if (!btn) return;
-        state.minDistKm = parseFloat(btn.dataset.min) || 0;
+        state.minDistKm = (parseFloat(btn.dataset.min) || 0) * (state.units === 'mi' ? KM_PER_MILE : 1);
         $('minDistChips').querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
         rebuildTimeline(false);
       });
@@ -5751,7 +5818,7 @@
         const d = haversineKm(lat, lon, c[2], c[3]);
         if (d < bestKm) { bestKm = d; best = c; }
       }
-      if (best) return `${Math.round(bestKm)} km from ${best[0]}, ${best[1]}`;
+      if (best) return `${Math.round(inUnit(bestKm))} ${state.units} from ${best[0]}, ${best[1]}`;
       return loc.country && loc.country !== 'International' ? loc.country : 'Stop';
     }
 
@@ -6236,7 +6303,7 @@
       const navy = '0.04 0.15 0.27', blue = '0.22 0.38 0.50', grey = '0.27 0.34 0.43', white = '1 1 1', pale = '0.93 0.97 1';
       const pos = stops.map((s) => [s.lat.toFixed(exact ? 5 : 2), s.lon.toFixed(exact ? 5 : 2)]);
       const day = (t) => formatDateTimeInActiveTz(t, true), clock = (t) => formatDateTimeInActiveTz(t, false).slice(-5);
-      const far = (v) => (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1).replace(/\.0$/, '')) + ' km';
+      const far = (km) => { const v = inUnit(km); return `${v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1).replace(/\.0$/, '')} ${state.units}`; };
       const span = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : m < 2880 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${Math.round(m / 1440)} days`; };
       // Names in other alphabets are drawn with the page's own Google Sans; do not wait for it when offline
       const words = title + stops.map((s) => s.label).join('') + sum.countries.join('');
@@ -6384,7 +6451,7 @@
       }
 
       // Places and their coordinates, two to a row; a last single one takes the whole width
-      await heading('Places visited', exact ? 'With exact coordinates' : 'Coordinates are rounded to about 1 km', stops.length > 1 ? CARD : LAST);
+      await heading('Places visited', exact ? 'With exact coordinates' : `Coordinates are rounded to about ${state.units === 'mi' ? '0.6 mi' : '1 km'}`, stops.length > 1 ? CARD : LAST);
       for (let i = 0; i < stops.length; i++) {
         const wide = odd && i === stops.length - 1, rowH = wide ? LAST : CARD;
         if (i % 2 === 0) { if (y - rowH < FLOOR) { await nextPage(); y -= 12; } y -= rowH; }
@@ -6443,7 +6510,7 @@
         const all = collectStops(), chosen = pickPlaces(all);
         pdfStops = all.map((s) => ({ ...s, on: chosen.has(s) }));
         const towns = [];
-        for (const s of pdfStops.filter((s) => s.on)) { const t = s.label.split(',')[0]; if (!s.home && !/^\d+ km from/.test(t) && !towns.includes(t)) towns.push(t); }
+        for (const s of pdfStops.filter((s) => s.on)) { const t = s.label.split(',')[0]; if (!s.home && !/^\d+ (km|mi) from/.test(t) && !towns.includes(t)) towns.push(t); }
         $('pdfTitle').value = towns.length > 1 ? `${towns[0]} to ${towns[towns.length - 1]}` : towns[0] ? `Trip to ${towns[0]}` : 'My travel route';
         const list = $('pdfStopList');
         list.textContent = '';
@@ -6493,6 +6560,20 @@
       });
       $('btnPdfShare').addEventListener('click', () => { if (pdfFile) navigator.share({ title: $('pdfTitle').value, files: [pdfFile] }).catch(() => {}); });
     }
+
+    /* Settings from the last visit; anything unknown is ignored */
+    (function restoreSettings() {
+      const v = readSettings();
+      if (v.theme === 'light') setTheme('light');
+      if (v.ratio === '16:9') setRatio('16:9');
+      if (v.units === 'mi') setUnits('mi');
+      if ($('camViewSelect') && ['ultrawide', 'wide', 'balanced', 'close'].includes(v.camera)) $('camViewSelect').value = state.camMode = v.camera;
+      if ($('btnFpsCap') && v.fps === 30) { state.targetFps = 30; $('btnFpsCap').textContent = '30 FPS'; }
+      if ($('durSlider') && Number.isInteger(v.seconds) && v.seconds >= 15 && v.seconds <= 90) {
+        $('durSlider').value = state.durationSec = v.seconds;
+        if ($('durValLbl')) $('durValLbl').textContent = `${v.seconds}s`;
+      }
+    })();
 
     // Boot immediately with a random trip
     resizePreviewCanvas();
