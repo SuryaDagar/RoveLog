@@ -18,16 +18,16 @@
   <meta property="og:image:alt" content="A travel route drawn on a map by RoveLog, with the distance and the cities" />
   <meta name="twitter:card" content="summary_large_image" />
   <script>
-    /* Theme and video shape first, so the page never flashes or jumps. Dark, with 16:9 on phones and 9:16
+    /* Theme and video shape first, so the page never flashes or jumps. Dark, with 9:16 on phones and 16:9
        elsewhere, until the visitor picks something else. Choices from before these defaults are dropped once. */
     (function () {
       var root = document.documentElement, v = {}, phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
       try {
         v = JSON.parse(localStorage.getItem('rovelog.settings') || '{}') || {};
-        if (v.look !== 2) { delete v.theme; delete v.ratio; v.look = 2; localStorage.setItem('rovelog.settings', JSON.stringify(v)); }
+        if (v.look !== 3) { if (v.look !== 2) delete v.theme; delete v.ratio; v.look = 3; localStorage.setItem('rovelog.settings', JSON.stringify(v)); }
       } catch (_) {}
       if (v.theme === 'light') root.setAttribute('data-theme', 'light');
-      root.setAttribute('data-ratio', v.ratio === '16:9' || v.ratio === '9:16' ? v.ratio : phone ? '16:9' : '9:16');
+      root.setAttribute('data-ratio', v.ratio === '16:9' || v.ratio === '9:16' ? v.ratio : phone ? '9:16' : '16:9');
     })();
     /* The welcome shows every time the page loads, also on a refresh, and the page starts at the top behind it */
     document.documentElement.classList.add('welcome-open');
@@ -257,20 +257,26 @@
     html.welcome-open #errorBanner { visibility: hidden; } /* a message waits until the welcome is closed */
     html:not(.welcome-open) .welcome:not(.leaving) { display: none; }
     .welcome { position: fixed; inset: 0; z-index: 400; overflow-y: auto; background: var(--bg); color: var(--text); }
-    .welcome.leaving { transform: translateY(-100%); transition: transform 0.6s cubic-bezier(0.7, 0, 0.25, 1); pointer-events: none; }
-    .welcome-in { min-height: 100%; box-sizing: border-box; max-width: 820px; margin: 0 auto; padding: 24px 20px 0; display: grid; align-content: center; gap: 14px; text-align: center; }
-    .welcome-brand { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 10px; font-size: 17px; font-weight: 700; }
-    .welcome-brand svg { width: 38px; height: 38px; }
+    /* The same colour, but the app shows through, softened so that it does not disturb the reading */
+    @supports (background: color-mix(in srgb, red 50%, transparent)) { .welcome { background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); } }
+    .welcome.leaving { -webkit-backdrop-filter: none; backdrop-filter: none; transform: translateY(-100%); transition: transform 0.6s cubic-bezier(0.7, 0, 0.25, 1); pointer-events: none; }
+    .welcome-in { min-height: 100%; box-sizing: border-box; max-width: 820px; margin: 0 auto; padding: 18px 20px 0; display: grid; align-content: center; gap: 14px; text-align: center; }
+    .welcome-brand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 10px; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.45); font-size: 24px; line-height: 1.2; font-weight: 700; }
+    .welcome-brand svg { flex: none; width: 1.4em; height: 1.8em; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 9px rgba(56, 189, 248, 0.55)); }
+    html[data-theme="light"] .welcome-brand { text-shadow: 0 2px 3px rgba(13, 23, 41, 0.22), 0 0 16px rgba(56, 189, 248, 0.45); }
+    html[data-theme="light"] .welcome-brand svg { filter: drop-shadow(0 2px 3px rgba(13, 23, 41, 0.28)) drop-shadow(0 0 9px rgba(56, 189, 248, 0.5)); }
     .welcome h2 { margin: 0; font-size: clamp(28px, 7.4vw, 44px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
     .welcome-sub { margin: 10px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--text-2); text-wrap: balance; }
     /* The path winds down the middle, --swing to each side; the points stand outside its bends, left and right in turn */
-    .welcome-route { --swing: 28px; position: relative; isolation: isolate; list-style: none; margin: 0; padding: 14px 0; }
-    .welcome-route li { position: relative; box-sizing: border-box; height: 81px; display: flex; flex-direction: column; justify-content: center; padding-left: calc(50% + var(--swing) + 18px); text-align: left; }
+    .welcome-route { --swing: 28px; position: relative; isolation: isolate; list-style: none; margin: 0; padding: 10px 0; }
+    .welcome-route li { position: relative; box-sizing: border-box; height: 76px; display: flex; flex-direction: column; justify-content: center; padding-left: calc(50% + var(--swing) + 18px); text-align: left; }
     .welcome-route li:nth-child(even) { padding: 0 calc(50% + var(--swing) + 18px) 0 0; text-align: right; }
+    .welcome-route { --lit: rgba(255, 255, 255, 0.55); --shine: 0 0 14px rgba(255, 255, 255, 0.5); }
+    html[data-theme="light"] .welcome-route { --lit: rgba(27, 158, 225, 0.6); --shine: 0 0 14px rgba(27, 158, 225, 0.45); } /* a white glow would not show on cream */
     .welcome-route li::before { content: ""; position: absolute; left: calc(50% + var(--swing) - 8px); top: calc(50% - 8px); width: 9px; height: 9px; border: 3.5px solid var(--accent); border-radius: 50%; background: var(--bg); }
     .welcome-route li:nth-child(even)::before { left: calc(50% - var(--swing) - 8px); }
     .welcome-route strong { font-size: 15px; line-height: 1.25; font-weight: 600; }
-    .welcome-route span { margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--text-2); text-wrap: balance; }
+    .welcome-route span { margin-top: 3px; font-size: 13.5px; line-height: 1.38; color: var(--text-2); text-wrap: balance; }
     .welcome-line { position: absolute; z-index: -1; left: 50%; top: 0; overflow: visible; pointer-events: none; }
     .welcome-line path { fill: none; stroke: #1b7fb5; stroke-width: 3; stroke-linecap: round; }
     .welcome-dot { position: absolute; left: calc(50% - 3.5px); top: -3.5px; width: 7px; height: 7px; }
@@ -278,16 +284,25 @@
     .welcome-dot::before { animation: welcome-beep 1.5s ease-out infinite; }
     .welcome-dot::after { box-shadow: 0 0 0 1px #fff, 0 0 7px 2px rgba(31, 229, 116, 0.75); }
     @keyframes welcome-beep { from { transform: scale(1); opacity: 0.65; } to { transform: scale(3.2); opacity: 0; } }
-    .welcome-go { position: sticky; bottom: 0; padding: 12px 0 max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 26%); }
-    .welcome-go .link-btn { display: block; margin: 8px auto 0; font-size: 14px; }
+    .welcome-go { position: sticky; bottom: 0; padding: 12px 0 max(18px, env(safe-area-inset-bottom)); }
+    @media (max-width: 699px) and (max-height: 780px) { .welcome-go { background: linear-gradient(transparent, var(--bg) 26%); } } /* the list passes behind the button */
+    .welcome-route i.more { font-style: normal; }
+    @media (max-width: 699px) { .welcome-route .more { display: none; } } /* fewer words, so that they can be larger */
+    #btnWelcome { position: relative; }
+    #btnWelcome::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 26px 5px rgba(56, 189, 248, 0.75); opacity: 0; pointer-events: none; }
+    .welcome-go .btn.welcome-watch { display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-width: 0; min-height: 40px; margin: 10px auto 0; padding: 6px 17px; border: 1px solid var(--border-strong); border-radius: 999px; background: none; color: var(--text); font-size: 14px; font-weight: 600; box-shadow: none; }
+    .welcome-go .btn.welcome-watch:hover { border-color: var(--accent); color: var(--accent-2); }
+    .welcome-watch svg { width: 11px; height: 12px; fill: var(--accent); }
     .welcome-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); text-wrap: balance; }
     .welcome-go .btn { width: 100%; padding: 15px 26px; font-size: 16.5px; border-radius: 14px; }
     @media (min-width: 700px) {
-      .welcome-route { --swing: 62px; }
-      .welcome-route li { height: clamp(62px, 9.4vh, 92px); }
+      .welcome-brand { margin-bottom: 16px; font-size: 28px; }
+      .welcome-in { max-width: 960px; }
+      .welcome-route { --swing: clamp(84px, min(12vw, 12.5vh), 124px); } /* wide, but on a low screen not so wide that the bends turn flat */
+      .welcome-route li { height: clamp(62px, 8.7vh, 92px); }
       .welcome-route strong { font-size: 17px; }
-      .welcome-route span { font-size: 14px; }
-      .welcome-go { position: static; padding: 4px 0 20px; background: none; }
+      .welcome-route span { font-size: 14px; line-height: 1.4; }
+      .welcome-go { position: static; padding: 4px 0 12px; background: none; }
       .welcome-go .btn { width: auto; min-width: 200px; }
     }
     @media (prefers-reduced-motion: reduce) { .welcome.leaving { transition: none; } }
@@ -920,6 +935,9 @@
     }
 
     /* After the welcome: this is the one to try. Only transform and opacity move, so it costs nothing. */
+    .recap-pick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+    .recap-pick[hidden] { display: none; }
+    .recap-pick select { flex: 1; min-width: 0; }
     .nudge { position: relative; color: var(--text); }
     .nudge::before, .nudge::after { content: ''; position: absolute; inset: 0; border: 2px solid #1fe574; border-radius: 999px; pointer-events: none; }
     .nudge::before { box-shadow: 0 0 10px rgba(31, 229, 116, 0.6); }
@@ -978,20 +996,20 @@
     <div class="welcome-in">
       <div class="welcome-lead">
         <p class="welcome-brand">
-          <svg viewBox="0 0 128 128" aria-hidden="true"><g transform="translate(-43 -28) scale(0.42)"><path class="logo-route" stroke-width="16" d="M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304" /><circle class="logo-stop" stroke-width="12" cx="198" cy="304" r="14" /><circle class="logo-stop" stroke-width="12" cx="310" cy="304" r="14" /></g></svg>
+          <svg viewBox="31 24 66 85" aria-hidden="true"><g transform="translate(-43 -28) scale(0.42)"><path class="logo-route" stroke-width="18" d="M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304" /><circle class="logo-stop" stroke-width="12" cx="198" cy="304" r="14" /><circle class="logo-stop" stroke-width="12" cx="310" cy="304" r="14" /></g></svg>
           RoveLog
         </p>
         <h2 id="welcomeHeading">Look back on where you've been.</h2>
         <p class="welcome-sub">Draft a trip, or build on one you've already taken.</p>
       </div>
       <ol id="welcomeRoute" class="welcome-route">
-        <li><strong>Private to you</strong><span>Your files, photos and videos stay on this device. You can hide your home in the video too.</span></li>
-        <li><strong>Your route, retraced</strong><span>A short video that draws your trip on the map, with your photos, the distance and the climb along the way.</span></li>
-        <li><strong>Your year in review</strong><span>The whole year in one video: how far you went, the cities and countries, your longest trip and how you got around.</span></li>
-        <li><strong>For family and friends</strong><span>A PDF with Google Maps links to follow, or a trail file for hikes, treks and <span style="white-space: nowrap">off-road</span> drives.</span></li>
+        <li><strong>Private to you</strong><span>Your files, photos and videos stay on this device.<i class="more"> You can hide your home in the video too.</i></span></li>
+        <li><strong>Your route, retraced</strong><span>A short video that draws your trip on the map, with your photos<i class="more">, the distance and the climb along the way</i>.</span></li>
+        <li><strong>A recap of any trip</strong><span>One trip, a month or the whole year: how far you went<i class="more">, the cities and countries,</i> and how you got around.</span></li>
+        <li><strong>For family and friends</strong><span>A PDF with Google Maps links<i class="more"> to follow</i>, or a trail file for hikes<i class="more">, treks and <b style="font-weight: inherit; white-space: nowrap">off-road</b> drives</i>.</span></li>
         <li><strong>Easy to share</strong><span>Tall for Instagram, WhatsApp and Snapchat, or wide for a bigger screen.</span></li>
       </ol>
-      <div class="welcome-go"><button id="btnWelcome" type="button" class="btn btn-primary">Begin</button><button type="button" class="link-btn" data-open-example>Watch an example</button><p class="welcome-hint">Forgot to track a trip? Google Timeline may have it. No app, no account.</p></div>
+      <div class="welcome-go"><button id="btnWelcome" type="button" class="btn btn-primary">Begin</button><button type="button" class="btn welcome-watch" data-open-example><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1.1v9.8a.7.7 0 0 0 1.05.6l8.2-4.9a.7.7 0 0 0 0-1.2L2.05.5A.7.7 0 0 0 1 1.1z"/></svg>Watch an example</button><p class="welcome-hint">Forgot to track a trip? Google Timeline may have it. No app, no account.</p></div>
     </div>
   </div>
   <script>
@@ -999,22 +1017,35 @@
     (function () {
       var root = document.documentElement, box = document.getElementById('welcome'), list = document.getElementById('welcomeRoute');
       if (!root.classList.contains('welcome-open')) { box.remove(); return; }
-      var dot = document.createElement('i'), run = null, line = null;
+      var dot = document.createElement('i'), run = null, line = null, lights = [];
       dot.className = 'welcome-dot';
       dot.setAttribute('aria-hidden', 'true');
       /* The dot follows the S. The browser animates it off the main thread, so loading does not make it stutter */
       function drive() {
         var at = run ? run.currentTime : 0;
         if (run) run.cancel();
-        var pts = [], times = [0], items = Array.prototype.slice.call(list.querySelectorAll('li')), path = '', top = items[0].offsetTop, reach = parseFloat(getComputedStyle(list).getPropertyValue('--swing')) / 0.75;
-        // The same bend at both ends of every part, so the parts join without a kink whatever their heights
-        var bend = 0.3 * Math.min.apply(null, items.map(function (li) { return li.offsetHeight; }));
+        lights.forEach(function (l) { l.cancel(); });
+        lights = [];
+        var pts = [], times = [0], items = Array.prototype.slice.call(list.querySelectorAll('li')), path = '', top = items[0].offsetTop, swing = 0;
+        // The points stand 18 px outside the bends (see --swing in the style)
+        swing = parseFloat(getComputedStyle(items[0]).paddingLeft) - 18 - list.clientWidth / 2;
+        // The last bend leads down to the middle of the button
+        var go = box.querySelector('.welcome-go'), foot = list.offsetHeight + (parseFloat(getComputedStyle(list.parentNode).rowGap) || 0) + parseFloat(getComputedStyle(go).paddingTop) - 2;
         items.forEach(function (li, n) {
-          var side = n % 2 ? -reach : reach, y = li.offsetTop, h = li.offsetHeight;
-          path += (n ? '' : 'M0 ' + top) + 'C' + [side, y + bend, side, y + h - bend, 0, y + h].join(' ');
+          // Two mirrored curves make a wide, round bend at the hole; they leave the middle without any bend, so the parts join smoothly
+          var side = n % 2 ? -1 : 1, y = li.offsetTop, h = li.offsetHeight, c = Math.min(0.34 * h, 0.75 * swing), by = h / 2 - c;
+          // However wide the path is, the bend keeps its roundness: the radius at the hole is about 0.4 of the height
+          var ax = Math.max(0.55 * swing, swing - 3.75 * c * c / h), ay = by * ax / swing;
+          var final = n === items.length - 1, deep = foot - y - h / 2, d1 = y + h / 2 + 0.62 * deep, d2 = foot - 0.62 * deep;
+          path += (n ? '' : 'M0 ' + top) + 'C' + [side * ax, y + ay, side * swing, y + by, side * swing, y + h / 2].concat(final ? [side * swing, d1, 0, d2, 0, foot] : [side * swing, y + h - by, side * ax, y + h - ay, 0, y + h]).join(' ');
           for (var i = n ? 1 : 0; i <= 24; i++) {
-            var t = i / 24, u = 1 - t;
-            pts.push([3 * side * t * u, y + 3 * u * u * t * bend + 3 * u * t * t * (h - bend) + t * t * t * h]);
+            var t = i / 24, half = i > 12 ? 2 - 2 * t : 2 * t, u = 1 - half;
+            var x = 3 * u * u * half * ax + 3 * u * half * half * swing + half * half * half * swing, down = 3 * u * u * half * ay + 3 * u * half * half * by + half * half * half * h / 2;
+            if (final && i > 12) { // half runs from 1 back to 0 here
+              x = half * half * half * swing + 3 * half * half * u * swing;
+              down = half * half * half * (y + h / 2) + 3 * half * half * u * d1 + 3 * half * u * u * d2 + u * u * u * foot;
+              pts.push([side * x, down]);
+            } else pts.push([side * x, i > 12 ? y + h - down : y + down]);
             // Each step takes longer in the bend, at the middle of a part, than on the straighter way between two bends
             var k = pts.length - 1, mid = Math.sin(Math.PI * (t - 1 / 48));
             if (k) times.push(times[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]) * (0.5 + 1.7 * mid * mid));
@@ -1025,10 +1056,28 @@
         line = list.lastChild;
         if (!dot.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { dot.remove(); return; }
         list.append(dot);
+        var end = times[times.length - 1] / 0.91; // the dot arrives before the end; the button glows, then all starts again
         run = dot.animate(pts.map(function (p, i) {
-          return { transform: 'translate(' + p[0] + 'px,' + p[1] + 'px)', opacity: i && i < pts.length - 1 ? 1 : 0, offset: times[i] / times[times.length - 1] };
-        }), { duration: 13000, iterations: Infinity });
+          return { transform: 'translate(' + p[0] + 'px,' + p[1] + 'px)', opacity: i && i < pts.length - 1 ? 1 : 0, offset: times[i] / end };
+        }).concat({ transform: 'translate(0px,' + foot + 'px)', opacity: 0, offset: 1 }), { duration: 14000, iterations: Infinity });
         run.currentTime = at || 0;
+        // Each hole lights up as the dot reaches it, in the middle of its part, and stays lit until the dot has finished its way
+        var hollow = { backgroundColor: 'var(--bg)', boxShadow: '0 0 0 0 transparent' }, lit = { backgroundColor: '#fff', boxShadow: '0 0 9px 2px var(--lit)' };
+        function key(look, offset) { return { backgroundColor: look.backgroundColor, boxShadow: look.boxShadow, offset: offset }; }
+        items.forEach(function (li, n) {
+          var mid = n * 24 + 12, name = li.querySelector('strong');
+          var glow = li.animate([key(hollow, 0), key(hollow, times[mid - 1] / end), key(lit, times[mid] / end), key(lit, 0.975), key(hollow, 1)], { duration: 14000, iterations: Infinity, pseudoElement: '::before' });
+          if (!glow.effect || glow.effect.pseudoElement !== '::before') { glow.cancel(); return; } // an old browser would light the whole line
+          // Its heading brightens with it
+          var plain = { opacity: 0.86, textShadow: '0 0 0 transparent' }, bright = { opacity: 1, textShadow: 'var(--shine)' };
+          var word = name.animate([[plain, 0], [plain, times[mid - 1] / end], [bright, times[mid + 1] / end], [bright, 0.975], [plain, 1]].map(function (q) { return { opacity: q[0].opacity, textShadow: q[0].textShadow, offset: q[1] }; }), { duration: 14000, iterations: Infinity });
+          lights.push(glow, word);
+        });
+        if (lights.length) {
+          var arrive = document.getElementById('btnWelcome').animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.895 }, { opacity: 1, offset: 0.93 }, { opacity: 0, offset: 1 }], { duration: 14000, iterations: Infinity, pseudoElement: '::after' });
+          lights.push(arrive);
+          lights.forEach(function (l) { l.currentTime = at || 0; });
+        }
       }
       drive();
       // The list changes height when the lettering arrives or the window is resized, and the path with it
@@ -1046,14 +1095,14 @@
     })();
   </script>
 
-  <!-- What comes out: a finished Year in Review. The film is only loaded when it is opened -->
+  <!-- What comes out: a trip from the first draft to the PDF. The film is only loaded when it is opened -->
   <dialog id="exampleDialog" class="guide example" aria-labelledby="exampleHeading">
     <div class="guide-head">
-      <h2 id="exampleHeading">A Year in Review, as an example</h2>
+      <h2 id="exampleHeading">One trip, from draft to video</h2>
       <button id="btnExampleClose" type="button" class="btn btn-sm">Close</button>
     </div>
-    <video id="exampleVideo" controls playsinline loop muted preload="none" width="720" height="1280" data-src="year-in-review-example.mp4"></video>
-    <p id="exampleNote">Made with RoveLog from a sample trip. Yours is made on your own device.</p>
+    <video id="exampleVideo" controls playsinline loop muted preload="none" width="720" height="1280" data-src="rovelog-example.mp4"></video>
+    <p id="exampleNote">Draft a trip, watch its route, see the recap and share the PDF. All made with RoveLog from a sample trip.</p>
   </dialog>
   <script>
     (function () {
@@ -1094,7 +1143,7 @@
       <div class="header-toggles">
         <div class="seg-group" role="group" aria-label="Video type">
           <button id="btnVideoRoute" type="button" class="seg-btn active" title="Your trips on the map">Route</button>
-          <button id="btnVideoReview" type="button" class="seg-btn" title="Your whole year in one video">Year in Review</button>
+          <button id="btnVideoReview" type="button" class="seg-btn" title="One trip or the whole year in one video">Recap</button>
         </div>
         <button id="btnTheme" type="button" class="icon-btn" title="Switch to light" aria-label="Switch to light">
           <svg class="ico-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
@@ -1344,6 +1393,7 @@
               <button id="btnView2D" type="button" class="seg-btn active" title="Flat map">2D</button>
               <button id="btnView3D" type="button" class="seg-btn" aria-disabled="true" aria-describedby="hint3D" title="3D works when trips are grouped By City">3D</button>
             </div>
+            <label id="recapPick" class="recap-pick" hidden>Recap of <select id="recapSelect" class="field-select"></select></label>
             <p id="hint3D" class="upload-hint" role="status" hidden>3D works when Group Trips is set to By City.</p>
           </div>
           <div class="canvas-stage">
@@ -3568,7 +3618,6 @@
 
     function rebuildTimeline(resetDates) {
       if (!state.hasData) return;
-      if (state.review && state.groupMode !== 'trips') setReview(false); // a filter by place or date is about the route
 
       let yearLegs = state.rawLegs;
       let yearVisits = state.visits;
@@ -3800,6 +3849,7 @@
       state.playing = true;
       updateTzInfoBox();
       renderDashboardDOM();
+      showRecapChoice();
       updateScrubberDOM();
       renderFrame(0, 0);
       autoPreloadActiveMap(false);
@@ -4289,7 +4339,7 @@
     function pickTileZ(zoom, lastZ) {
       return Math.abs(zoom - lastZ) > 0.68 ? Math.round(zoom) : lastZ;
     }
-    /* Year in Review uses the dark map in both themes */
+    /* The recap uses the dark map in both themes */
     const darkMap = () => state.mapMode === 'dark' || (state.review && state.hasData && state.schedule.length > 0);
     const clampZ = (z) => Math.max(2, Math.min(16, z));
     /* By City shows tiles larger than one tile pixel per screen pixel, so street names are
@@ -5614,7 +5664,7 @@
 
       drawHUD(W, H, s, activeTrip, head.ts, head.modeIdx, liveKm, reached.gain + (activeTrip.gainM || 0) * activeProg, seen3hCities.size, landsReached(reached.lands, activeTrip, activeProg), tSec, hudAlpha, hudDriftPx);
       if (state.photoShow.length) drawRoutePhotos(W, H, s, tSec, photoFrom, hudAlpha);
-      if (opening > 0.004) drawOpening(W, H, s, tSec, opening);
+      if (opening > 0.004 && !welcoming) drawOpening(W, H, s, tSec, opening);
       if (isOutro) drawBlendedSummaryOutro(W, H, s, outroElapsed);
     }
 
@@ -5889,7 +5939,7 @@
         $('lblCurTime').textContent = curStr;
       }
       setText('lblTotTime', `${state.durationSec.toFixed(1)}s`);
-      const phaseStr = state.review ? 'Year in Review' : state.curSec >= getOutroStart() ? 'Summary' : 'On the route';
+      const phaseStr = state.review ? 'Recap' : state.curSec >= getOutroStart() ? 'Summary' : 'On the route';
       if (phaseStr !== lastDomPhaseStr && $('lblPhase')) {
         lastDomPhaseStr = phaseStr;
         $('lblPhase').textContent = phaseStr;
@@ -9039,7 +9089,7 @@
     if ($('itineraryInput')) $('itineraryInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openItinerary(f); });
 
     /* =========================================================================
-       18. YEAR IN REVIEW
+       18. RECAP: OF A TRIP, A MONTH OR WHOLE YEARS
        Its own video, made of scenes that share out the chosen length. Preview, export and share work as for the route.
     ========================================================================= */
     /* Each slide has its own colours: background from and to, two soft lights, and the trail's two ends.
@@ -9086,6 +9136,86 @@
       const y = state.years;
       return !y.length ? '' : y.length === 1 ? y[0] : `${y[y.length - 1]}–${y[0]}`;
     };
+    /* Where some legs led, in words: the countries abroad, or the two places with the longest stays */
+    const inWords = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] || '');
+    function whereTo(legs) {
+      const home = legs[0].startCityKey, stay = new Map();
+      legs.forEach((l, i) => { if (l.endCityKey && l.endCityKey !== home) stay.set(l.endCityKey, (stay.get(l.endCityKey) || 0) + (i + 1 < legs.length ? Math.max(0, legs[i + 1].st - l.et) : 1)); });
+      const keys = Array.from(stay.keys()), land = (k) => k.split(', ').pop(), abroad = Array.from(new Set(keys.map(land))).filter((c) => !home || c !== land(home));
+      if (abroad.length) return abroad.length > 3 ? `${abroad.length} countries` : inWords(abroad);
+      const top = keys.slice().sort((a, b) => stay.get(b) - stay.get(a)).slice(0, 2);
+      return inWords(keys.filter((k) => top.includes(k)).map((k) => k.split(',')[0]));
+    }
+    /* What the recap is about: whole years, a month, or a trip */
+    function recapAbout() {
+      if (!state.trips.length) return { kind: 'trip', lead: 'Your trip', name: '', sub: '', end: '' };
+      const day = (l) => getDateKeyInActiveTz(l.st), by = state.groupMode;
+      const scope = state.selectedYear === 'all' ? state.rawLegs : state.rawLegs.filter((l) => day(l).startsWith(state.selectedYear));
+      if (by === 'month' && state.selectedMonth) {
+        const name = new Date(`${state.selectedMonth}-15T00:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        return { kind: 'month', lead: 'Your travels in', name, sub: 'MONTH IN REVIEW', end: `My ${name} in travel` };
+      }
+      const a = scope[0], z = scope[scope.length - 1], placed = by === 'city' || by === 'country';
+      if (state.source === 'file' && !state.untimed && !placed && a && z.st - a.st > 45 * 86400000 && (!state.startDate || state.startDate <= day(a)) && (!state.endDate || state.endDate >= day(z))) {
+        const y = yearText();
+        return { kind: 'year', lead: 'Your travels in', name: y, sub: 'YEAR IN REVIEW', end: `My ${y} in travel` };
+      }
+      const title = getTitle(), to = placed ? '' : whereTo(state.trips.flatMap((t) => t.legs)), name = to || title.place;
+      return { kind: 'trip', lead: placed ? 'Your time in' : to ? 'Your trip to' : 'Your trip', name, sub: title.dates.toUpperCase() || 'TRIP RECAP', end: name };
+    }
+    /* The trips in a file: from leaving the home town until coming back, or until ten quiet days */
+    let outingCache = null;
+    function getOutings() {
+      const legs = state.rawLegs, key = state.tzChoice;
+      if (outingCache && outingCache.legs === legs && outingCache.key === key) return outingCache.list;
+      const hours = new Map(), add = (k, h) => { if (k) hours.set(k, (hours.get(k) || 0) + h); };
+      for (const v of state.visits) if (v.home) add(v.cityKey, v.hrs);
+      if (!hours.size) legs.forEach((l, i) => { if (i + 1 < legs.length) add(l.endCityKey, Math.min(240, (legs[i + 1].st - l.et) / 3600000)); });
+      const home = (Array.from(hours).sort((a, b) => b[1] - a[1])[0] || [])[0], list = [];
+      let part = [];
+      legs.forEach((l, i) => {
+        part.push(l);
+        if (l.endCityKey !== home && i + 1 < legs.length && legs[i + 1].st - l.et < 10 * 86400000) return;
+        const km = part.reduce((v, q) => v + q.distKm, 0), name = km >= 60 && part.some((q) => q.endCityKey && q.endCityKey !== home) ? whereTo(part) : '';
+        if (name) list.push({ name, km, from: getDateKeyInActiveTz(part[0].st), to: getDateKeyInActiveTz(part[part.length - 1].st), st: part[0].st, et: part[part.length - 1].et });
+        part = [];
+      });
+      outingCache = { legs, key, list };
+      return list;
+    }
+    function showRecapChoice() {
+      const box = $('recapPick'), sel = $('recapSelect');
+      if (!box) return;
+      const list = state.hasData && state.source === 'file' && !state.untimed ? getOutings() : [];
+      box.hidden = !state.review || (list.length < 2 && state.years.length < 2);
+      if (box.hidden) return;
+      const free = !['city', 'country', 'month'].includes(state.groupMode), about = recapAbout();
+      const opt = (value, text) => { const e = document.createElement('option'); e.value = value; e.textContent = text; return e; };
+      const years = state.years.map((y) => opt(`y|${y}`, `All of ${y}`));
+      if (state.years.length > 1) years.unshift(opt('y|all', 'All years'));
+      const group = document.createElement('optgroup');
+      group.label = 'One trip';
+      const most = list.length > 150 ? list.slice().sort((a, b) => b.km - a.km)[149].km : 0;
+      group.append(...list.filter((q) => q.km >= most).reverse().map((q) => {
+        const a = formatDateTimeInActiveTz(q.st, true), b = formatDateTimeInActiveTz(q.et, true);
+        return opt(`t|${q.from}|${q.to}`, `${q.name} · ${a === b ? a : a.slice(-6) === b.slice(-6) ? `${a.slice(0, -6)} – ${b}` : `${a} – ${b}`}`);
+      }));
+      sel.replaceChildren(...years, group);
+      const now = !free ? '' : about.kind === 'year' ? `y|${state.selectedYear}` : `t|${state.startDate}|${state.endDate}`;
+      if (!Array.from(sel.options).some((e) => e.value === now)) sel.prepend(opt('', 'What is chosen under Filters'));
+      sel.value = Array.from(sel.options).some((e) => e.value === now) ? now : '';
+    }
+    if ($('recapSelect')) $('recapSelect').addEventListener('change', (e) => {
+      const [kind, a, b] = e.target.value.split('|');
+      if (!kind || state.exporting) return;
+      state.selectedYear = kind === 'y' ? a : a.slice(0, 4) === b.slice(0, 4) ? a.slice(0, 4) : 'all';
+      if ($('yearSelect')) $('yearSelect').value = state.selectedYear;
+      state.groupMode = 'trips';
+      if ($('groupSelect')) $('groupSelect').value = 'trips';
+      updateSubModeUI();
+      if (kind === 't') { state.startDate = $('startDateInput').value = a; state.endDate = $('endDateInput').value = b; }
+      rebuildTimeline(kind === 'y');
+    });
     let reviewCache = null;
     function getReview() {
       const key = [state.durationSec, state.units, photoRev, state.summary.gainM, state.tzChoice].join('|');
@@ -9101,14 +9231,14 @@
       for (const l of state.shownLegs) { const m = getDateKeyInActiveTz(l.st).slice(0, 7); months.set(m, (months.get(m) || 0) + l.distKm); }
       const busy = Array.from(months).sort((a, b) => b[1] - a[1])[0];
       const cities = sum.cities3h.length ? sum.cities3h : sum.citiesAll;
-      const d = { sum, longest, top, awayFromHome: !!homeKey && top && top.key !== homeKey, cities, months: months.size, busy, byMonth: Array.from({ length: 12 }, (_, i) => { let km = 0; for (const [m, v] of months) if (+m.slice(5) === i + 1) km += v; return km; }), photos: state.modeFilter === 'all' ? photos.slice() : photos.filter((q) => q.spot && q.spot.idx !== undefined), year: yearText(),
+      const d = { sum, longest, top, days: trips.length ? Math.round((Date.parse(getDateKeyInActiveTz(trips.reduce((m, q) => Math.max(m, q.endTs), 0))) - Date.parse(getDateKeyInActiveTz(trips[0].startTs))) / 86400000) + 1 : 0, awayFromHome: !!homeKey && top && top.key !== homeKey, cities, months: months.size, busy, byMonth: Array.from({ length: 12 }, (_, i) => { let km = 0; for (const [m, v] of months) if (+m.slice(5) === i + 1) km += v; return km; }), photos: state.modeFilter === 'all' ? photos.slice() : photos.filter((q) => q.spot && q.spot.idx !== undefined), about: recapAbout(),
         busyName: busy ? new Date(`${busy[0]}-15T00:00:00Z`).toLocaleString('en-US', { month: 'long', year: new Set(Array.from(months.keys(), (m) => m.slice(0, 4))).size > 1 ? 'numeric' : undefined, timeZone: 'UTC' }) : '' };
       let plan = [['intro', 1, 'sky'], ['distance', 1.3, 'green'], ['map', 1.5, 'night']];
       if (cities.length) plan.push(['cities', 1.4, 'sun']);
-      if (longest) plan.push(['longest', 1.4, 'night']);
+      if (longest && trips.length > 1) plan.push(['longest', 1.4, 'night']);
       if (top) plan.push(['place', 1.2, 'rose']);
       if (sum.modes.length) plan.push(['modes', 1.2, 'sky']);
-      if (busy && months.size > 1) plan.push(['months', 1.2, 'sun']);
+      if (busy && months.size > (d.about.kind === 'year' ? 1 : 3)) plan.push(['months', 1.2, 'sun']);
       if (hasClimb()) plan.push(['climb', 1.2, 'green']);
       if (d.photos.length) plan.push(['photos', 1.3, 'rose']);
       plan.push(['finale', 1.7, 'night']);
@@ -9406,9 +9536,9 @@
 
       if (sc.name === 'intro') {
         show(0, () => drawLogoEmblem(x, mid - 92 * s, 24 * s, dark));
-        line(1, 'Your travels in', mid - 28 * s, 17, 600, soft);
-        line(2, r.year, mid + 40 * s, r.year.length > 5 ? 56 : 76, 800);
-        line(3, `YEAR IN REVIEW${state.modeFilter === 'all' ? '' : ` · ${MODES[state.modeFilter].name.toUpperCase()}`}`, mid + 72 * s, 11, 600, soft);
+        line(1, r.about.lead, mid - 28 * s, 17, 600, soft);
+        line(2, r.about.name, mid + (r.about.name.length > 12 ? 24 : 40) * s, r.about.name.length > 5 ? 56 : 76, 800);
+        line(3, `${r.about.sub}${state.modeFilter === 'all' ? '' : ` · ${MODES[state.modeFilter].name.toUpperCase()}`}`, mid + (r.about.name.length > 12 ? 54 : 72) * s, 11, 600, soft);
       } else if (sc.name === 'distance') {
         const laps = sum.totalKm / 40075, top = wide ? 62 * s : H * 0.25, [num, unit] = distRound(sum.totalKm * count).split(' ');
         if (wide) trail(222 * s, 326 * s, ride); else trail(H * 0.60, H * 0.88, ride);
@@ -9417,7 +9547,7 @@
         line(2, unit === 'mi' ? 'miles' : 'kilometres', top + 88 * s, 16, 700, accent);
         line(3, laps >= 1 ? `${laps.toFixed(1)} times around the Earth` : laps >= 0.02 ? `${Math.round(laps * 100)}% of the way around the Earth` : `on ${plural(sum.daysCount, 'day')} on the move`, top + 118 * s, 13.5, 500, soft);
       } else if (sc.name === 'map') {
-        line(0, r.trips.length === 1 ? 'Your trip' : `${numFmt.format(r.trips.length)} trips`, 48 * s, 26, 800);
+        line(0, r.trips.length === 1 ? 'Your trip' : `${numFmt.format(r.trips.length)} ${r.about.kind === 'trip' ? 'journeys' : 'trips'}`, 48 * s, 26, 800);
         line(1, 'on one map', 69 * s, 13, 500, soft);
         line(2, distRound(drawnKm), H - 34 * s, 26, 800);
       } else if (sc.name === 'cities') {
@@ -9446,7 +9576,7 @@
         }));
         if (more) show(2 + list.length * 1.6, () => { ctx.fillStyle = soft; fitText(`and ${numFmt.format(n - list.length)} more`, at, by + bh - 12 * s, bw - 32 * s, 11 * s, 500); });
       } else if (sc.name === 'longest') {
-        line(0, 'Your longest trip', 48 * s, 24, 800);
+        line(0, r.about.kind === 'trip' ? 'The longest stretch' : 'Your longest trip', 48 * s, 24, 800);
         // Its ticket, clear enough to see the map through
         const a = fade(2), cw = Math.min(W - 32 * s, 400 * s), ch = 112 * s, stub = cw * 0.23, bx = x - cw / 2, by = H - 30 * s - ch, n = 6 * s, R = 12 * s, cut = bx + cw - stub;
         const shape = () => {
@@ -9585,18 +9715,18 @@
           ctx.restore();
         });
       } else if (sc.name === 'finale') {
-        const tiles = [['Distance', distRound(sum.totalKm)], ['Trips', numFmt.format(r.trips.length)], [r.cities.length === 1 ? 'City' : 'Cities', numFmt.format(r.cities.length)], [sum.countries.length === 1 ? 'Country' : 'Countries', numFmt.format(sum.countries.length)]];
-        tiles.push(['Longest trip', distRound(r.longest.distanceKm)]);
+        const tiles = [['Distance', distRound(sum.totalKm)], r.about.kind === 'trip' && !state.untimed ? [r.days === 1 ? 'Day' : 'Days', numFmt.format(r.days)] : ['Trips', numFmt.format(r.trips.length)], [r.cities.length === 1 ? 'City' : 'Cities', numFmt.format(r.cities.length)], [sum.countries.length === 1 ? 'Country' : 'Countries', numFmt.format(sum.countries.length)]];
+        if (r.trips.length > 1) tiles.push([r.about.kind === 'trip' ? 'Longest stretch' : 'Longest trip', distRound(r.longest.distanceKm)]);
         if (r.top) tiles.push(['Top place', r.top.city]);
         if (hasClimb()) tiles.push(['Elevation gain', heightText(sum.gainM)]);
-        if (r.busy && r.months > 1) tiles.push(['Busiest month', r.busyName]);
+        if (r.busy && r.about.kind === 'year' && r.months > 1) tiles.push(['Busiest month', r.busyName]);
         if (tiles.length % 2) tiles.pop();
         const n = tiles.length, bend = (wide ? 27 : 36) * s, a0 = wide ? 72 * s : 178 * s, a1 = wide ? W - 72 * s : H - 88 * s, axis = wide ? 214 * s : x;
         const at = (u) => { const along = a0 + (a1 - a0) * u, off = axis - bend * Math.cos(Math.PI * u * (n - 1)); return wide ? [along, off] : [off, along]; };
         const raw = (t - 0.35) / Math.max(0.9, sc.sec * 0.55), go = easeInOutCubic(clamp01(raw)), past1 = Math.max(0, raw - 1) * 1.5;
         const road = (to) => { ctx.beginPath(); for (let i = 0; i <= 160; i++) { const q = at(to * i / 160); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } };
         show(0, () => drawLogoEmblem(x, (wide ? 38 : 62) * s, 18 * s, dark));
-        line(1, `My ${r.year} in travel`, (wide ? 84 : 116) * s, 26, 800);
+        line(1, r.about.end, (wide ? 84 : 116) * s, 26, 800);
         ctx.save();
         ctx.lineCap = ctx.lineJoin = 'round';
         ctx.globalAlpha = fade(1);
@@ -9640,15 +9770,10 @@
       state.camInit = false;
       releaseMap();
       if (!state.hasData) return;
-      if (on) { // the whole year, whatever was filtered before
-        state.groupMode = 'trips';
-        if ($('groupSelect')) $('groupSelect').value = 'trips';
-        updateSubModeUI();
-        state.minDistKm = 0;
-        document.querySelectorAll('#minDistChips .chip').forEach((c, i) => c.classList.toggle('active', !i));
-        if (state.source === 'file' && state.selectedYear === 'all' && state.years.length) { state.selectedYear = state.years[0]; $('yearSelect').value = state.selectedYear; }
-        rebuildTimeline(true);
+      if (on) { // about whatever is chosen: a year, a trip, some dates, a place
+        rebuildTimeline(false);
       } else {
+        showRecapChoice();
         state.curSec = 0;
         plannedTo = 0;
         state.playing = true;
@@ -9659,11 +9784,11 @@
     }
     if ($('btnVideoRoute')) $('btnVideoRoute').addEventListener('click', () => { if (!state.exporting) setReview(false); });
     if ($('btnVideoReview')) $('btnVideoReview').addEventListener('click', () => {
-      if (!state.hasData) { showError('Choose your travel file or draft a trip first, then open Year in Review.'); return; }
+      if (!state.hasData) { showError('Choose your travel file or draft a trip first, then open Recap.'); return; }
       setReview(true);
     });
 
-    /* Points at Year in Review once the visitor comes in, until it is tried or half a minute has passed */
+    /* Points at Recap once the visitor comes in, until it is tried or half a minute has passed */
     function nudgeReview() {
       const b = $('btnVideoReview');
       if (!b || state.review) return;

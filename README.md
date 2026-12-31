@@ -22,7 +22,7 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 
 * **Flexible Location Input:** Generate animated travel recaps from any location input—no platform lock-in required. Reads Google Timeline JSON, GPX, KML, KMZ, GeoJSON, TCX, FIT, NMEA, IGC, CSV and ZIP files.
 * **Itineraries and Typed Trips:** Upload a PDF, DOC or DOCX itinerary, or type the places, and see the trip on the map.
-* **Year in Review:** One video of your year: distance, cities, countries, longest trip and how you got around.
+* **Recap:** One trip, a month or the whole year in one video: distance, cities, countries, the longest stretch and how you got around.
 * **Your Photos on the Route:** Photos appear in the video where they were taken, and can be added to the PDF.
 * **Share-Ready Video Exports:** Render smooth travel recap videos in **9:16** (vertical) or **16:9** (landscape) aspect ratios with live distance counters and trip summaries.
 * **Shareable PDF Journals:** Export a clean, shareable PDF itinerary complete with **exact coordinates** for every stop.
