@@ -179,6 +179,15 @@
     .pdf-stop .field-input { width: 100%; }
     .pdf-stop span { font-size: 11px; color: var(--text-2); }
 
+    .trip-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 10px; }
+    #tripStops { min-height: 74px; resize: vertical; font-family: inherit; font-size: 14px; }
+    .photo-list { max-height: 44vh; overflow-y: auto; margin: 12px 0; display: grid; gap: 8px; }
+    .photo-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(96px, 130px) auto; gap: 9px; align-items: center; }
+    .photo-row img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+    .photo-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .photo-row span { font-size: 11px; color: var(--text-2); }
+    @media (max-width: 480px) { .photo-row { grid-template-columns: 52px minmax(0, 1fr) auto; } .photo-row select { grid-column: 2 / 4; } }
+
     html[data-theme="dark"] input[type="date"] { color-scheme: dark; }
     .field-select option { background: #132038; color: #ffffff; }
     html[data-theme="light"] .field-select option { background: #fffdf8; color: #06152a; }
@@ -528,7 +537,8 @@
       cursor: pointer;
       touch-action: manipulation;
     }
-    .map-zoom button[hidden], .canvas-stage.in-summary .map-zoom { display: none; }
+    .map-zoom button[hidden], .canvas-stage.in-summary .map-zoom, .canvas-stage.is-review .map-zoom { display: none; }
+    .canvas-stage.is-review #mapCanvas { touch-action: auto; cursor: default; }
     #btnZoomReset { color: var(--accent-2); }
     @media (pointer: coarse) { .map-zoom button { width: 40px; height: 40px; } }
     .scrubber-wrap {
@@ -866,9 +876,9 @@
           <button id="btnView2D" type="button" class="seg-btn active">2D Map</button>
           <button id="btnView3D" type="button" class="seg-btn" disabled title="Available when Grouping Mode is By City">3D Open Maps · By City</button>
         </div>
-        <div class="seg-group" role="group" aria-label="Map Style">
-          <button id="btnStyleNormal" type="button" class="seg-btn active" title="Street map">Normal</button>
-          <button id="btnStyleSat" type="button" class="seg-btn" title="Satellite pictures">Satellite</button>
+        <div class="seg-group" role="group" aria-label="Video type">
+          <button id="btnVideoRoute" type="button" class="seg-btn active" title="Your trips on the map">Route</button>
+          <button id="btnVideoReview" type="button" class="seg-btn" title="Your whole year in one video">Year in Review</button>
         </div>
         <div class="seg-group" role="group" aria-label="Aspect Ratio">
           <button id="btnRatioTall" type="button" class="seg-btn active" title="Vertical, for Reels and Shorts">9:16</button>
@@ -893,6 +903,8 @@
             <button type="button" class="btn btn-primary">Choose Files</button>
             <input id="jsonFileInput" type="file" multiple aria-label="Choose travel files" />
           </div>
+          <button type="button" class="btn btn-primary" data-open-trip>Type a Trip</button>
+          <button type="button" class="btn" data-open-photos>Add Photos</button>
           <button type="button" class="btn" data-open-guide>How to get my file</button>
           <button id="btnTogglePaste" type="button" class="btn">Paste Text</button>
           <button id="btnSampleTrip" type="button" class="btn">New Random Trip</button>
@@ -902,6 +914,8 @@
       <div class="upload-slim">
         <span id="uploadSlimText" class="tabular" style="font-size:11.5px;font-weight:600;"></span>
         <span class="upload-actions">
+          <button type="button" class="btn btn-sm" data-open-photos>Add Photos</button>
+          <button type="button" class="btn btn-sm" data-open-trip>Type a Trip</button>
           <button type="button" class="btn btn-sm" data-open-guide>How to get my file</button>
           <button id="btnChangeFile" type="button" class="btn btn-sm">Change File</button>
         </span>
@@ -920,6 +934,56 @@
         <div id="parseProgText" class="prog-text tabular">Reading file...</div>
       </div>
     </section>
+
+    <!-- Type a trip -->
+    <dialog id="tripDialog" class="guide" aria-labelledby="tripHeading">
+      <div class="guide-head">
+        <h2 id="tripHeading">Type a trip</h2>
+        <button id="btnTripClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <label class="pdf-field">Places, in order
+        <textarea id="tripStops" class="field-input" maxlength="600" placeholder="Delhi → Manali → Leh"></textarea>
+      </label>
+      <p>Put →, &gt;, "to" or a new line between places. If a name is common, add the country: Paris, France.</p>
+      <div class="trip-fields">
+        <label class="pdf-field">Travel by
+          <select id="tripMode" class="field-select">
+            <option value="car" selected>Car</option>
+            <option value="moto">Motorcycle</option>
+            <option value="bus">Bus</option>
+            <option value="train">Train</option>
+            <option value="plane">Airplane</option>
+            <option value="bike">Bicycle</option>
+            <option value="walk">Walking</option>
+            <option value="boat">Boat</option>
+          </select>
+        </label>
+        <label class="pdf-field">Start date <input id="tripStart" type="date" class="field-input" /></label>
+        <label class="pdf-field">Nights at each stop <input id="tripNights" type="number" class="field-input" min="0" max="30" value="1" inputmode="numeric" /></label>
+      </div>
+      <button id="btnTripMake" type="button" class="btn btn-primary">Make my video</button>
+      <p id="tripStatus" role="status" style="margin:10px 0 0;color:var(--text);"></p>
+      <p style="margin:10px 0 0;">To find places and roads, the names you type here are sent to free OpenStreetMap search and routing services.</p>
+    </dialog>
+
+    <!-- Photos on the route -->
+    <dialog id="photoDialog" class="guide" aria-labelledby="photoHeading">
+      <div class="guide-head">
+        <h2 id="photoHeading">Photos on your route</h2>
+        <button id="btnPhotoClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <p>Each photo pops up where it was taken. Photos stay on this device. No travel file? Two or more photos with a location make the route by themselves.</p>
+      <div class="controls-row">
+        <div class="file-btn-wrap">
+          <button type="button" class="btn btn-primary">Choose Photos</button>
+          <input id="photoInput" type="file" multiple aria-label="Choose photos" />
+        </div>
+        <button id="btnPhotoDone" type="button" class="btn">Done</button>
+      </div>
+      <p id="photoStatus" role="status" style="margin:10px 0 0;color:var(--text);"></p>
+      <div id="photoList" class="photo-list"></div>
+      <p>Photos sent through chat apps usually lose their location. For those, pick the stop yourself.</p>
+    </dialog>
 
     <!-- Route PDF: choose the stops to share -->
     <dialog id="pdfDialog" class="guide" aria-labelledby="pdfHeading">
@@ -1238,6 +1302,11 @@
             <div id="kpiCountries" class="kpi-val">0</div>
             <div id="kpiTopMode" class="kpi-sub">—</div>
           </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Elevation Gain</div>
+            <div id="kpiClimb" class="kpi-val">—</div>
+            <div id="kpiClimbSub" class="kpi-sub">—</div>
+          </div>
         </div>
 
         <!-- Visited Cities (3h+ Stay Only) -->
@@ -1281,7 +1350,7 @@
         <text x="261" y="388" text-anchor="middle" font-size="38" font-weight="600" letter-spacing="10">ROVELOG</text>
       </svg>
       Built by Surya Dagar <svg class="flag" viewBox="0 0 30 20" role="img" aria-label="India"><path fill="#ff671f" d="M0 0h30v6.67H0z"/><path fill="#fff" d="M0 6.67h30v6.66H0z"/><path fill="#046a38" d="M0 13.33h30V20H0z"/><g fill="none" stroke="#06038d"><circle cx="15" cy="10" r="2.7" stroke-width=".55"/><circle cx="15" cy="10" r="1.35" stroke-width="2.7" stroke-dasharray=".1 .2534"/></g></svg>
-      <div style="font-size:11px;margin-top:4px;">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;">OpenStreetMap contributors</a><br />Satellite view: <a href="https://s2maps.eu" target="_blank" rel="noopener" style="color:inherit;">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit;">CC BY 4.0</a>, brightened. Roads and names: data © OpenStreetMap contributors, rendering © <a href="https://eox.at" target="_blank" rel="noopener" style="color:inherit;">EOX</a> and <a href="https://github.com/mapserver/basemaps" target="_blank" rel="noopener" style="color:inherit;">MapServer</a></div>
+      <div style="font-size:11px;margin-top:4px;">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;">OpenStreetMap contributors</a><br />Roads: OSRM on routing.openstreetmap.de · Place search: Photon by komoot · Heights: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener" style="color:inherit;">Tilezen terrain tiles</a></div>
     </footer>
   </div>
 
@@ -1425,6 +1494,8 @@
       ['Cairo','Egypt',30.0444,31.2357,30],['Cape Town','South Africa',-33.9249,18.4241,28],['Sydney','Australia',-33.8688,151.2093,30],
       ['Melbourne','Australia',-37.8136,144.9631,30],['Auckland','New Zealand',-36.8485,174.7633,26]
     ];
+
+    const BUILT_IN_CITIES = CITIES.length; // places looked up for a typed trip are added after these
 
     const COUNTRY_BBOXES = [
       ['India', 6.5, 35.8, 68.0, 97.5],
@@ -1571,14 +1642,16 @@
       preloadPct: 0,
       trips: [],
       schedule: [],
-      summary: { totalKm: 0, legCount: 0, daysCount: 0, citiesAll: [], cities3h: [], countries: [], modes: [] },
+      summary: { totalKm: 0, legCount: 0, daysCount: 0, citiesAll: [], cities3h: [], countries: [], modes: [], gainM: NaN },
       cam: { mx: 0.715, my: 0.425, zoom: 5.0 },
       camInit: false,
       lastTileZ: 5,
       lastMp4Url: null,
       lastMp4Blob: null,
       units: 'km',
-      mapStyle: 'normal'
+      source: 'sample', // sample, file, typed, photos or empty
+      review: false,
+      photoShow: []
     };
 
     /* Distances are kept in km everywhere; these only turn them into text in the chosen unit */
@@ -2170,64 +2243,6 @@
 
     const tileMgr = new OSMTileManager();
 
-    /* Satellite pictures: the same loading and caching, but shown as they are in both themes. Cloud-free
-       Sentinel-2 mosaic of 2016, free for any use with credit (CC BY 4.0). The 2017 one covers only Europe
-       and the newer years are non-commercial.
-       One pixel is about 10 m on the ground, so the pictures soften beyond level 14, but the roads and
-       names drawn over them (OpenStreetMap data, from the same server) allow one level more. */
-    const SAT_MAX_Z = 15;
-    const SAT_URL = (host, layer, t, ext) => `https://${host}tiles.maps.eox.at/wmts/1.0.0/${layer}_3857/default/g/${t.z}/${t.y}/${t.x}.${ext}`;
-    const SAT_ROADS_Z = 8;  // the roads layer is empty when further out than this
-    const SAT_NAMES_Z = 14; // the names layer has nothing closer in; there its last level is enlarged
-    class SatelliteTileManager extends OSMTileManager {
-      createWorker() { return null; }
-      getCache() { return this.lightCache; }
-      getTile(z, x, y) { return super.getTile(z, x, y, false); }
-      async fetchTileNow(item) {
-        if (this.lightCache.has(item.key)) return true;
-        // One missing layer is asked for once more; after that the picture is shown without it
-        const layer = async (host, name, t) => {
-          const url = SAT_URL(host, name, t, 'png');
-          return await this.loadWithImage(url) || this.loadWithImage(url);
-        };
-        const up = Math.max(0, item.z - SAT_NAMES_Z), n = 1 << up;
-        const [img, roads, names] = await Promise.all([this.loadWithImage(SAT_URL('', 's2cloudless', item, 'jpg')),
-          item.z >= SAT_ROADS_Z ? layer('a.', 'streets', item) : null, layer('b.', 'overlay_bright', { z: item.z - up, x: item.x >> up, y: item.y >> up })]);
-        if (!img) {
-          const n = (this.failures.get(item.key) || { n: 0 }).n + 1;
-          this.failures.set(item.key, { n, until: performance.now() + Math.min(60000, 1000 * 2 ** n) });
-          if (!this.lightCache.size && this.failures.size >= 6 && !this.warned) {
-            this.warned = true;
-            showError('The satellite pictures could not load. Check your connection or switch back to Normal.');
-          }
-          return false;
-        }
-        this.failures.delete(item.key);
-        this.setCached(this.lightCache, item.key, await this.compose(img, roads, names, n, item.x % n, item.y % n));
-        requestRender(false);
-        return true;
-      }
-      /* Brighter picture, soft roads, then borders and names, as one tile */
-      async compose(img, roads, names, n, col, row) {
-        const c = document.createElement('canvas');
-        c.width = c.height = TILE_SIZE;
-        const g = c.getContext('2d');
-        g.drawImage(img, 0, 0, TILE_SIZE, TILE_SIZE);
-        g.globalCompositeOperation = 'color-dodge';
-        g.fillStyle = '#404040';
-        g.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
-        g.globalCompositeOperation = 'source-over';
-        if (roads) { g.globalAlpha = 0.55; g.drawImage(roads, 0, 0, TILE_SIZE, TILE_SIZE); g.globalAlpha = 1; }
-        if (names) g.drawImage(names, col * TILE_SIZE / n, row * TILE_SIZE / n, TILE_SIZE / n, TILE_SIZE / n, 0, 0, TILE_SIZE, TILE_SIZE);
-        try { return await createImageBitmap(c); } catch (_) { return c; }
-      }
-    }
-    let satMgr = null;
-    const isSatellite = () => state.mapStyle === 'satellite';
-    const mapTiles = () => (isSatellite() ? satMgr || (satMgr = new SatelliteTileManager()) : tileMgr);
-    // Satellite pictures are dark in either theme, so the text on them is always the light one
-    const mapIsDark = () => isSatellite() || state.mapMode === 'dark';
-
     /* =========================================================================
        6. TRAVEL FILE READER (GOOGLE TIMELINE, GPX, KML, KMZ, GEOJSON, TCX, FIT, NMEA, IGC, CSV, ZIP)
     ========================================================================= */
@@ -2255,6 +2270,16 @@
       const out = [];
       for (let i = 0; i < maxPts; i++) out.push(pts[Math.min(pts.length - 1, Math.round(i * step))]);
       return out;
+    }
+
+    /* Metres climbed over a list of heights: smoothed, and rises under `step` are taken as noise */
+    function climbOf(heights, step) {
+      const h = heights.filter((v) => Number.isFinite(v));
+      if (h.length < 2 || h.length < heights.length / 2 || h.every((v) => v === 0)) return NaN;
+      const e = h.length < 12 ? h : h.map((_, i) => { const part = h.slice(Math.max(0, i - 2), i + 3); return part.reduce((a, b) => a + b, 0) / part.length; });
+      let low = e[0], gain = 0;
+      for (const v of e) { if (v - low >= step) { gain += v - low; low = v; } else if (v < low) low = v; }
+      return gain;
     }
 
     /* Small XML walk: workers have no DOMParser. Prefixes such as gx: are dropped, names are lower case. */
@@ -2327,17 +2352,19 @@
         const d = defs[h & 0x80 ? (h >> 5) & 3 : h & 15];
         if (!d) throw new Error('This FIT file is damaged.');
         if (h & 0x80) { const off = h & 31, low = time & 31; time = time - low + off + (off < low ? 32 : 0); }
-        let lat = NONE, lon = NONE;
+        let lat = NONE, lon = NONE, ele = NaN;
         for (const [id, size] of d.fields) {
           if (p + size > v.byteLength) { p = end; break; }
           if (id === 253 && size === 4) time = v.getUint32(p, d.le);
           else if (d.num === 20 && size === 4 && id === 0) lat = v.getInt32(p, d.le);
           else if (d.num === 20 && size === 4 && id === 1) lon = v.getInt32(p, d.le);
+          else if (d.num === 20 && size === 2 && id === 2) { const a = v.getUint16(p, d.le); if (a !== 0xffff && !Number.isFinite(ele)) ele = a / 5 - 500; }
+          else if (d.num === 20 && size === 4 && id === 78) { const a = v.getUint32(p, d.le); if (a !== 0xffffffff) ele = a / 5 - 500; }
           else if (!type && ((d.num === 18 && id === 5) || (d.num === 12 && id === 0))) type = sports[v.getUint8(p)] || '';
           p += size;
         }
         p += d.extra;
-        if (lat !== NONE && lon !== NONE) pts.push({ lat: lat * 180 / 2 ** 31, lon: lon * 180 / 2 ** 31, ts: time ? (time + EPOCH) * 1000 : NaN });
+        if (lat !== NONE && lon !== NONE) pts.push({ lat: lat * 180 / 2 ** 31, lon: lon * 180 / 2 ** 31, ts: time ? (time + EPOCH) * 1000 : NaN, ele });
       }
       return { pts, type };
     }
@@ -2425,7 +2452,7 @@
         const walk = (geo, props) => {
           if (!geo) return;
           const cp = props.coordinateProperties || {}, times = props.coordTimes || cp.times || (Array.isArray(props.times) ? props.times : null);
-          const line = (cs, ts) => addTrack(tracks, cs.map((c, i) => ({ lat: +c[1], lon: +c[0], ts: ts && ts[i] ? time(ts[i]) : NaN })).filter((p) => okPt(p.lat, p.lon)), props.type || props.activity || props.sport, time(props.time) || base);
+          const line = (cs, ts) => addTrack(tracks, cs.map((c, i) => ({ lat: +c[1], lon: +c[0], ts: ts && ts[i] ? time(ts[i]) : NaN, ele: +c[2] })).filter((p) => okPt(p.lat, p.lon)), props.type || props.activity || props.sport, time(props.time) || base);
           if (geo.type === 'LineString') line(geo.coordinates, times);
           else if (geo.type === 'MultiLineString') geo.coordinates.forEach((c, i) => line(c, times && times[i]));
           else if (geo.type === 'Point' || geo.type === 'MultiPoint') {
@@ -2447,7 +2474,7 @@
           const pts = [];
           for (const l of data.locations) {
             const p = parseLatLngObj(l), ts = Date.parse(l.timestamp) || +l.timestampMs;
-            if (p && ts && !(l.accuracy > 200)) pts.push({ lat: p[0], lon: p[1], ts });
+            if (p && ts && !(l.accuracy > 200)) pts.push({ lat: p[0], lon: p[1], ts, ele: +l.altitude });
           }
           return addTrack(rawTracks, pts, '', base);
         }
@@ -2463,6 +2490,7 @@
           else if (n === 'trk') { type = ''; inTrack = true; }
         }, (n, t) => {
           if (n === 'time') { if (cur) cur.ts = Date.parse(t); else if (!inTrack && Date.parse(t)) base = Date.parse(t); }
+          else if (n === 'ele' && cur) cur.ele = parseFloat(t);
           else if (n === 'name' && cur) cur.name = t;
           else if (n === 'type' && !cur && inTrack) type = t;
           else if (n === 'trkpt' || n === 'rtept' || n === 'wpt') { if (cur && okPt(cur.lat, cur.lon)) (n === 'wpt' ? places : pts).push(cur); cur = null; }
@@ -2480,6 +2508,7 @@
           if (cur && n === 'time') cur.ts = Date.parse(t);
           else if (cur && n === 'latitudedegrees') cur.lat = parseFloat(t);
           else if (cur && n === 'longitudedegrees') cur.lon = parseFloat(t);
+          else if (cur && n === 'altitudemeters') cur.ele = parseFloat(t);
           else if (n === 'trackpoint') { if (okPt(cur.lat, cur.lon)) pts.push(cur); cur = null; }
           else if (n === 'activity' || n === 'course') addTrack(tracks, pts, type, base);
         });
@@ -2495,7 +2524,7 @@
         }, (n, t) => {
           if (n === 'polygon') poly = false;
           if (n === 'track' && inside === 'track') {
-            const pts = coord.map((c, i) => { const p = c.trim().split(/[\s,]+/).map(Number); return { lat: p[1], lon: p[0], ts: when[i] ? Date.parse(when[i]) : NaN }; });
+            const pts = coord.map((c, i) => { const p = c.trim().split(/[\s,]+/).map(Number); return { lat: p[1], lon: p[0], ts: when[i] ? Date.parse(when[i]) : NaN, ele: p[2] }; });
             addTrack(tracks, pts.filter((p) => okPt(p.lat, p.lon)), pm ? pm.name : '', base);
             inside = '';
           }
@@ -2507,7 +2536,7 @@
           else if (n === 'end') pm.to = Date.parse(t);
           else if (n === 'value' && /driv|walk|cycl|fly|train|bus|ferry|motorcycl|run|hik|boat|tram|subway/i.test(t) && t.length < 40) pm.cat = t;
           else if (n === 'coordinates' && !poly) {
-            const pts = t.split(/\s+/).map((c) => c.split(',').map(Number)).filter((c) => okPt(c[1], c[0])).map((c) => ({ lat: c[1], lon: c[0], ts: NaN }));
+            const pts = t.split(/\s+/).map((c) => c.split(',').map(Number)).filter((c) => okPt(c[1], c[0])).map((c) => ({ lat: c[1], lon: c[0], ts: NaN, ele: c[2] }));
             if (inside === 'point') pm.points.push(...pts.slice(0, 1)); else if (inside === 'linestring') pm.lines.push(pts);
           } else if (n === 'linestring' || n === 'point') inside = '';
           else if (n === 'placemark') {
@@ -2531,13 +2560,14 @@
       const readNmea = (text, base) => {
         const deg = (s, h) => { const f = parseFloat(s), d = Math.floor(f / 100); return (d + (f - d * 100) / 60) * (/[SW]/.test(h) ? -1 : 1); };
         const timed = [], loose = [];
+        let ele = NaN;
         for (const line of text.split(/\r?\n/)) {
           const f = line.split(',');
           if (/^\$..RMC$/.test(f[0]) && f[2] === 'A' && f[9] && f[9].length >= 6) {
             const t = f[1], d = f[9], yy = +d.slice(4, 6);
             const ts = Date.UTC(yy < 80 ? 2000 + yy : 1900 + yy, +d.slice(2, 4) - 1, +d.slice(0, 2), +t.slice(0, 2), +t.slice(2, 4), +t.slice(4, 6));
-            timed.push({ lat: deg(f[3], f[4]), lon: deg(f[5], f[6]), ts });
-          } else if (/^\$..GGA$/.test(f[0]) && f[6] > 0) loose.push({ lat: deg(f[2], f[3]), lon: deg(f[4], f[5]), ts: NaN });
+            timed.push({ lat: deg(f[3], f[4]), lon: deg(f[5], f[6]), ts, ele });
+          } else if (/^\$..GGA$/.test(f[0]) && f[6] > 0) { ele = parseFloat(f[9]); loose.push({ lat: deg(f[2], f[3]), lon: deg(f[4], f[5]), ts: NaN, ele }); }
         }
         addTrack(tracks, (timed.length > 1 ? timed : loose).filter((p) => okPt(p.lat, p.lon)), '', base);
       };
@@ -2560,7 +2590,7 @@
         const col = (...names) => head.findIndex((h) => names.includes(h));
         const la = col('lat', 'latitude', 'latitudedeg', 'locationlat', 'y'), lo = col('lon', 'lng', 'long', 'longitude', 'longitudedeg', 'locationlong', 'x');
         if (la < 0 || lo < 0) throw new Error('This file has no latitude and longitude columns.');
-        const stamp = col('timestamp', 'datetime', 'timeutc', 'utctime', 'utc', 'isotime', 'timestampms'), d = col('date'), t = col('time'), nm = col('name', 'title', 'place', 'location', 'description'), ty = col('type', 'activity', 'sport', 'mode');
+        const stamp = col('timestamp', 'datetime', 'timeutc', 'utctime', 'utc', 'isotime', 'timestampms'), d = col('date'), t = col('time'), nm = col('name', 'title', 'place', 'location', 'description'), ty = col('type', 'activity', 'sport', 'mode'), el = col('ele', 'elevation', 'altitude', 'alt', 'height', 'elevationm', 'altitudem');
         const pts = [];
         let type = '';
         for (const l of lines.slice(1)) {
@@ -2568,7 +2598,7 @@
           if (!okPt(lat, lon)) continue;
           const when = stamp >= 0 ? c[stamp] : d >= 0 && t >= 0 ? `${c[d]} ${c[t]}` : d >= 0 ? c[d] : t >= 0 ? c[t] : '';
           if (ty >= 0 && !type) type = c[ty];
-          pts.push({ lat, lon, ts: when ? time(when) : NaN, name: nm >= 0 ? c[nm] : '' });
+          pts.push({ lat, lon, ts: when ? time(when) : NaN, name: nm >= 0 ? c[nm] : '', ele: el >= 0 ? parseFloat(c[el]) : NaN });
         }
         if (nm >= 0 && pts.length <= 500 && new Set(pts.map((p) => p.name)).size > pts.length / 2) places.push(...pts); else addTrack(tracks, pts, type, base);
       };
@@ -2643,7 +2673,7 @@
         if (pts.length < 2) return;
         let d = 0;
         for (let i = 1; i < pts.length; i++) d += km(pts[i - 1], pts[i]);
-        legs.push({ st: pts[0].ts, et: pts[pts.length - 1].ts, modeIdx: modeOf(type, guess && pts), distKm: d, pts: simplifyPts(pts, 1500), whole: true });
+        legs.push({ st: pts[0].ts, et: pts[pts.length - 1].ts, modeIdx: modeOf(type, guess && pts), distKm: d, pts: simplifyPts(pts, 1500), whole: true, gainM: climbOf(pts.map((p) => p.ele), 5) });
       };
       const pace = (pts, base) => {
         untimed = true;
@@ -2717,9 +2747,9 @@
         if (finalKm < 0.05) continue;
 
         const mid = route[Math.floor(route.length / 2)], last = route[route.length - 1];
-        const a = lookupCity(route[0].lat, route[0].lon), b = lookupCity(mid.lat, mid.lon), c = lookupCity(last.lat, last.lon);
+        const a = lookupCity(route[0].lat, route[0].lon), b = leg.modeIdx === 4 ? {} : lookupCity(mid.lat, mid.lon), c = lookupCity(last.lat, last.lon); // flying over a place is not a visit
         clean.push({
-          st: leg.st, et: leg.et, modeIdx: leg.modeIdx, distKm: finalKm, at: size, n: route.length,
+          st: leg.st, et: leg.et, modeIdx: leg.modeIdx, distKm: finalKm, at: size, n: route.length, gainM: leg.gainM === undefined ? NaN : leg.gainM,
           startCityKey: a.key, endCityKey: c.key,
           cities: Array.from(new Set([a.key, b.key, c.key].filter(Boolean))),
           countries: Array.from(new Set([a.country, b.country, c.country].filter(Boolean)))
@@ -2737,7 +2767,7 @@
 
     const READER_WORKER_SRC = () => `const DEG2RAD = Math.PI / 180, CITIES = ${JSON.stringify(CITIES)}, COUNTRY_BBOXES = ${JSON.stringify(COUNTRY_BBOXES)};
     const unpackStream = ${unpackStream};
-    ${[haversineKm, lookupCity, classifyMode, parseOffsetFromISO, formatOffsetMin, parseLatLngStr, parseLatLngObj, simplifyPts, scanXml, unzipFiles, readFit, readTravelFiles].join('\n')}
+    ${[haversineKm, lookupCity, classifyMode, parseOffsetFromISO, formatOffsetMin, parseLatLngStr, parseLatLngObj, simplifyPts, climbOf, scanXml, unzipFiles, readFit, readTravelFiles].join('\n')}
     onmessage = async (e) => {
       try {
         const out = await readTravelFiles(e.data, (p, text) => postMessage({ p, text }));
@@ -2769,8 +2799,11 @@
     const parseTimelineText = (text, fileName, isSample) => loadTravelFiles([{ name: fileName, text }], isSample);
 
     let loadRun = 0;
-    async function loadTravelFiles(files, isSample) {
+    /* made = { kind, extra, note } for a trip built here: 'typed' or 'photos' */
+    async function loadTravelFiles(files, isSample, made) {
       const run = ++loadRun;
+      CITIES.length = BUILT_IN_CITIES;
+      if (made && made.extra) CITIES.push(...made.extra);
       const pWrap = $('parseProgress'), pFill = $('parseProgFill'), pText = $('parseProgText');
       const report = (p, text) => {
         if (run !== loadRun) return;
@@ -2804,6 +2837,9 @@
       state.untimed = out.untimed;
       state.fileName = files.length > 1 ? `${files.length} files` : files[0].name;
       state.isSample = !!isSample;
+      state.source = isSample ? 'sample' : made ? made.kind : 'file';
+      state.loadNote = made && made.note || '';
+      if ($('mp4ReadyBox')) $('mp4ReadyBox').classList.remove('show'); // that video was of the last trip
       state.hasData = true;
 
       const yearSet = new Set();
@@ -2812,7 +2848,7 @@
       const ySel = $('yearSelect');
       if (ySel) {
         ySel.innerHTML = '<option value="all">All Years</option>' + state.years.map(y => `<option value="${y}">${y}</option>`).join('');
-        state.selectedYear = state.years.includes('2026') ? '2026' : (state.years[0] || 'all');
+        state.selectedYear = made ? 'all' : state.years.includes('2026') ? '2026' : (state.years[0] || 'all');
         ySel.value = state.selectedYear;
       }
 
@@ -2879,6 +2915,8 @@
       return {
         title,
         color,
+        legs,
+        gainM: NaN,
         distanceKm: totalKm,
         startTs: legs[0].st,
         endTs: legs[legs.length - 1].et,
@@ -2986,16 +3024,25 @@
       updateOutroMarker();
       const animDur = Math.max(2, outroStart);
       const trips = state.trips;
+      const plan = planPhotos(trips, animDur);
+      state.photoShow = [];
       if (!trips.length) { state.schedule = []; return; }
 
       const weights = trips.map(t => Math.max(0.45, Math.sqrt(Math.max(1, t.distanceKm))));
-      const totalW = weights.reduce((a, b) => a + b, 0);
+      const totalW = weights.reduce((a, b) => a + b, 0), moving = animDur - plan.list.length * plan.each;
       const sched = [];
-      let cursor = 0;
+      let cursor = 0, next = 0;
       for (let i = 0; i < trips.length; i++) {
-        const span = (weights[i] / totalW) * animDur;
-        sched.push({ trip: trips[i], start: cursor, end: cursor + span });
-        cursor += span;
+        const move = (weights[i] / totalW) * moving, sc = { trip: trips[i], start: cursor, end: cursor + move, holds: [], held: 0 };
+        for (; next < plan.list.length && plan.list[next].spot.idx === i; next++) {
+          const photo = plan.list[next], p = timeAtPos(sc, photo.spot.pos), t0 = cursor + p * move + sc.held;
+          sc.holds.push({ p, sec: plan.each });
+          state.photoShow.push({ photo, no: next, t0, t1: t0 + plan.each });
+          sc.held += plan.each;
+        }
+        sc.end += sc.held;
+        sched.push(sc);
+        cursor = sc.end;
       }
       sched[sched.length - 1].end = outroStart;
       state.schedule = sched;
@@ -3003,6 +3050,7 @@
 
     function rebuildTimeline(resetDates) {
       if (!state.hasData) return;
+      if (state.review && state.groupMode !== 'trips') setReview(false); // a filter by place or date is about the route
 
       let yearLegs = state.rawLegs;
       let yearVisits = state.visits;
@@ -3083,7 +3131,7 @@
 
       state.trips = groups.map((g, idx) => {
         const firstC = g.legs[0].cities[0] || g.legs[0].countries[0] || 'Journey';
-        const lastC = g.legs[g.legs.length - 1].cities[0] || firstC;
+        const lastC = g.legs[g.legs.length - 1].endCityKey || g.legs[g.legs.length - 1].cities[0] || firstC;
         const autoTitle = g.title || (firstC !== lastC ? `${firstC.split(',')[0]} → ${lastC.split(',')[0]}` : firstC);
         return buildTripObject(g.legs, autoTitle, TRIP_PALETTE[idx % TRIP_PALETTE.length]);
       });
@@ -3180,15 +3228,16 @@
         citiesAll,
         cities3h,
         countries: Array.from(countrySet).sort(),
-        modes: modesSummary
+        modes: modesSummary,
+        gainM: NaN
       };
+      updateClimb();
 
       if ($('uploadSlimText')) {
-        $('uploadSlimText').textContent = `Loaded "${state.fileName}" — ${filtered.length.toLocaleString()} legs · ${state.trips.length} trips${state.untimed ? ' · no dates in this file, so times are estimated' : ''}`;
+        $('uploadSlimText').textContent = `Loaded "${state.fileName}" — ${filtered.length.toLocaleString()} legs · ${state.trips.length} trips${state.untimed ? ' · no dates in this file, so times are estimated' : ''}${state.loadNote ? ` · ${state.loadNote}` : ''}`;
       }
 
       tileMgr.clearQueue();
-      if (satMgr) satMgr.clearQueue();
       rebuildSchedule();
       state.curSec = 0;
       releaseMap();
@@ -3214,6 +3263,8 @@
       if ($('kpiAllCities')) $('kpiAllCities').textContent = `${s.citiesAll.length} total passed`;
       if ($('kpiCountries')) $('kpiCountries').textContent = `${s.countries.length}`;
       if ($('kpiTopMode')) $('kpiTopMode').textContent = s.modes[0] ? `${s.modes[0].icon} ${s.modes[0].name}` : '—';
+
+      showClimb(climbs && state.shownLegs.some((l) => climbs(l) && !Number.isFinite(l.gainM)) ? $('kpiClimbSub').textContent : '');
 
       if ($('cities3hBadge')) $('cities3hBadge').textContent = `${s.cities3h.length} highlighted`;
       if ($('cities3hList')) {
@@ -3266,7 +3317,7 @@
                 <div class="trip-name">${t.title}</div>
                 <div class="trip-meta">${formatDateTimeInActiveTz(t.startTs, true)} · ${MODES[t.topMode].icon} ${MODES[t.topMode].name} · ${t.legCount} legs</div>
               </div>
-              <div class="trip-km tabular">${distText(t.distanceKm)}</div>
+              <div class="trip-km tabular">${distText(t.distanceKm)}${t.gainM >= 1 ? `<div class="trip-meta">▲ ${heightText(t.gainM)}</div>` : ''}</div>
             </div>`).join('')
           : '<div style="font-size:12px;color:var(--muted);">No trips match the current filters.</div>';
       }
@@ -3539,7 +3590,7 @@
 
     function render3DGroundPlane(W, H) {
       const { tiltRad, tanAlpha } = get3DParams(W, H);
-      const dark = mapIsDark();
+      const dark = state.mapMode === 'dark';
       const bgRgb = dark ? [7 / 255, 13 / 255, 24 / 255] : [250 / 255, 246 / 255, 236 / 255];
       let usedWebGL = false;
 
@@ -3680,10 +3731,10 @@
     function pickTileZ(zoom, lastZ) {
       return Math.abs(zoom - lastZ) > 0.68 ? Math.round(zoom) : lastZ;
     }
-    const clampZ = (z) => Math.max(2, Math.min(isSatellite() ? SAT_MAX_Z : 16, z));
+    const clampZ = (z) => Math.max(2, Math.min(16, z));
     /* By City shows tiles larger than one tile pixel per screen pixel, so street names are
        readable on dense screens and in video. In zoom levels; the same framing at any size. */
-    const labelBoost = (W, H) => state.groupMode === 'city' || isSatellite() ? Math.log2(Math.max(1, Math.min(W, H) / 360 * 0.6)) : 0;
+    const labelBoost = (W, H) => state.groupMode === 'city' ? Math.log2(Math.max(1, Math.min(W, H) / 360 * 0.6)) : 0;
 
     /* OpenStreetMap draws no forests or parks below level 5. Wide views keep their readable tiles
        and get just the green from level 5, collected on one small world map as it is seen. */
@@ -3761,7 +3812,7 @@
     };
 
     function drawOSMTilesTo(targetCtx, W, H, cam, view3D) {
-      const dark = mapIsDark();
+      const dark = state.mapMode === 'dark';
       targetCtx.setTransform(1, 0, 0, 1, 0, 0);
       targetCtx.fillStyle = dark ? '#070e1a' : '#aad3df';
       targetCtx.fillRect(0, 0, W, H);
@@ -3774,7 +3825,7 @@
 
       _frameTiles.length = 0;
       for (let i = 0; i < _visTiles.length; i += 2) {
-        const tile = mapTiles().getTile(z, _visTiles[i], _visTiles[i + 1], dark);
+        const tile = tileMgr.getTile(z, _visTiles[i], _visTiles[i + 1], dark);
         _frameTiles.push(tile);
       }
 
@@ -3797,7 +3848,7 @@
               const shift = z - pz;
               const ptx = wx >> shift;
               const pty = ty >> shift;
-              const pTile = mapTiles().getCache(dark).get(`${pz}/${ptx}/${pty}`);
+              const pTile = tileMgr.getCache(dark).get(`${pz}/${ptx}/${pty}`);
               if (pTile) {
                 const sub = (pTile.width || TILE_SIZE) / (1 << shift);
                 const sx = (wx - (ptx << shift)) * sub;
@@ -3812,7 +3863,7 @@
               const half = tilePx * 0.5;
               for (let ox = 0; ox < 2; ox++) {
                 for (let oy = 0; oy < 2; oy++) {
-                  const cTile = mapTiles().getCache(dark).get(`${cz}/${wx * 2 + ox}/${ty * 2 + oy}`);
+                  const cTile = tileMgr.getCache(dark).get(`${cz}/${wx * 2 + ox}/${ty * 2 + oy}`);
                   if (cTile) targetCtx.drawImage(cTile, dx + ox * half, dy + oy * half, half + 0.5, half + 0.5);
                 }
               }
@@ -3821,7 +3872,7 @@
           }
         }
       }
-      if (z < 5 && !isSatellite()) {
+      if (z < 5) {
         if (!tileMgr.hold) greenCover.want(W, H, cam, view3D, state.orbitAngle);
         greenCover.draw(targetCtx, W, H, cam);
       }
@@ -3882,7 +3933,7 @@
         targetCtx.lineWidth = 5 * s;
         targetCtx.stroke();
       }
-      targetCtx.strokeStyle = !isActive ? trip.color : mapIsDark() ? '#5ccbfb' : '#0284c7';
+      targetCtx.strokeStyle = !isActive ? trip.color : state.mapMode === 'dark' ? '#5ccbfb' : '#0284c7';
       targetCtx.globalAlpha = alpha * (isActive ? 1 : 0.85);
       targetCtx.lineWidth = (isActive ? 1.9 : 1.5) * s;
       targetCtx.stroke();
@@ -4159,7 +4210,7 @@
 
     function draw3hCityLabels(seen3hKeys, cam, W, H, s, is3D, P, labelAlpha) {
       if (labelAlpha <= 0.01) return;
-      const dark = mapIsDark();
+      const dark = state.mapMode === 'dark';
       _placedLabels.length = 0;
       const fontStr = `700 ${Math.round(11 * s)}px ${FONT_FAM}`;
       const scale = Math.pow(2, cam.zoom) * TILE_SIZE;
@@ -4296,7 +4347,7 @@
     /* Route position and camera target at a moment. Playback and preloading both use it. */
     const _sceneHead = { mx: 0, my: 0, ts: 0, modeIdx: 0, heading: 0 };
     function sceneAt(sc, tSec, W, H, isOutro) {
-      const prog = Math.max(0, Math.min(1, (tSec - sc.start) / Math.max(0.05, sc.end - sc.start)));
+      const prog = movedShare(sc, tSec);
       const F = getCityFocus();
       if (isOutro || !F) return { prog, cam: computeTargetCam(isOutro ? getGlobalBbox() : sc.trip.bbox, W, H, isOutro) };
       const plan = getCityPlan(sc, F);
@@ -4321,7 +4372,7 @@
        half of the extra pixels go to finer map detail and half to keeping street names readable. */
     function tileBoost(W, H) {
       const extra = Math.max(0, Math.log2(Math.min(W, H) / 1080)) * 0.5;
-      return state.groupMode === 'city' || isSatellite() ? labelBoost(W, H) - extra : extra;
+      return state.groupMode === 'city' ? labelBoost(W, H) - extra : extra;
     }
 
     let globalBboxCache = null;
@@ -4330,14 +4381,14 @@
     }
 
     /* Distance and highlighted cities up to the active trip, advanced incrementally. */
-    const progressCache = { sched: null, idx: -1, km: 0, seen: new Set() };
+    const progressCache = { sched: null, idx: -1, km: 0, gain: 0, seen: new Set() };
     function getProgressTo(activeIdx) {
       const c = progressCache, sched = state.schedule;
       if (c.sched !== sched || c.idx > activeIdx) {
-        c.sched = sched; c.idx = -1; c.km = 0; c.seen = new Set();
+        c.sched = sched; c.idx = -1; c.km = 0; c.gain = 0; c.seen = new Set();
       }
       while (c.idx < activeIdx) {
-        if (c.idx >= 0) c.km += sched[c.idx].trip.distanceKm;
+        if (c.idx >= 0) { c.km += sched[c.idx].trip.distanceKm; c.gain += sched[c.idx].trip.gainM || 0; }
         c.idx++;
         for (const k of sched[c.idx].trip.cities) if (state.highlightedCityKeys.has(k)) c.seen.add(k);
       }
@@ -4412,9 +4463,9 @@
       return out;
     }
 
-    function drawHUD(W, H, s, activeTrip, activeTs, activeModeIdx, liveKm, seen3hCount, tSec, hudAlpha, driftPx) {
+    function drawHUD(W, H, s, activeTrip, activeTs, activeModeIdx, liveKm, liveGain, seen3hCount, tSec, hudAlpha, driftPx) {
       if (hudAlpha <= 0.01) return;
-      const dark = mapIsDark();
+      const dark = state.mapMode === 'dark';
       const grads = ensureFrameGradients(W, H, dark);
 
       ctx.save();
@@ -4430,7 +4481,7 @@
       ctx.textAlign = 'center';
       ctx.font = `800 ${10.5 * s}px ${FONT_FAM}`;
       ctx.fillStyle = dark ? '#ffffff' : '#0272ab';
-      const yrLbl = state.selectedYear === 'all' ? 'ALL YEARS' : state.selectedYear;
+      const yrLbl = state.selectedYear === 'all' && state.source === 'file' ? 'ALL YEARS' : yearText();
       ctx.fillText(`ROVELOG · ${yrLbl}`, W * 0.5, 25 * s + topOff);
 
       const modeObj = MODES[activeModeIdx] || MODES[0];
@@ -4481,6 +4532,15 @@
       ctx.font = `700 ${16 * s}px ${FONT_FAM}`;
       ctx.fillStyle = dark ? '#38bdf8' : '#0272ab';
       ctx.fillText(` ${state.units}`, bx + nw, by - 2 * s);
+      if (hasClimb()) {
+        ctx.textAlign = 'right';
+        ctx.font = `800 ${16 * s}px ${FONT_FAM}`;
+        ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+        ctx.fillText(`▲ ${heightText(liveGain)}`, W - bx, by - 2 * s);
+        ctx.font = `700 ${7.5 * s}px ${FONT_FAM}`;
+        ctx.fillText('ELEVATION GAIN', W - bx, by - 19 * s);
+        ctx.textAlign = 'left';
+      }
 
       const outroStart = getOutroStart();
       const prog = Math.max(0, Math.min(1, tSec / Math.max(1, outroStart)));
@@ -4505,7 +4565,7 @@
        shows what the main map shows, so most of its tiles are shared, and appears while they arrive. */
     const backdrop = { rest: false, key: '', scenes: [], next: 0, shown: 0, misses: 0 };
     const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-    const mapBusy = () => state.preloading || (satMgr && (satMgr.queue.length || satMgr.activeCount)) || state.exporting || tileMgr.queue.length || tileMgr.activeCount || tileMgr.workerJobs.size || greenCover.active || greenCover.queue.length;
+    const mapBusy = () => state.preloading || state.exporting || tileMgr.queue.length || tileMgr.activeCount || tileMgr.workerJobs.size || greenCover.active || greenCover.queue.length;
     async function mapIdle(stale, ms) {
       for (let quiet = 0; quiet < ms && !stale(); quiet = mapBusy() ? 0 : quiet + 100) await pause(100);
     }
@@ -4610,7 +4670,7 @@
     }
 
     function drawBlendedSummaryOutro(W, H, s, outroElapsed) {
-      const dark = mapIsDark();
+      const dark = state.mapMode === 'dark';
       const sum = state.summary;
       const grads = ensureFrameGradients(W, H, dark);
 
@@ -4666,7 +4726,7 @@
       ctx.textBaseline = 'alphabetic';
       ctx.font = `800 ${10.5 * s}px ${FONT_FAM}`;
       ctx.fillStyle = dark ? '#ffffff' : '#0272ab';
-      const yrLbl = state.selectedYear === 'all' ? 'ALL YEARS' : state.selectedYear;
+      const yrLbl = state.selectedYear === 'all' && state.source === 'file' ? 'ALL YEARS' : yearText();
       ctx.fillText(`ROVELOG · ${yrLbl}`, colX, y);
 
       const st1 = easeOutCubic(Math.max(0, Math.min(1, (outroElapsed - 0.25) / 0.60)));
@@ -4686,14 +4746,15 @@
       ctx.globalAlpha = cardP * st2;
       y += 22 * s;
       const tileGap = 8 * s;
-      const tileW = (colW - 36 * s - tileGap * 2) / 3;
       const tileH = 46 * s;
       const stats = [
         { val: String(state.trips.length), lbl: 'TRIPS' },
         { val: String(sum.cities3h.length), lbl: 'CITIES (3H+)' },
         { val: String(sum.countries.length), lbl: 'COUNTRIES' }
       ];
-      for (let i = 0; i < 3; i++) {
+      if (hasClimb()) stats.push({ val: heightText(sum.gainM), lbl: 'ELEV. GAIN' });
+      const tileW = (colW - 36 * s - tileGap * (stats.length - 1)) / stats.length;
+      for (let i = 0; i < stats.length; i++) {
         const tx = cx + 18 * s + i * (tileW + tileGap);
         rRect(ctx, tx, y, tileW, tileH, 11 * s);
         ctx.fillStyle = `rgba(${GLASS_TINTS[0]}, ${dark ? 0.26 : 0.20})`;
@@ -4705,10 +4766,10 @@
         ctx.textAlign = 'center';
         ctx.font = `800 ${16.5 * s}px ${FONT_FAM}`;
         ctx.fillStyle = dark ? '#ffffff' : '#06152a';
-        ctx.fillText(stats[i].val, tx + tileW * 0.5, y + 22 * s);
+        fitText(stats[i].val, tx + tileW * 0.5, y + 22 * s, tileW - 8 * s, 16.5 * s, 800);
         ctx.font = `700 ${8.2 * s}px ${FONT_FAM}`;
         ctx.fillStyle = dark ? '#ffffff' : '#06152a';
-        ctx.fillText(stats[i].lbl, tx + tileW * 0.5, y + 36 * s);
+        ctx.fillText(stats[i].lbl, tx + tileW * 0.5, y + 36 * s, tileW - 6 * s);
       }
 
       const rx0 = wide ? cx + colW : cx;
@@ -4795,24 +4856,21 @@
     }
 
     function drawCredit(W, H) {
-      const s = Math.min(W, H) / 360, dark = mapIsDark();
+      const s = Math.min(W, H) / 360, dark = state.mapMode === 'dark';
       ctx.save();
       ctx.font = `600 ${7.5 * s}px ${FONT_FAM}`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = dark ? 'rgba(182, 203, 230, 0.85)' : 'rgba(30, 41, 59, 0.85)';
-      if (isSatellite()) {
-        ctx.font = `600 ${5.5 * s}px ${FONT_FAM}`;
-        ctx.textAlign = 'left'; // in line with the distance and the text above it
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-        ctx.shadowBlur = 3 * s;
-        ctx.fillText('Sentinel-2 cloudless - s2maps.eu by EOX (Contains modified Copernicus Sentinel data 2016) · © OpenStreetMap contributors', 20 * s, H - 4 * s, W - 40 * s);
-      } else ctx.fillText('© OpenStreetMap contributors', W - 8 * s, H - 4 * s);
+      ctx.fillText('© OpenStreetMap contributors', W - 8 * s, H - 4 * s);
       ctx.restore();
     }
 
     function renderFrame(tSec, dtSec) {
+      if (state.review && state.hasData && state.schedule.length) {
+        if (drawReview(tSec)) drawCredit(canvas.width, canvas.height);
+        return;
+      }
       paintFrame(tSec, dtSec);
       drawCredit(canvas.width, canvas.height);
     }
@@ -4824,6 +4882,16 @@
 
       if (!state.hasData || !state.schedule.length) {
         drawOSMTilesTo(ctx, W, H, state.cam, null);
+        if (state.source === 'empty') {
+          ctx.save();
+          ctx.fillStyle = ensureFrameGradients(W, H, state.mapMode === 'dark').outroVeil;
+          ctx.fillRect(0, 0, W, H);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = state.mapMode === 'dark' ? '#ffffff' : '#06152a';
+          fitText('Your trip will play here', W / 2, H / 2, W - 40 * s, 20 * s, 800);
+          fitText('Type a trip or choose your travel file', W / 2, H / 2 + 24 * s, W - 40 * s, 12.5 * s, 600);
+          ctx.restore();
+        }
         return;
       }
 
@@ -4873,12 +4941,13 @@
       } else if (dtSec > 0) {
         camMoving = followCam(state.cam, camVel, targetCam, isOutro, Math.min(0.05, dtSec));
       }
-      mapTiles().hold = dtSec > 0 && state.groupMode === 'city' && Math.abs(camVel.zoom) > 3;
+      tileMgr.hold = dtSec > 0 && state.groupMode === 'city' && Math.abs(camVel.zoom) > 3;
 
       const view3D = state.viewMode === '3d' ? get3DParams(W, H) : null;
       const drawCam = view3D
         ? { mx: state.cam.mx, my: state.cam.my, zoom: Math.max(2.0, state.cam.zoom - view3D.bufZoomOffset) }
         : state.cam;
+      let photoFrom = null;
       const drawW = state.viewMode === '3d' ? mapBuf.width : W;
       const drawH = state.viewMode === '3d' ? mapBuf.height : H;
       const invScale = 1 / (Math.pow(2, drawCam.zoom) * TILE_SIZE);
@@ -4904,9 +4973,12 @@
         drawPastTrips(ctx, activeIdx, state.cam, W, H, s, 0.60, tSec, fMinX, fMaxX, fMinY, fMaxY);
         drawTripStroke(ctx, activeTrip, activeProg, state.cam, W, H, s, 1, !isOutro, tSec);
         draw3hCityLabels(seen3hCities, state.cam, W, H, s, false, null, hudAlpha);
+        const px = Math.pow(2, state.cam.zoom) * TILE_SIZE;
+        photoFrom = { x: (head.mx - state.cam.mx) * px + W / 2, y: (head.my - state.cam.my) * px + H / 2 };
       }
 
-      drawHUD(W, H, s, activeTrip, head.ts, head.modeIdx, liveKm, seen3hCities.size, tSec, hudAlpha, hudDriftPx);
+      drawHUD(W, H, s, activeTrip, head.ts, head.modeIdx, liveKm, reached.gain + (activeTrip.gainM || 0) * activeProg, seen3hCities.size, tSec, hudAlpha, hudDriftPx);
+      if (state.photoShow.length) drawRoutePhotos(W, H, s, tSec, photoFrom, hudAlpha);
       if (isOutro) drawBlendedSummaryOutro(W, H, s, outroElapsed);
     }
 
@@ -4946,7 +5018,7 @@
       stageEl.classList.remove('by-hand');
       if ($('btnZoomReset')) $('btnZoomReset').hidden = true;
     }
-    const canMoveMap = () => state.hasData && !state.exporting && state.viewMode === '2d';
+    const canMoveMap = () => state.hasData && !state.review && !state.exporting && state.viewMode === '2d';
     /* Zoom by dz steps and move by (dx, dy), keeping the map under the point (x, y) in place. All in screen pixels. */
     function moveMap(x, y, dx, dy, dz) {
       if (!canMoveMap()) return;
@@ -4960,7 +5032,7 @@
       const from = 1 / (Math.pow(2, handCam.zoom) * TILE_SIZE);
       // Level 16 is the sharpest map there is: stop where its tiles reach their normal size
       const least = Math.min(handCam.zoom, Math.max(2, Math.log2(canvas.height / TILE_SIZE)));
-      handCam.zoom = Math.max(least, Math.min(Math.max((isSatellite() ? SAT_MAX_Z : 16) + Math.log2(k), handCam.zoom), handCam.zoom + dz));
+      handCam.zoom = Math.max(least, Math.min(Math.max(16 + Math.log2(k), handCam.zoom), handCam.zoom + dz));
       const to = 1 / (Math.pow(2, handCam.zoom) * TILE_SIZE);
       handCam.mx = Math.max(0, Math.min(1, handCam.mx + ox * from - (ox + dx * k) * to));
       const edge = Math.min(0.5, canvas.height / 2 * to);
@@ -5083,7 +5155,7 @@
         const c = view3D ? { mx: cam.mx, my: cam.my, zoom: Math.max(2, cam.zoom - view3D.bufZoomOffset) } : cam;
         const z = clampZ(view3D ? Math.round(c.zoom + view3D.tileZOffset) : lastZ);
         const n = 1 << z;
-        if (z < 5 && !isSatellite()) greenCover.want(view3D ? mapBuf.width : W, view3D ? mapBuf.height : H, c, view3D, orbit);
+        if (z < 5) greenCover.want(view3D ? mapBuf.width : W, view3D ? mapBuf.height : H, c, view3D, orbit);
         listVisibleTiles(vis, view3D ? mapBuf.width : W, view3D ? mapBuf.height : H, c, z, view3D, orbit);
         for (let i = 0; i < vis.length; i += 2) {
           const x = ((vis[i] % n) + n) % n, y = vis[i + 1], key = `${z}/${x}/${y}`;
@@ -5092,6 +5164,16 @@
           else found.set(key, { z, x, y, t, seen: 1 });
         }
       };
+
+      if (state.review) {
+        const r = getReview();
+        for (const sc of r.scenes) {
+          if (sc.name !== 'map' && sc.name !== 'longest') continue;
+          const cam = reviewCam(sc.name, r, W, H), z = Math.round(cam.zoom - tileBoost(W, H));
+          for (const more of [0, 0.1]) note({ ...cam, zoom: cam.zoom + more }, pickTileZ(cam.zoom + more - tileBoost(W, H), z), 0, Math.max(fromSec, sc.t0));
+        }
+        return Array.from(found.values()).slice(0, maxTiles);
+      }
 
       // The overview first: it doubles as a stand-in wherever a detailed tile is still on its way
       const overview = computeTargetCam(getGlobalBbox(), W, H, true);
@@ -5114,7 +5196,7 @@
         if (f % 3 === 0 && t >= fromSec - 0.1 && !(state.groupMode === 'city' && Math.abs(vel.zoom) > 3)) note(cam, lastZ, orbit, t);
       }
 
-      if (state.groupMode === 'city') maxTiles = Math.min(maxTiles, Math.floor(mapTiles().maxCacheSize / (isSatellite() ? 1 : 4) * 0.9));
+      if (state.groupMode === 'city') maxTiles = Math.min(maxTiles, Math.floor(tileMgr.maxCacheSize / 4 * 0.9));
       let list = Array.from(found.values());
       // Very long histories: keep the tiles that stay on screen longest
       if (list.length > maxTiles) list = list.sort((a, b) => b.seen - a.seen).slice(0, maxTiles);
@@ -5132,7 +5214,7 @@
       const badge = $('preloadBadge');
       const btn = $('btnPreload');
       state.preloading = true;
-      await mapTiles().preloadList(collectRouteTiles(canvas.width, canvas.height, state.curSec, plannedTo, LOOKAHEAD_MAX_TILES), state.mapMode === 'dark', (p) => {
+      await tileMgr.preloadList(collectRouteTiles(canvas.width, canvas.height, state.curSec, plannedTo, LOOKAHEAD_MAX_TILES), state.mapMode === 'dark', (p) => {
         if (run !== preloadRun || quiet) return;
         state.preloadPct = Math.round(p * 100);
         const busy = state.preloadPct < 100;
@@ -5158,7 +5240,7 @@
     }
 
     function updateScrubberDOM() {
-      stageEl.classList.toggle('in-summary', state.hasData && state.curSec >= getOutroStart());
+      stageEl.classList.toggle('in-summary', !state.hasData || state.curSec >= getOutroStart());
       if ($('scrubber')) {
         const max = String(state.durationSec);
         if ($('scrubber').max !== max) $('scrubber').max = max;
@@ -5170,7 +5252,7 @@
         $('lblCurTime').textContent = curStr;
       }
       setText('lblTotTime', `${state.durationSec.toFixed(1)}s`);
-      const phaseStr = state.curSec >= getOutroStart() ? 'Summary Outro' : 'Animating Route';
+      const phaseStr = state.review ? 'Year in Review' : state.curSec >= getOutroStart() ? 'Summary Outro' : 'Animating Route';
       if (phaseStr !== lastDomPhaseStr && $('lblPhase')) {
         lastDomPhaseStr = phaseStr;
         $('lblPhase').textContent = phaseStr;
@@ -5455,9 +5537,9 @@
         for (let f = 0; f < total; f++) {
           const tSec = f / fps;
           renderFrame(tSec, f ? 1 / fps : 0);
-          if (waitLeft > 0 && !mapTiles().hold && _frameTiles.some((t) => !t)) {
+          if (waitLeft > 0 && !tileMgr.hold && _frameTiles.some((t) => !t)) {
             const from = performance.now(), until = from + Math.min(5000, waitLeft);
-            while ((mapTiles().queue.length || mapTiles().activeCount) && performance.now() < until && !state.exportAbort) await new Promise((r) => setTimeout(r, 15));
+            while ((tileMgr.queue.length || tileMgr.activeCount) && performance.now() < until && !state.exportAbort) await new Promise((r) => setTimeout(r, 15));
             waitLeft -= performance.now() - from;
             renderFrame(tSec, 0);
           }
@@ -5507,12 +5589,15 @@
       const prevBuf = mapBuf.width;
 
       try {
+        climbHurry = true;
+        await Promise.race([climbReady, new Promise((r) => setTimeout(r, 6000))]);
+        climbHurry = false;
         const short = Math.min(W, H), large = short >= 1440;
         const largeEnc = await askEncoder(W, H, state.targetFps === 60 ? 60 : 30);
         if (large && !largeEnc) throw new Error('this device cannot make a video this large. Please choose a smaller size.');
         if (state.viewMode === '3d') mapBuf.width = mapBuf.height = short >= 1000
           ? Math.max(MAP_BUF_EXPORT, MAP_BUF_PREVIEW, large ? Math.min(MAP_BUF_LIMIT, short >= 2160 ? 6144 : 4096) : 0) : MAP_BUF_EXPORT;
-        await mapTiles().preloadList(collectRouteTiles(W, H, 0, state.durationSec, EXPORT_MAX_TILES), state.mapMode === 'dark', (p) => {
+        await tileMgr.preloadList(collectRouteTiles(W, H, 0, state.durationSec, EXPORT_MAX_TILES), state.mapMode === 'dark', (p) => {
           if ($('exportProgFill')) $('exportProgFill').style.width = `${Math.round(p * 18)}%`;
           if ($('exportProgText')) $('exportProgText').textContent = `Preloading map tiles (${Math.round(p * 100)}%)...`;
         }, () => state.exportAbort);
@@ -5646,6 +5731,7 @@
         }
       } finally {
         state.exporting = false;
+        climbHurry = false;
         canvas.width = prevW;
         canvas.height = prevH;
         mapBuf.width = prevBuf;
@@ -5761,7 +5847,7 @@
     function loadWorldTiles() {
       const list = [];
       for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) list.push({ z: 2, x, y });
-      mapTiles().preloadList(list, state.mapMode === 'dark').catch(() => {});
+      tileMgr.preloadList(list, state.mapMode === 'dark').catch(() => {});
     }
     function setTheme(mode) {
       state.mapMode = mode;
@@ -5775,21 +5861,6 @@
     }
     if ($('btnThemeDark')) $('btnThemeDark').addEventListener('click', () => { setTheme('dark'); saveSetting('theme', 'dark'); });
     if ($('btnThemeLight')) $('btnThemeLight').addEventListener('click', () => { setTheme('light'); saveSetting('theme', 'light'); });
-
-    function setMapStyle(style) {
-      if (state.exporting || style === state.mapStyle) return;
-      mapTiles().clearQueue();
-      state.mapStyle = style;
-      if ($('btnStyleNormal')) $('btnStyleNormal').classList.toggle('active', style === 'normal');
-      if ($('btnStyleSat')) $('btnStyleSat').classList.toggle('active', style === 'satellite');
-      if (!state.hasData) return; // starting up: the boot code loads the map
-      requestRender(false);
-      loadWorldTiles();
-      autoPreloadActiveMap(false);
-    }
-    for (const [id, style] of [['btnStyleNormal', 'normal'], ['btnStyleSat', 'satellite']]) {
-      if ($(id)) $(id).addEventListener('click', () => { setMapStyle(style); saveSetting('mapStyle', state.mapStyle); });
-    }
 
     /* 3D Open Maps belongs to By City only */
     function syncViewModeLock() {
@@ -5868,7 +5939,7 @@
     if ($('btnJumpSummary')) {
       $('btnJumpSummary').addEventListener('click', () => {
         if (!state.hasData) return;
-        state.curSec = Math.min(state.durationSec, getOutroStart() + 1.4);
+        state.curSec = Math.min(state.durationSec, state.review ? getReview().scenes.slice(-1)[0].t0 + 3 : getOutroStart() + 1.4);
         state.playing = false;
         if ($('btnPlayPause')) $('btnPlayPause').textContent = 'Play';
         updateScrubberDOM();
@@ -5926,6 +5997,7 @@
         if ($('durValLbl')) $('durValLbl').textContent = `${state.durationSec}s`;
         saveSetting('seconds', state.durationSec);
         rebuildSchedule();
+        photoStatus();
         state.curSec = Math.min(state.curSec, state.durationSec);
         updateScrubberDOM();
         requestRender(true);
@@ -5953,8 +6025,8 @@
        open that sheet only right after a tap, so a new video ends in a box with one more button to press. */
     const shareBox = $('shareDialog');
     let sharedLook = '', sharedTrips = null, savedBlob = null;
-    const videoLook = () => [state.ratio, state.units, state.mapMode, state.mapStyle, state.viewMode, state.camMode, state.durationSec, state.targetFps,
-      state.tiltDeg, state.autoOrbit, state.selectedYear, $('resSelect') ? $('resSelect').value : ''].join('|');
+    const videoLook = () => [state.ratio, state.units, state.mapMode, state.viewMode, state.camMode, state.durationSec, state.targetFps,
+      state.tiltDeg, state.autoOrbit, state.selectedYear, state.review, photoRev, state.summary.gainM, $('resSelect') ? $('resSelect').value : ''].join('|');
     function shareFile() {
       if (!state.lastMp4Blob || typeof File !== 'function' || !navigator.share || !navigator.canShare) return null;
       const file = new File([state.lastMp4Blob], 'rovelog.mp4', { type: 'video/mp4' });
@@ -6083,7 +6155,8 @@
         const item = e.target.closest('[data-trip-idx]');
         if (!item) return;
         const idx = parseInt(item.dataset.tripIdx, 10);
-        if (state.schedule[idx]) {
+        if (state.schedule[idx] && !state.exporting) {
+          setReview(false);
           state.curSec = state.schedule[idx].start + 0.05;
           plannedTo = 0;
           releaseMap();
@@ -6852,13 +6925,811 @@
       $('btnPdfShare').addEventListener('click', () => { if (pdfFile) navigator.share({ title: $('pdfTitle').value, files: [pdfFile] }).catch(() => {}); });
     }
 
+    /* =========================================================================
+       15. ELEVATION GAIN
+       From the heights in the file when it has them. Otherwise estimated from open terrain tiles at the
+       recorded points only, so nothing is invented for the hills in between. Only tile numbers are asked for,
+       the same as for the map itself. Flights and boats do not count.
+    ========================================================================= */
+    const climbs = (l) => l.modeIdx !== 4 && l.modeIdx !== 7;
+    const heightText = (m) => (state.units === 'mi' ? `${numFmt.format(Math.round(m * 3.28084))} ft` : `${numFmt.format(Math.round(m))} m`);
+    const hasClimb = () => Number.isFinite(state.summary.gainM) && state.summary.gainM >= 1;
+    let climbRun = 0, climbReady = Promise.resolve(), climbHurry = false;
+
+    function sumClimb() {
+      const total = (legs) => {
+        const land = legs.filter(climbs);
+        return land.length && land.every((l) => Number.isFinite(l.gainM)) ? land.reduce((v, l) => v + l.gainM, 0) : NaN;
+      };
+      for (const t of state.trips) t.gainM = total(t.legs);
+      state.summary.gainM = total(state.shownLegs);
+      progressCache.sched = null;
+    }
+    function showClimb(note) {
+      const land = state.shownLegs.filter(climbs), ok = Number.isFinite(state.summary.gainM);
+      setText('kpiClimb', ok ? heightText(state.summary.gainM) : '—');
+      setText('kpiClimbSub', ok ? (land.some((l) => l.gainGuess) ? 'Estimated from terrain' : 'From your file') : note || (land.length ? 'Not available' : 'No land travel'));
+    }
+    const heightTiles = new Map();
+    async function heightTile(z, x, y) {
+      const key = `${z}/${x}/${y}`;
+      if (heightTiles.has(key)) return heightTiles.get(key);
+      const img = await tileMgr.loadWithImage(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${key}.png`);
+      if (!img) return null;
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, 256, 256).data, out = new Int16Array(65536);
+      for (let i = 0; i < 65536; i++) out[i] = d[i * 4] * 256 + d[i * 4 + 1] - 32768;
+      if (heightTiles.size > 80) heightTiles.delete(heightTiles.keys().next().value);
+      heightTiles.set(key, out);
+      return out;
+    }
+    async function estimateClimb(legs, run) {
+      const P = state.pts, stale = () => run !== climbRun, TOP = 11, MAX_TILES = 36;
+      if (legs.length > 3000) { showClimb('Too many trips to estimate'); return; }
+      showClimb('Estimating...');
+      const spots = legs.map((l) => {
+        const n = Math.min(l.n, 200), out = [];
+        for (let i = 0; i < n; i++) {
+          const k = (l.at + Math.round(i * (l.n - 1) / Math.max(1, n - 1))) * 3;
+          out.push(latLonToMerc(P[k], P[k + 1]));
+        }
+        return out;
+      });
+      let z = TOP, need = null;
+      for (; z >= 7; z--) {
+        need = new Set();
+        for (const list of spots) for (const m of list) need.add(`${Math.floor(m[0] * 2 ** z)}/${Math.floor(m[1] * 2 ** z)}`);
+        if (need.size <= MAX_TILES) break;
+      }
+      if (z < 7) { showClimb('Too large an area to estimate'); return; }
+      await mapIdle(() => stale() || climbHurry, 500); // the map comes first
+      if (stale()) return;
+      const jobs = Array.from(need), got = new Map();
+      await Promise.all(Array.from({ length: 4 }, async () => {
+        while (jobs.length && !stale()) {
+          const k = jobs.pop(), [x, y] = k.split('/').map(Number);
+          got.set(k, await heightTile(z, x, y));
+        }
+      }));
+      while (state.exporting && !climbHurry && !stale()) await pause(300); // one video, one set of figures
+      if (stale()) return;
+      legs.forEach((l, i) => {
+        const h = spots[i].map((m) => {
+          const x = m[0] * 2 ** z, y = m[1] * 2 ** z, t = got.get(`${Math.floor(x)}/${Math.floor(y)}`);
+          return t ? t[Math.floor((y % 1) * 256) * 256 + Math.floor((x % 1) * 256)] : NaN;
+        });
+        l.gainM = climbOf(h, 20);
+        l.gainGuess = true;
+      });
+      sumClimb();
+      renderDashboardDOM();
+      requestRender(false);
+    }
+    function updateClimb() {
+      const run = ++climbRun;
+      sumClimb();
+      const todo = state.shownLegs.filter((l) => climbs(l) && !Number.isFinite(l.gainM));
+      showClimb('');
+      climbReady = todo.length ? estimateClimb(todo, run).catch(() => { if (run === climbRun) showClimb(''); }) : Promise.resolve();
+    }
+
+    /* =========================================================================
+       16. PHOTOS ON THE ROUTE
+       Read, matched and drawn on this device only. A photo's place wins, then its time, then the stop the user picks.
+    ========================================================================= */
+    const MAX_PHOTOS = 40, PHOTO_SEC = 2.4, PHOTO_MIN_SEC = 1.1, PHOTO_SHARE = 0.6;
+    const photos = [];
+    let photoRev = 0;
+
+    /* Place and time from a photo's EXIF block: JPEG, HEIC, PNG and WebP all hold the same kind */
+    function readPhotoTags(buf) {
+      const b = new Uint8Array(buf), v = new DataView(buf), out = { local: NaN, ts: NaN, lat: NaN, lon: NaN };
+      let base = -1;
+      const tiff = (p) => p + 8 < b.length && ((b[p] === 0x49 && b[p + 1] === 0x49 && b[p + 2] === 42 && !b[p + 3]) || (b[p] === 0x4d && b[p + 1] === 0x4d && !b[p + 2] && b[p + 3] === 42));
+      for (let i = 0; i < b.length - 16 && base < 0; i++) {
+        if ((b[i] | 32) !== 0x65 || (b[i + 1] | 32) !== 0x78 || (b[i + 2] | 32) !== 0x69 || (b[i + 3] | 32) !== 0x66) continue;
+        for (const skip of [6, 4, 8]) if (tiff(i + skip)) { base = i + skip; break; }
+      }
+      if (base < 0) return out;
+      const le = b[base] === 0x49;
+      const dir = (off) => {
+        const tags = new Map();
+        try {
+          const n = v.getUint16(base + off, le);
+          for (let i = 0; i < n; i++) {
+            const p = base + off + 2 + i * 12, type = v.getUint16(p + 2, le), count = v.getUint32(p + 4, le);
+            const size = ({ 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 }[type] || 1) * count;
+            tags.set(v.getUint16(p, le), { type, count, at: size > 4 ? base + v.getUint32(p + 8, le) : p + 8 });
+          }
+        } catch (_) {}
+        return tags;
+      };
+      const text = (t) => { if (!t || t.count > 64) return ''; let s = ''; for (let i = 0; i < t.count && b[t.at + i]; i++) s += String.fromCharCode(b[t.at + i]); return s; };
+      const ratios = (t) => { try { return t ? [0, 1, 2].slice(0, t.count).map((i) => v.getUint32(t.at + i * 8, le) / v.getUint32(t.at + i * 8 + 4, le)) : []; } catch (_) { return []; } };
+      const pointer = (t) => { try { return t ? v.getUint32(t.at, le) : 0; } catch (_) { return 0; } };
+      const main = dir(v.getUint32(base + 4, le)), exif = pointer(main.get(0x8769)) ? dir(pointer(main.get(0x8769))) : new Map(), gps = pointer(main.get(0x8825)) ? dir(pointer(main.get(0x8825))) : new Map();
+      const when = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(text(exif.get(0x9003)) || text(exif.get(0x9004)) || text(main.get(0x0132)));
+      if (when && +when[1] > 1980) out.local = Date.UTC(+when[1], +when[2] - 1, +when[3], +when[4], +when[5], +when[6]);
+      const deg = (t) => { const r = ratios(t); return r.length === 3 ? r[0] + (r[1] || 0) / 60 + (r[2] || 0) / 3600 : NaN; };
+      const lat = deg(gps.get(2)) * (/S/i.test(text(gps.get(1))) ? -1 : 1), lon = deg(gps.get(4)) * (/W/i.test(text(gps.get(3))) ? -1 : 1);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon)) { out.lat = lat; out.lon = lon; }
+      const zone = parseOffsetFromISO('T' + (text(exif.get(0x9011)) || text(exif.get(0x9010))));
+      const day = /^(\d{4}):(\d\d):(\d\d)/.exec(text(gps.get(0x1d))), clock = ratios(gps.get(7));
+      const utc = day && clock.length === 3 ? Date.UTC(+day[1], +day[2] - 1, +day[3], clock[0], clock[1], clock[2]) : NaN;
+      if (Number.isFinite(out.local) && zone !== null) out.ts = out.local - zone * 60000;
+      else if (Number.isFinite(utc)) out.ts = utc;
+      return out;
+    }
+    const zoneMin = (lon, country) => (country === 'India' ? 330 : Math.round(lon / 15) * 60);
+    /* A camera clock without a time zone is taken as local time at the photo's place, or on the trip */
+    const photoTime = (p) => (Number.isFinite(p.ts) ? p.ts : p.local - (Number.isFinite(p.lon) ? zoneMin(p.lon, lookupCity(p.lat, p.lon).country) : state.primaryOffsetMin) * 60000);
+
+    function nearestOnTrip(t, mx, my) {
+      let best = Infinity, pos = 0, ts = t.tsArr[0];
+      for (let i = 1; i < t.n; i++) {
+        const ax = t.mxArr[i - 1], ay = t.myArr[i - 1], dx = t.mxArr[i] - ax, dy = t.myArr[i] - ay, len = dx * dx + dy * dy;
+        const f = len > 0 ? Math.max(0, Math.min(1, ((mx - ax) * dx + (my - ay) * dy) / len)) : 0;
+        const d = Math.hypot(ax + dx * f - mx, ay + dy * f - my);
+        if (d < best) { best = d; pos = t.cumArr[i - 1] + (t.cumArr[i] - t.cumArr[i - 1]) * f; ts = t.tsArr[i - 1] + (t.tsArr[i] - t.tsArr[i - 1]) * f; }
+      }
+      return { d: best, pos, ts };
+    }
+    function placeOne(p, trips) {
+      const real = state.source === 'file' && !state.untimed, ts = photoTime(p), timed = Number.isFinite(ts) && (real || state.source === 'photos');
+      const near = (lat, lon, maxKm, useTime) => {
+        const m = latLonToMerc(lat, lon), world = 40075 * Math.cos(lat * DEG2RAD), pad = maxKm / world;
+        let best = null, low = Infinity;
+        trips.forEach((t, idx) => {
+          const b = t.bbox;
+          if (m[0] < b.minX - pad || m[0] > b.maxX + pad || m[1] < b.minY - pad || m[1] > b.maxY + pad) return;
+          const hit = nearestOnTrip(t, m[0], m[1]), km = hit.d * world;
+          if (km > maxKm) return;
+          const cost = km + (useTime ? Math.min(2000, Math.abs(hit.ts - ts) / 3600000) * 0.5 : 0);
+          if (cost < low) { low = cost; best = { idx, pos: hit.pos }; }
+        });
+        return best;
+      };
+      if (p.pick === 'hide') return { how: 'Left out' };
+      if (p.pick) {
+        const c = state.cityMetaMap.get(p.pick), hit = c && near(c.lat, c.lon, 60, false);
+        if (hit) return { ...hit, label: c.city, how: 'At the stop you picked' };
+      }
+      if (Number.isFinite(p.lat)) {
+        const hit = near(p.lat, p.lon, 30, timed);
+        if (hit) return { ...hit, label: lookupCity(p.lat, p.lon).city || '', how: 'Placed by its location' };
+      }
+      if (timed) {
+        let best = null, low = 36 * 3600000;
+        trips.forEach((t, idx) => {
+          const gap = Math.max(0, t.startTs - ts, ts - t.endTs);
+          if (gap >= low) return;
+          let i = 1;
+          while (i < t.n - 1 && t.tsArr[i] < ts) i++;
+          const span = t.tsArr[i] - t.tsArr[i - 1], f = span > 0 ? Math.max(0, Math.min(1, (ts - t.tsArr[i - 1]) / span)) : 0;
+          low = gap;
+          best = { idx, pos: t.cumArr[i - 1] + (t.cumArr[i] - t.cumArr[i - 1]) * f };
+        });
+        // A photo from a place far off the route is not on this trip, whatever its time says
+        if (best && !Number.isFinite(p.lat)) {
+          const h = getHeadState(trips[best.idx], best.pos, { heading: 0 }), lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * h.my))) / DEG2RAD;
+          return { ...best, label: lookupCity(lat, h.mx * 360 - 180).city || '', how: 'Placed by its time' };
+        }
+      }
+      return { how: Number.isFinite(p.lat) ? 'Taken away from this route: pick a stop' : Number.isFinite(p.local) && real ? 'Not from these dates: pick a stop' : 'No location in this photo: pick a stop' };
+    }
+    /* Which photos show, in route order, and for how long. Called whenever the schedule is made. */
+    function planPhotos(trips, sec) {
+      for (const p of photos) p.spot = !state.isSample && trips.length ? placeOne(p, trips) : { how: 'Waiting for your trip' };
+      let list = photos.filter((p) => p.spot.idx !== undefined);
+      list.sort((a, b) => a.spot.idx - b.spot.idx || a.spot.pos - b.spot.pos || (photoTime(a) - photoTime(b)) || 0);
+      const most = Math.max(1, Math.floor(sec * PHOTO_SHARE / PHOTO_MIN_SEC)), all = list;
+      if (list.length > most) list = Array.from({ length: most }, (_, i) => all[Math.floor(i * all.length / most)]);
+      for (const p of all) p.shown = list.includes(p);
+      return { list, placed: all.length, each: list.length ? Math.min(PHOTO_SEC, sec * PHOTO_SHARE / list.length) : 0 };
+    }
+    /* Share of the moving time at which a trip reaches a route position (By City lingers in the city) */
+    function timeAtPos(sc, pos) {
+      const F = getCityFocus();
+      if (!F) return pos;
+      const plan = getCityPlan(sc, F);
+      let k = 1;
+      while (k < plan.pos.length - 1 && plan.pos[k] < pos) k++;
+      const span = plan.pos[k] - plan.pos[k - 1];
+      return plan.time[k - 1] + (plan.time[k] - plan.time[k - 1]) * (span > 1e-9 ? Math.max(0, Math.min(1, (pos - plan.pos[k - 1]) / span)) : 1);
+    }
+    /* The route stands still while a photo shows */
+    function movedShare(sc, tSec) {
+      const move = Math.max(0.05, sc.end - sc.start - (sc.held || 0));
+      let gone = 0;
+      for (const h of sc.holds || []) {
+        const at = h.p * move + gone, t = tSec - sc.start;
+        if (t <= at) break;
+        if (t < at + h.sec) return h.p;
+        gone += h.sec;
+      }
+      return Math.max(0, Math.min(1, (tSec - sc.start - gone) / move));
+    }
+    function photoCard(p, cx, cy, maxW, maxH, s, scale, turn, alpha, caption) {
+      const edge = 6 * s, foot = caption ? 23 * s : edge, k = Math.min((maxW - edge * 2) / p.img.width, (maxH - edge - foot) / p.img.height);
+      const w = p.img.width * k, h = p.img.height * k, cw = w + edge * 2, ch = h + edge + foot;
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(cx, cy);
+      ctx.rotate(turn);
+      ctx.scale(scale, scale);
+      ctx.shadowColor = 'rgba(3, 8, 18, 0.55)';
+      ctx.shadowBlur = 20 * s;
+      ctx.shadowOffsetY = 6 * s;
+      ctx.fillStyle = '#fffdf8';
+      rRect(ctx, -cw / 2, -ch / 2, cw, ch, 9 * s);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.save();
+      rRect(ctx, -w / 2, -ch / 2 + edge, w, h, 5 * s);
+      ctx.clip();
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(p.img, -w / 2, -ch / 2 + edge, w, h);
+      ctx.restore();
+      if (caption) {
+        ctx.fillStyle = '#06152a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${10.5 * s}px ${FONT_FAM}`;
+        ctx.fillText(caption, 0, ch / 2 - foot / 2, w);
+      }
+      ctx.restore();
+    }
+    function drawRoutePhotos(W, H, s, tSec, from, alpha) {
+      for (const h of state.photoShow) {
+        if (tSec < h.t0 || tSec >= h.t1 || alpha <= 0.01) continue;
+        const rise = easeOutCubic((tSec - h.t0) / 0.42), fall = easeOutCubic((h.t1 - tSec) / 0.28), a = Math.min(rise, fall) * alpha;
+        const top = 72 * s, bottom = H - 88 * s, cx = W / 2, cy = (top + bottom) / 2, x = from ? from.x : cx, y = from ? from.y : cy;
+        ctx.save();
+        ctx.fillStyle = state.mapMode === 'dark' ? `rgba(7, 13, 24, ${0.34 * a})` : `rgba(250, 246, 236, ${0.38 * a})`;
+        ctx.fillRect(0, 0, W, H);
+        const day = Number.isFinite(h.photo.local) ? formatDateTimeInActiveTz(photoTime(h.photo), true) : '';
+        photoCard(h.photo, x + (cx - x) * rise, y + (cy - y) * rise, W * 0.8, bottom - top, s, 0.12 + 0.88 * rise, (h.no % 2 ? 1 : -1) * 0.035 * rise, a, [h.photo.spot.label, day].filter(Boolean).join(' · '));
+        ctx.restore();
+      }
+    }
+
+    const photoBox = $('photoDialog');
+    function photoStatus(note) {
+      if (!$('photoStatus')) return;
+      const on = photos.filter((p) => p.spot && p.spot.idx !== undefined), left = on.filter((p) => !p.shown).length;
+      const label = photos.length ? `Photos (${photos.length})` : 'Add Photos';
+      document.querySelectorAll('[data-open-photos]').forEach((b) => { b.textContent = label; });
+      $('photoStatus').textContent = note || (!photos.length ? '' : state.isSample || !state.hasData ? 'Now choose your travel file or type your trip, and these photos will appear along it.'
+        : `${on.length - left} of ${photos.length} photos will show in the video.${left ? ' Make the video longer to fit the rest.' : ''}`);
+    }
+    function renderPhotoList() {
+      const list = $('photoList');
+      if (!list) return;
+      list.textContent = '';
+      const stops = [];
+      if (!state.isSample) for (const t of state.trips) for (const k of t.cities) if (!stops.includes(k) && stops.length < 200) stops.push(k);
+      photos.forEach((p) => {
+        const row = document.createElement('div'), img = document.createElement('img'), mid = document.createElement('div'), name = document.createElement('div'), how = document.createElement('span');
+        const sel = document.createElement('select'), del = document.createElement('button');
+        row.className = 'photo-row';
+        img.src = p.thumb; img.alt = '';
+        name.className = 'photo-name'; name.textContent = p.name;
+        how.textContent = p.spot ? p.spot.how + (p.spot.label ? ` · ${p.spot.label}` : '') : '';
+        sel.className = 'field-select';
+        sel.setAttribute('aria-label', `Where to show ${p.name}`);
+        for (const [v, t] of [['', 'Automatic'], ...stops.map((k) => [k, k.split(',')[0]]), ['hide', 'Do not show']]) sel.add(new Option(t, v, false, v === p.pick));
+        sel.addEventListener('change', () => { p.pick = sel.value; photosChanged(); });
+        del.type = 'button'; del.className = 'btn btn-sm'; del.textContent = 'Remove';
+        del.setAttribute('aria-label', `Remove ${p.name}`);
+        del.addEventListener('click', () => { photos.splice(photos.indexOf(p), 1); photosChanged(); });
+        mid.append(name, how);
+        row.append(img, mid, sel, del);
+        list.append(row);
+      });
+      photoStatus();
+    }
+    function setDuration(sec) {
+      state.durationSec = sec;
+      if ($('durSlider')) $('durSlider').value = sec;
+      if ($('durValLbl')) $('durValLbl').textContent = `${sec}s`;
+    }
+    function photosChanged(note) {
+      photoRev++;
+      rebuildSchedule();
+      state.curSec = Math.min(state.curSec, state.durationSec);
+      renderPhotoList();
+      if (note) photoStatus(note);
+      updateScrubberDOM();
+      requestRender(true);
+    }
+    async function openPhoto(file) {
+      const head = await file.slice(0, 12).arrayBuffer(), h = new Uint8Array(head), jpeg = h[0] === 0xff && h[1] === 0xd8;
+      const tags = readPhotoTags(await file.slice(0, jpeg ? 524288 : 41943040).arrayBuffer());
+      let src = null, url = '';
+      try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (_) {
+        url = URL.createObjectURL(file);
+        src = await tileMgr.loadWithImage(url);
+      }
+      if (!src || !src.width) { if (url) URL.revokeObjectURL(url); return null; }
+      const shrink = (most) => {
+        const k = Math.min(1, most / Math.max(src.width, src.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(src.width * k)); c.height = Math.max(1, Math.round(src.height * k));
+        const g = c.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(src, 0, 0, c.width, c.height);
+        return c;
+      };
+      const out = { name: file.name, size: file.size, img: shrink(1200), thumb: shrink(120).toDataURL('image/jpeg', 0.8), pick: '', ...tags };
+      if (src.close) src.close();
+      if (url) URL.revokeObjectURL(url);
+      return out;
+    }
+    async function addPhotos(files) {
+      const bad = [];
+      let extra = 0;
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        if (photos.some((p) => p.name === f.name && p.size === f.size)) continue;
+        if (photos.length >= MAX_PHOTOS) { extra = files.length - i; break; }
+        photoStatus(`Reading photo ${i + 1} of ${files.length}...`);
+        let p = null;
+        try { p = await openPhoto(f); } catch (_) {}
+        if (p) photos.push(p); else bad.push(f.name);
+      }
+      const notes = [];
+      if (bad.length) notes.push(`${bad.slice(0, 3).join(', ')} could not be opened here.${bad.some((n) => /\.hei[cf]$/i.test(n)) ? ' This browser cannot show HEIC photos: save them as JPEG first.' : ''}`);
+      if (extra) notes.push(`${MAX_PHOTOS} photos at most, so ${extra} were left out.`);
+      // No trip of their own yet: photos that know where they were taken make one
+      if ((state.isSample || !state.hasData) && await tripFromPhotos()) notes.push('Your trip was made from the places in your photos.');
+      if (state.hasData && !state.isSample && !state.exporting) {
+        const placed = photos.filter((p) => p.spot && p.spot.idx !== undefined).length;
+        const want = Math.min(90, Math.ceil(placed * 2.2 / PHOTO_SHARE + OUTRO_SEC));
+        if (want > state.durationSec) { setDuration(want); notes.push(`The video is now ${want} seconds long to fit them.`); }
+      }
+      photosChanged();
+      if (notes.length) photoStatus(`${$('photoStatus').textContent} ${notes.join(' ')}`.trim());
+    }
+    async function tripFromPhotos() {
+      const list = photos.filter((p) => Number.isFinite(p.lat)).map((p) => ({ lat: p.lat, lon: p.lon, ts: photoTime(p) }));
+      if (list.length < 2) return false;
+      if (list.every((p) => Number.isFinite(p.ts))) list.sort((a, b) => a.ts - b.ts);
+      else list.forEach((p, i) => { p.ts = Date.now() - (list.length - i) * 86400000; });
+      const stops = [];
+      for (const p of list) {
+        const last = stops[stops.length - 1];
+        if (last && haversineKm(last.lat, last.lon, p.lat, p.lon) < 0.3) last.to = p.ts; else stops.push({ ...p, to: p.ts });
+      }
+      if (stops.length < 2) return false;
+      const iso = isoIn(zoneMin(stops[0].lon, lookupCity(stops[0].lat, stops[0].lon).country)), segs = [];
+      const at = (p) => `${p.lat.toFixed(6)}°, ${p.lon.toFixed(6)}°`;
+      const stay = (p, a, b) => { if (b > a) segs.push({ startTime: iso(a), endTime: iso(b), visit: { topCandidate: { placeLocation: { latLng: at(p) } } } }); };
+      for (let i = 1; i < stops.length; i++) {
+        const a = stops[i - 1], b = stops[i], km = haversineKm(a.lat, a.lon, b.lat, b.lon);
+        const go = Math.max(a.to, b.ts - km / (km > 900 ? 700 : 50) * 3600000), end = Math.max(b.ts, go + 60000);
+        stay(a, a.ts, go);
+        segs.push({ startTime: iso(go), endTime: iso(end), activity: { start: { latLng: at(a) }, end: { latLng: at(b) }, distanceMeters: km * 1000, topCandidate: { type: 'UNKNOWN' } } });
+      }
+      const z = stops[stops.length - 1];
+      stay(z, z.ts, z.to);
+      await loadTravelFiles([{ name: 'Your photos', text: JSON.stringify({ semanticSegments: segs }) }], false, { kind: 'photos', note: 'straight lines between your photos' });
+      return state.source === 'photos';
+    }
+    if (photoBox && photoBox.showModal) {
+      document.querySelectorAll('[data-open-photos]').forEach((b) => b.addEventListener('click', () => { if (state.exporting) return; renderPhotoList(); photoBox.showModal(); }));
+      $('btnPhotoClose').addEventListener('click', () => photoBox.close());
+      $('btnPhotoDone').addEventListener('click', () => photoBox.close());
+      photoBox.addEventListener('click', (e) => { if (e.target === photoBox) photoBox.close(); });
+      // Android removes the place from photos chosen in its photo picker, so phones get the plain file picker
+      if (!matchMedia('(pointer: coarse)').matches) $('photoInput').accept = 'image/*,.heic,.heif';
+      let busy = false;
+      $('photoInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (busy || !files.length) return;
+        busy = true;
+        try { await addPhotos(files); } finally { busy = false; }
+      });
+    }
+
+    /* =========================================================================
+       17. TYPE A TRIP
+       Places come from the built-in list; others are looked up in OpenStreetMap. Roads come from its routing service.
+    ========================================================================= */
+    const isoIn = (off) => (t) => { const pad = (v) => String(v).padStart(2, '0'), a = Math.abs(off); return new Date(t + off * 60000).toISOString().slice(0, 19) + (off < 0 ? '-' : '+') + pad(Math.floor(a / 60)) + ':' + pad(a % 60); };
+    const CITY_ALIASES = { delhi: 'New Delhi', bangalore: 'Bengaluru', bombay: 'Mumbai', calcutta: 'Kolkata', madras: 'Chennai', mysore: 'Mysuru', mangalore: 'Mangaluru', pondicherry: 'Puducherry', gurgaon: 'Gurugram', trivandrum: 'Thiruvananthapuram', cochin: 'Kochi', calicut: 'Kozhikode', allahabad: 'Prayagraj', banaras: 'Varanasi', benares: 'Varanasi', baroda: 'Vadodara', saigon: 'Ho Chi Minh City', nyc: 'New York', 'new york city': 'New York', 'são paulo': 'Sao Paulo' };
+    const COUNTRY_SHORT = { 'United Kingdom': 'UK', 'United States': 'USA', 'United States of America': 'USA', 'United Arab Emirates': 'UAE', 'Türkiye': 'Turkey', 'Czech Republic': 'Czechia' };
+    const TRAVEL = { car: ['IN_PASSENGER_VEHICLE', 50, 1.3, 'car'], moto: ['MOTORCYCLING', 45, 1.3, 'car'], bus: ['IN_BUS', 40, 1.3, 'car'], train: ['IN_TRAIN', 60, 1.15, ''], plane: ['FLYING', 700, 1, ''], bike: ['CYCLING', 15, 1.25, 'bike'], walk: ['WALKING', 4.5, 1.2, 'foot'], boat: ['IN_FERRY', 30, 1.1, ''] };
+    const MAX_STOPS = 15;
+    async function askJson(url) {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
+      try { const r = await fetch(url, { signal: stop.signal, referrerPolicy: 'strict-origin-when-cross-origin' }); return r.ok ? await r.json() : null; } catch (_) { return null; } finally { clearTimeout(timer); }
+    }
+    function splitStops(text) {
+      const tidy = (list) => list.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const parts = tidy(text.split(/→|⟶|➔|➜|[-=]+>|>|\n|;|\||\s[-–—]\s|\s+to\s+/i));
+      return parts.length > 1 ? parts : tidy(text.split(','));
+    }
+    const plainName = (t) => t.replace(/[<>"&,]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+    function knownCity(text) {
+      const [name, ...rest] = text.toLowerCase().split(',').map((t) => t.trim()), land = rest[rest.length - 1] || '';
+      const want = (CITY_ALIASES[name] || name).toLowerCase();
+      const c = CITIES.slice(0, BUILT_IN_CITIES).find((x) => x[0].toLowerCase() === want && (!land || x[1].toLowerCase() === land));
+      return c ? { name: c[0], country: c[1], lat: c[2], lon: c[3] } : null;
+    }
+    /* The same name exists in many countries, so the stops beside it decide which one is meant */
+    async function findPlace(text, beside) {
+      const near = beside ? `&lat=${beside.lat.toFixed(2)}&lon=${beside.lon.toFixed(2)}` : '';
+      for (const only of ['&osm_tag=place', '']) {
+        const j = await askJson(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(text)}${near}${only}`);
+        if (!j) return null;
+        const hits = (j.features || []).filter((f) => f.geometry && Array.isArray(f.geometry.coordinates));
+        if (!hits.length) continue;
+        const cost = (f, i) => i * 400 + (beside ? haversineKm(beside.lat, beside.lon, f.geometry.coordinates[1], f.geometry.coordinates[0]) : 0);
+        const f = hits.map((h, i) => [cost(h, i), h]).sort((a, b) => a[0] - b[0])[0][1], land = f.properties.country || '';
+        return { name: plainName(text.split(',')[0]), country: plainName(COUNTRY_SHORT[land] || land) || 'International', lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], extra: true };
+      }
+      return undefined;
+    }
+    async function findRoad(a, b, profile) {
+      const j = await askJson(`https://routing.openstreetmap.de/routed-${profile}/route/v1/driving/${a.lon.toFixed(5)},${a.lat.toFixed(5)};${b.lon.toFixed(5)},${b.lat.toFixed(5)}?overview=simplified&geometries=geojson`);
+      const r = j && j.code === 'Ok' && j.routes && j.routes[0];
+      // A road that starts far from the place means there is none, such as on another island
+      if (!r || (j.waypoints || []).some((w) => w.distance > 15000) || r.geometry.coordinates.length < 2) return null;
+      return { km: r.distance / 1000, pts: [[a.lat, a.lon], ...r.geometry.coordinates.map((c) => [c[1], c[0]]), [b.lat, b.lon]] };
+    }
+    const drawnLine = (a, b, i) => Array.from({ length: 25 }, (_, k) => {
+      const f = k / 24, w = Math.sin(f * Math.PI) * (i % 2 ? -0.07 : 0.07);
+      return [a.lat + (b.lat - a.lat) * f + (b.lon - a.lon) * w, a.lon + (b.lon - a.lon) * f - (b.lat - a.lat) * w];
+    });
+    /* No trip on screen: the demo goes away as soon as the user starts on their own */
+    function clearTrips() {
+      loadRun++;
+      climbRun++;
+      setReview(false);
+      Object.assign(state, { hasData: false, isSample: false, source: 'empty', rawLegs: [], pts: new Float64Array(0), places: [], visits: [], shownLegs: [], shownVisits: [], trips: [], schedule: [], photoShow: [], years: [], playing: false, curSec: 0,
+        summary: { totalKm: 0, legCount: 0, daysCount: 0, citiesAll: [], cities3h: [], countries: [], modes: [], gainM: NaN } });
+      state.cityMetaMap = new Map();
+      state.highlightedCityKeys = new Set();
+      releaseMap();
+      tileMgr.clearQueue();
+      if ($('mp4ReadyBox')) $('mp4ReadyBox').classList.remove('show');
+      if ($('uploadTitleText')) $('uploadTitleText').textContent = 'Type a trip or upload your own travel file';
+      renderDashboardDOM();
+      showClimb('');
+      updateTzInfoBox();
+      updateScrubberDOM();
+      renderFrame(0, 0);
+    }
+    const tripBox = $('tripDialog');
+    let tripJob = 0;
+    async function buildTypedTrip() {
+      const job = ++tripJob, say = (t) => { if (job === tripJob) $('tripStatus').textContent = t; };
+      const names = splitStops($('tripStops').value), how = TRAVEL[$('tripMode').value] || TRAVEL.car;
+      if (names.length < 2) { say('Type at least two places, for example: Delhi → Manali → Leh'); return; }
+      if (names.length > MAX_STOPS) { say(`${MAX_STOPS} places at most, please.`); return; }
+      $('btnTripMake').disabled = true;
+      try {
+        const stops = names.map(knownCity);
+        for (let i = 0; i < names.length; i++) {
+          if (stops[i]) continue;
+          const again = names.findIndex((n, k) => k < i && n.toLowerCase() === names[i].toLowerCase());
+          if (again >= 0) { stops[i] = stops[again]; continue; }
+          say(`Looking for ${names[i]}...`);
+          const beside = stops.slice(0, i).reverse().find(Boolean) || stops.slice(i + 1).find(Boolean);
+          stops[i] = await findPlace(names[i], beside);
+          if (job !== tripJob) return;
+          if (stops[i] === null) { say(`The place search did not answer, so ${names[i]} could not be found. Check your connection and try again.`); return; }
+          if (!stops[i]) { say(`${names[i]} was not found. Check the spelling, or add the country: ${names[i]}, India`); return; }
+          await pause(300);
+        }
+        for (let i = 1; i < stops.length; i++) if (haversineKm(stops[i - 1].lat, stops[i - 1].lon, stops[i].lat, stops[i].lon) < 0.3) { say(`${names[i - 1]} and ${names[i]} are the same place. Remove one of them.`); return; }
+
+        const HOUR = 3600000, DAY = 24 * HOUR, off = zoneMin(stops[0].lon, stops[0].country), iso = isoIn(off);
+        const day = Date.parse(`${$('tripStart').value || new Date().toISOString().slice(0, 10)}T00:00:00Z`) - off * 60000, nights = Math.max(0, Math.min(30, parseInt($('tripNights').value, 10) || 0));
+        const at = (lat, lon) => `${lat.toFixed(5)}°, ${lon.toFixed(5)}°`, segs = [];
+        const stay = (p, a, b) => segs.push({ startTime: iso(a), endTime: iso(b), visit: { topCandidate: { placeLocation: { latLng: at(p.lat, p.lon) } } } });
+        let t = day, guess = false, asked = 0;
+        stay(stops[0], t, t += 8 * HOUR);
+        for (let i = 1; i < stops.length; i++) {
+          const a = stops[i - 1], b = stops[i];
+          let road = null;
+          if (how[3]) {
+            say(`Finding the road from ${a.name} to ${b.name}...`);
+            const wait = asked + 1050 - performance.now(); // the free service allows one question a second
+            if (asked && wait > 0) await pause(wait);
+            asked = performance.now();
+            road = await findRoad(a, b, how[3]);
+            if (job !== tripJob) return;
+          }
+          if (!road && how[0] !== 'FLYING') guess = true;
+          const km = road ? road.km : haversineKm(a.lat, a.lon, b.lat, b.lon) * how[2], pts = road ? road.pts : drawnLine(a, b, i), ms = km / how[1] * HOUR;
+          const run = [0];
+          for (let k = 1; k < pts.length; k++) run.push(run[k - 1] + haversineKm(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]));
+          const all = run[run.length - 1] || 1, end = t + ms;
+          segs.push({ startTime: iso(t), endTime: iso(end), timelinePath: pts.map((p, k) => ({ point: at(p[0], p[1]), time: iso(t + ms * run[k] / all) })),
+            activity: { start: { latLng: at(a.lat, a.lon) }, end: { latLng: at(b.lat, b.lon) }, distanceMeters: km * 1000, topCandidate: { type: how[0] } } });
+          // On again at 8 in the morning after the nights here, or after two hours without a night
+          const next = i === stops.length - 1 ? end + DAY : nights ? day + (Math.floor((end - day) / DAY) + nights) * DAY + 8 * HOUR : end + 2 * HOUR;
+          stay(b, end, next);
+          t = next;
+        }
+        const extra = stops.filter((p, i) => p.extra && stops.findIndex((q) => q.name === p.name) === i).map((p) => [p.name, p.country, p.lat, p.lon, 10]);
+        setReview(false);
+        state.groupMode = 'trips';
+        if ($('groupSelect')) $('groupSelect').value = 'trips';
+        updateSubModeUI();
+        await loadTravelFiles([{ name: stops.map((p) => p.name).join(' → '), text: JSON.stringify({ semanticSegments: segs }) }], false,
+          { kind: 'typed', extra, note: guess ? (how[3] ? 'some roads were not found, so distances are estimated' : 'distances are estimated') : '' });
+        if (job !== tripJob || state.source !== 'typed') { say('This trip could not be made. Please check the places.'); return; }
+        say('');
+        tripBox.close();
+        const box = canvas.getBoundingClientRect();
+        if (box.bottom < 160 || box.top > window.innerHeight - 160) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } finally { if (job === tripJob) $('btnTripMake').disabled = false; }
+    }
+    if (tripBox && tripBox.showModal) {
+      document.querySelectorAll('[data-open-trip]').forEach((b) => b.addEventListener('click', () => {
+        if (state.exporting) return;
+        if (state.isSample) clearTrips();
+        if (!$('tripStart').value) { const d = new Date(); $('tripStart').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+        $('tripStatus').textContent = '';
+        tripBox.showModal();
+        $('tripStops').focus();
+      }));
+      $('btnTripMake').addEventListener('click', buildTypedTrip);
+      $('btnTripClose').addEventListener('click', () => tripBox.close());
+      tripBox.addEventListener('close', () => { tripJob++; $('btnTripMake').disabled = false; });
+      tripBox.addEventListener('click', (e) => { if (e.target === tripBox) tripBox.close(); });
+    }
+
+    /* =========================================================================
+       18. YEAR IN REVIEW
+       Its own video, made of scenes that share out the chosen length. Preview, export and share work as for the route.
+    ========================================================================= */
+    const REVIEW_COLORS = {
+      dark: { sky: ['#062a4d', '#0b8fd0'], green: ['#053b33', '#0c9a72'], sun: ['#6b2410', '#e8772e'], rose: ['#4a0d2b', '#d43d64'], night: ['#070d18', '#16315a'], ink: '#ffffff' },
+      light: { sky: ['#fdfbf4', '#a5dcfb'], green: ['#fdfbf4', '#a3e6c8'], sun: ['#fdfbf4', '#fbcf96'], rose: ['#fdfbf4', '#f8b9c6'], night: ['#fdfbf4', '#cfe3f3'], ink: '#06152a' }
+    };
+    const yearText = () => {
+      if (state.selectedYear !== 'all') return state.selectedYear;
+      const y = state.years;
+      return !y.length ? '' : y.length === 1 ? y[0] : `${y[y.length - 1]}–${y[0]}`;
+    };
+    let reviewCache = null;
+    function getReview() {
+      const key = [state.durationSec, state.units, photoRev, state.summary.gainM, state.tzChoice].join('|');
+      if (reviewCache && reviewCache.trips === state.trips && reviewCache.key === key) return reviewCache;
+      const sum = state.summary, trips = state.trips;
+      const longest = trips.reduce((a, b) => (b.distanceKm > a.distanceKm ? b : a));
+      // Home is where most nights are spent, so it is not the year's top place
+      const home = new Map();
+      for (const v of state.shownVisits) if (v.home && v.cityKey) home.set(v.cityKey, (home.get(v.cityKey) || 0) + v.hrs);
+      const homeKey = Array.from(home).sort((a, b) => b[1] - a[1]).map((e) => e[0])[0];
+      const top = sum.citiesAll.find((c) => c.key !== homeKey) || sum.citiesAll[0] || null;
+      const months = new Map();
+      for (const l of state.shownLegs) { const m = getDateKeyInActiveTz(l.st).slice(0, 7); months.set(m, (months.get(m) || 0) + l.distKm); }
+      const busy = Array.from(months).sort((a, b) => b[1] - a[1])[0];
+      const cities = sum.cities3h.length ? sum.cities3h : sum.citiesAll;
+      const d = { sum, longest, top, awayFromHome: !!homeKey && top && top.key !== homeKey, cities, months: months.size, busy, year: yearText(),
+        busyName: busy ? new Date(`${busy[0]}-15T00:00:00Z`).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }) : '' };
+      const plan = [['intro', 1, 'sky'], ['distance', 1.2, 'green'], ['map', 1.6, 'night']];
+      if (cities.length) plan.push(['cities', 1.3, 'sun']);
+      plan.push(['longest', 1.4, 'night']);
+      if (top) plan.push(['place', 1.1, 'rose']);
+      plan.push(['more', 1.2, 'green']);
+      if (photos.length) plan.push(['photos', 1.3, 'sky']);
+      plan.push(['finale', 1.7, 'night']);
+      const all = plan.reduce((v, p) => v + p[1], 0);
+      let t = 0;
+      const scenes = plan.map(([name, w, color]) => { const sec = w / all * state.durationSec; t += sec; return { name, color, t0: t - sec, sec }; });
+      return (reviewCache = { ...d, trips, key, scenes });
+    }
+    const reviewCam = (name, r, W, H) => {
+      const cam = computeTargetCam(name === 'map' ? getGlobalBbox() : r.longest.bbox, W, H, true);
+      return { ...cam, zoom: cam.zoom - 0.1 };
+    };
+    /* Largest size up to the wanted one at which the text fits */
+    function fitText(text, x, y, maxW, size, weight) {
+      ctx.font = `${weight} ${size}px ${FONT_FAM}`;
+      const w = ctx.measureText(text).width;
+      if (w > maxW) ctx.font = `${weight} ${size * maxW / w}px ${FONT_FAM}`;
+      ctx.fillText(text, x, y);
+    }
+    function drawReview(tSec) {
+      const W = canvas.width, H = canvas.height, s = Math.min(W, H) / 360, r = getReview(), dark = state.mapMode === 'dark', C = REVIEW_COLORS[dark ? 'dark' : 'light'];
+      let no = 0;
+      while (no < r.scenes.length - 1 && tSec >= r.scenes[no + 1].t0) no++;
+      const sc = r.scenes[no], t = tSec - sc.t0, last = no === r.scenes.length - 1, onMap = sc.name === 'map' || sc.name === 'longest';
+      const x = W / 2, mid = H / 2, wide = W > H, room = Math.min(W - 44 * s, 520 * s), ink = C.ink, soft = dark ? 'rgba(255,255,255,0.80)' : 'rgba(6,21,42,0.76)';
+      const p = Math.max(0, Math.min(1, t / Math.max(0.6, sc.sec * 0.62)));
+      const wash = (color, y) => {
+        const g = ctx.createLinearGradient(0, y, W * 0.35, y + H);
+        g.addColorStop(0, C[color][0]);
+        g.addColorStop(1, C[color][1]);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, y, W, H);
+      };
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      tileMgr.hold = false;
+      if (onMap) {
+        const cam = reviewCam(sc.name, r, W, H);
+        cam.zoom += 0.1 * Math.min(1, t / sc.sec);
+        state.lastTileZ = Math.round(cam.zoom - tileBoost(W, H));
+        drawOSMTilesTo(ctx, W, H, cam, null);
+        if (sc.name === 'map') {
+          const f = easeInOutCubic(p) * r.trips.length, k = Math.min(r.trips.length - 1, Math.floor(f)), hx = W * 0.65 / (2 ** cam.zoom * TILE_SIZE), hy = H * 0.65 / (2 ** cam.zoom * TILE_SIZE);
+          drawPastTrips(ctx, k, cam, W, H, s, 0.85, tSec, cam.mx - hx, cam.mx + hx, cam.my - hy, cam.my + hy);
+          drawTripStroke(ctx, state.schedule[k].trip, Math.min(1, f - k), cam, W, H, s, 1, true, tSec);
+        } else drawTripStroke(ctx, r.longest, easeInOutCubic(p), cam, W, H, s, 1, true, tSec);
+        const g = ensureFrameGradients(W, H, dark);
+        ctx.globalAlpha = 1;
+        for (let i = 0; i < 2; i++) {
+          ctx.fillStyle = g.topGrad; ctx.fillRect(0, 0, W, H * 0.18);
+          ctx.fillStyle = g.botGrad; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+        }
+      } else {
+        wash(sc.color, 0);
+        // The logo's route, drawn large behind the words
+        ctx.save();
+        ctx.globalAlpha = dark ? 0.10 : 0.16;
+        ctx.strokeStyle = dark ? '#ffffff' : '#0272ab';
+        ctx.lineWidth = 24 * s;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([3000 * s, 3000 * s]);
+        ctx.lineDashOffset = 3000 * s * (1 - 0.6 * easeInOutCubic(Math.min(1, t / sc.sec)));
+        ctx.beginPath();
+        const flip = no % 2 ? -1 : 1;
+        ctx.moveTo(x - flip * W * 0.62, H * 0.90);
+        ctx.bezierCurveTo(x + flip * W * 0.75, H * 0.98, x + flip * W * 0.55, H * 0.55, x, H * 0.5);
+        ctx.bezierCurveTo(x - flip * W * 0.6, H * 0.44, x - flip * W * 0.5, H * 0.04, x + flip * W * 0.62, H * 0.12);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const leave = last ? 1 : easeOutCubic((sc.sec - t) / 0.32);
+      const show = (i, draw) => { // lines come in one after another
+        const a = easeOutCubic((t - 0.28 - i * 0.16) / 0.5);
+        if (a <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = a * leave;
+        ctx.translate(0, (1 - a) * 18 * s);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        draw();
+        ctx.restore();
+      };
+      const line = (i, text, y, size, weight, color) => show(i, () => { ctx.fillStyle = color || ink; fitText(text, x, y, room, size * s, weight); });
+      const count = easeOutCubic(p), sum = r.sum, plural = (n, w) => `${numFmt.format(n)} ${w}${n === 1 ? '' : 's'}`;
+      if (sc.name === 'intro') {
+        show(0, () => drawLogoEmblem(x, mid - 92 * s, 30 * s, dark));
+        line(1, 'Your travels in', mid - 22 * s, 22, 700);
+        line(2, r.year, mid + 46 * s, 76, 800);
+        line(3, 'ROVELOG · YEAR IN REVIEW', mid + 82 * s, 11.5, 700, soft);
+      } else if (sc.name === 'distance') {
+        line(0, 'You travelled', mid - 60 * s, 20, 700);
+        line(1, distRound(sum.totalKm * count), mid + 6 * s, 60, 800);
+        const laps = sum.totalKm / 40075;
+        line(2, laps >= 1 ? `That is ${laps.toFixed(1)} times around the Earth` : laps >= 0.02 ? `That is ${Math.round(laps * 100)}% of the way around the Earth` : `across ${plural(r.trips.length, 'trip')}`, mid + 44 * s, 15, 600, soft);
+        line(3, `on ${plural(sum.daysCount, 'day')} on the move`, mid + 68 * s, 15, 600, soft);
+      } else if (sc.name === 'map') {
+        line(0, r.trips.length === 1 ? 'Your trip' : `All ${numFmt.format(r.trips.length)} trips`, 44 * s, 26, 800);
+        line(1, 'on one map', 66 * s, 14, 600, soft);
+        line(2, `${distRound(sum.totalKm * count)}`, H - 34 * s, 30, 800);
+      } else if (sc.name === 'cities') {
+        const n = r.cities.length, names = r.cities.slice(0, wide ? 4 : 6), top = mid - (names.length * 13 + 52) * s;
+        line(0, `${plural(n, '')}`.trim().replace(/s$/, ''), top + 30 * s, 62, 800);
+        line(1, `${n === 1 ? 'city' : 'cities'} in ${sum.countries.length === 1 ? sum.countries[0] : `${sum.countries.length} countries`}`, top + 56 * s, 17, 700);
+        names.forEach((c, i) => line(2 + i, c.city, top + (90 + i * 26) * s, 18, 700, i ? soft : ink));
+        if (n > names.length) line(2 + names.length, `and ${n - names.length} more`, top + (90 + names.length * 26) * s, 13, 600, soft);
+      } else if (sc.name === 'longest') {
+        line(0, 'Your longest trip', 38 * s, 15, 700, soft);
+        line(1, r.longest.title, 66 * s, 26, 800);
+        line(2, distRound(r.longest.distanceKm * count), H - 48 * s, 34, 800);
+        line(3, `${formatDateTimeInActiveTz(r.longest.startTs, true)} · ${MODES[r.longest.topMode].name}`, H - 26 * s, 13, 600, soft);
+      } else if (sc.name === 'place') {
+        line(0, r.awayFromHome ? 'Your top place away from home' : 'Your top place', mid - 50 * s, 18, 700);
+        line(1, r.top.city, mid + 8 * s, 56, 800);
+        line(2, r.top.country, mid + 34 * s, 16, 600, soft);
+        line(3, r.top.stayHrs >= 1 ? `${formatStayHours(r.top.stayHrs)} there${r.top.visits > 1 ? ` over ${r.top.visits} visits` : ''}` : `${plural(r.top.legs, 'journey')}`, mid + 62 * s, 16, 700);
+      } else if (sc.name === 'more') {
+        const rows = [];
+        if (r.busy && r.months > 1) rows.push(['Busiest month', r.busyName, distRound(r.busy[1])]);
+        if (sum.modes[0]) rows.push(['Favourite way to travel', sum.modes[0].name, `${sum.modes[0].pct.toFixed(0)}% of the distance`]);
+        if (hasClimb()) rows.push(['Elevation gain', heightText(sum.gainM * count), sum.gainM >= 8849 ? `${(sum.gainM / 8849).toFixed(1)} times the height of Everest` : `${Math.max(1, Math.round(sum.gainM / 88.49))}% of the height of Everest`]);
+        if (rows.length < 2) rows.push(['Average trip', distRound(sum.totalKm / r.trips.length), plural(r.trips.length, 'trip')]);
+        rows.forEach(([a, b, c], i) => {
+          const y = mid + (i - (rows.length - 1) / 2) * 94 * s;
+          line(i * 2, a, y - 22 * s, 13, 700, soft);
+          line(i * 2, b, y + 10 * s, 32, 800);
+          line(i * 2 + 1, c, y + 30 * s, 13, 600, soft);
+        });
+      } else if (sc.name === 'photos') {
+        const list = photos.length > 4 ? [0, 1, 2, 3].map((i) => photos[Math.floor(i * photos.length / 4)]) : photos, n = list.length;
+        line(0, 'Moments from the road', wide ? 44 * s : 74 * s, 23, 800);
+        const cols = wide ? n : n > 2 ? 2 : 1, rows = Math.ceil(n / cols), top = (wide ? 62 : 100) * s, cellW = Math.min(W - 30 * s, n === 1 ? W : 640 * s) / cols, cellH = (H - top - 30 * s) / rows;
+        list.forEach((ph, i) => {
+          const a = easeOutCubic((t - 0.45 - i * 0.18) / 0.5);
+          if (a > 0) photoCard(ph, x + ((i % cols) - (cols - 1) / 2) * cellW, top + (Math.floor(i / cols) + 0.5) * cellH, cellW * 0.94, cellH * 0.92, s, 0.6 + 0.4 * a, (i % 2 ? 1 : -1) * 0.05, a * leave, '');
+        });
+      } else {
+        const tiles = [['Distance', distRound(sum.totalKm)], ['Trips', numFmt.format(r.trips.length)], [r.cities.length === 1 ? 'City' : 'Cities', numFmt.format(r.cities.length)], [sum.countries.length === 1 ? 'Country' : 'Countries', numFmt.format(sum.countries.length)]];
+        tiles.push(['Longest trip', distRound(r.longest.distanceKm)]);
+        if (r.top) tiles.push(['Top place', r.top.city]);
+        if (hasClimb()) tiles.push(['Elevation gain', heightText(sum.gainM)]);
+        if (r.busy && r.months > 1) tiles.push(['Busiest month', r.busyName]);
+        if (tiles.length % 2) tiles.pop();
+        const cols = !wide ? 2 : tiles.length === 6 ? 3 : 4, rows = Math.ceil(tiles.length / cols), gap = 9 * s, full = Math.min(W - 36 * s, wide ? 560 * s : 330 * s), tw = (full - gap * (cols - 1)) / cols, th = 62 * s;
+        const top = mid - (rows * (th + gap)) / 2 + 30 * s;
+        show(0, () => drawLogoEmblem(x, top - 78 * s, 20 * s, dark));
+        line(1, `My ${r.year} in travel`, top - 22 * s, 25, 800);
+        tiles.forEach(([a, b], i) => show(2 + i * 0.6, () => {
+          const tx = x - full / 2 + (i % cols) * (tw + gap), ty = top + Math.floor(i / cols) * (th + gap);
+          rRect(ctx, tx, ty, tw, th, 13 * s);
+          ctx.fillStyle = dark ? 'rgba(56, 189, 248, 0.17)' : 'rgba(255, 255, 255, 0.72)';
+          ctx.fill();
+          ctx.strokeStyle = dark ? 'rgba(125, 211, 252, 0.34)' : 'rgba(2, 132, 199, 0.28)';
+          ctx.lineWidth = s;
+          ctx.stroke();
+          ctx.fillStyle = ink;
+          fitText(b, tx + tw / 2, ty + 30 * s, tw - 14 * s, 19 * s, 800);
+          ctx.fillStyle = soft;
+          fitText(a, tx + tw / 2, ty + 48 * s, tw - 14 * s, 11 * s, 600);
+        }));
+        line(2 + tiles.length * 0.6, 'ROVELOG', top + rows * (th + gap) + 20 * s, 11.5, 800, soft);
+      }
+      // The last scene's colour slides away over the new one
+      if (no && t < 0.55) {
+        const y = -H * easeInOutCubic(t / 0.55);
+        ctx.globalAlpha = 1;
+        wash(r.scenes[no - 1].color, y);
+      }
+      ctx.restore();
+      return onMap;
+    }
+    function setReview(on) {
+      if (on === state.review || (on && (state.exporting || !state.hasData))) return;
+      state.review = on;
+      stageEl.classList.toggle('is-review', on);
+      if ($('btnVideoRoute')) $('btnVideoRoute').classList.toggle('active', !on);
+      if ($('btnVideoReview')) $('btnVideoReview').classList.toggle('active', on);
+      if ($('outroMarker')) $('outroMarker').style.display = on ? 'none' : '';
+      camMoving = camSettling = false;
+      state.camInit = false;
+      releaseMap();
+      if (!state.hasData) return;
+      if (on) { // the whole year, whatever was filtered before
+        state.groupMode = 'trips';
+        if ($('groupSelect')) $('groupSelect').value = 'trips';
+        updateSubModeUI();
+        state.minDistKm = 0;
+        document.querySelectorAll('#minDistChips .chip').forEach((c, i) => c.classList.toggle('active', !i));
+        if (state.source === 'file' && state.selectedYear === 'all' && state.years.length) { state.selectedYear = state.years[0]; $('yearSelect').value = state.selectedYear; }
+        rebuildTimeline(true);
+      } else {
+        state.curSec = 0;
+        plannedTo = 0;
+        state.playing = true;
+        updateScrubberDOM();
+        requestRender(false);
+        autoPreloadActiveMap(false);
+      }
+    }
+    if ($('btnVideoRoute')) $('btnVideoRoute').addEventListener('click', () => { if (!state.exporting) setReview(false); });
+    if ($('btnVideoReview')) $('btnVideoReview').addEventListener('click', () => {
+      if (!state.hasData) { showError('Choose your travel file or type a trip first, then open Year in Review.'); return; }
+      setReview(true);
+    });
+
     /* Settings from the last visit; anything unknown is ignored */
     (function restoreSettings() {
       const v = readSettings();
       if (v.theme === 'light') setTheme('light');
       if (v.ratio === '16:9') setRatio('16:9');
       if (v.units === 'mi') setUnits('mi');
-      if (v.mapStyle === 'satellite') setMapStyle('satellite');
       if ($('camViewSelect') && ['ultrawide', 'wide', 'balanced', 'close'].includes(v.camera)) $('camViewSelect').value = state.camMode = v.camera;
       if ($('btnFpsCap') && v.fps === 30) { state.targetFps = 30; $('btnFpsCap').textContent = '30 FPS'; }
       if ($('durSlider') && Number.isInteger(v.seconds) && v.seconds >= 15 && v.seconds <= 90) {
