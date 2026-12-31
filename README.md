@@ -8,13 +8,26 @@
 
 Rovelog is a lightweight web tool built to make travel easier and help you turn any journey into shareable visual stories and practical route guides.
 
+<p align="center">
+  <img src="rovelog-demo.gif" alt="A route drawn on the map, city by city, ending in a trip summary" width="270">
+</p>
+
+![Rovelog on a laptop: the video, its controls and the trip figures side by side](rovelog-screenshot.jpg)
+
+*Both show a sample trip, not anyone's real travels.*
+
 ---
 
 ## ✨ Features
 
-* **Flexible Location Input:** Generate animated travel recaps from any location input—no platform lock-in required.
+* **Flexible Location Input:** Generate animated travel recaps from any location input—no platform lock-in required. Reads Google Timeline JSON, GPX, KML, KMZ, GeoJSON, TCX, FIT, NMEA, IGC, CSV and ZIP files.
+* **Itineraries and Typed Trips:** Upload a PDF, DOC or DOCX itinerary, or type the places, and see the trip on the map.
+* **Year in Review:** One video of your year: distance, cities, countries, longest trip and how you got around.
+* **Your Photos on the Route:** Photos appear in the video where they were taken, and can be added to the PDF.
 * **Share-Ready Video Exports:** Render smooth travel recap videos in **9:16** (vertical) or **16:9** (landscape) aspect ratios with live distance counters and trip summaries.
 * **Shareable PDF Journals:** Export a clean, shareable PDF itinerary complete with **exact coordinates** for every stop.
+* **Trail Files:** Save the path as **GPX** and open it in apps such as Organic Maps or OsmAnd.
+* **Elevation Gain:** See how much you climbed, estimated from terrain heights when your file has none.
 * **One-Click Navigation Links:** Automatically includes **shareable Google Maps navigation links** so friends, family, or fellow travelers can follow your exact route.
 * **Privacy-First:** Your travel files, photos and finished videos stay on your device and are never uploaded. Maps, terrain heights and fonts load from other services, which can see your IP address and roughly which areas you view. When you type a trip, place names and coordinates can go to OpenStreetMap search and routing services.
 * **Hide My Home:** Leave out the area around your home before you share a video.
@@ -28,6 +41,12 @@ Rovelog is a lightweight web tool built to make travel easier and help you turn 
 2. Enter or upload your travel locations.
 3. Customize your view, theme (Light/Dark), and aspect ratio (`9:16` or `16:9`).
 4. Preview your animated route and export your **video**, **shareable PDF with exact coordinates**, or **Google Maps navigation link**.
+
+---
+
+## 🐞 Something Not Working?
+
+[Report an issue](https://github.com/SuryaDagar/rovelog/issues/new) and say which phone or computer and browser you use. Issues are public, so please don't attach your travel files.
 
 ---
 
