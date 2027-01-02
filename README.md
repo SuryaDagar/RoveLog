@@ -2,7 +2,7 @@
 
 **Turn any location input into shareable travel recap videos, exact-coordinate PDFs, and Google Maps navigation links—made in your browser and privacy-first.**
 
-[![Live Site](https://img.shields.io/badge/Live%20Site-RoveLog-2ea44f?style=for-the-badge)](https://suryadagar.github.io/rovelog/)
+[![Live Site](https://img.shields.io/badge/Live%20Site-RoveLog-2ea44f?style=for-the-badge)](https://rovelog.in/)
 ![Privacy](https://img.shields.io/badge/Files-Stay%20On%20Your%20Device-blue?style=for-the-badge)
 ![OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white)
 
@@ -24,8 +24,8 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 
 * **Flexible Location Input:** Generate animated travel recaps from any location input—no platform lock-in required. Reads Google Timeline JSON, GPX, KML, KMZ, GeoJSON, TCX, FIT, NMEA, IGC, CSV and ZIP files.
 * **Itineraries and Typed Trips:** Upload a PDF, DOC or DOCX itinerary, or type the places, and see the trip on the map. Coordinates and links from Google Maps, OpenStreetMap, Apple Maps and other maps work too.
-* **Find a Trail:** Search for a hike or trek by name or place, such as Hampta Pass, and turn it into a video, a PDF or a trail file. Choose the days and the start date, walk it there and back, or start from the other end. Trails come from OpenStreetMap volunteers and can be wrong or out of date, so check locally before you walk.
-* **Flights and Trains:** Add the flight number (the airline's name is filled in), or the train's number or name, with its times. They show in the video and the PDF, and are read from pasted itineraries.
+* **Find a Trail:** Search for a hike or trek by name or place, such as Hampta Pass, and turn it into a video, a PDF or a trail file. Choose the days and the start date, walk it there and back, or start from the other end. Well-known treks are kept in the page, so they show as you type, even with a spelling slip or when the online search is busy. Trails come from OpenStreetMap volunteers and can be wrong or out of date, so check locally before you walk.
+* **Flights, Trains and Buses:** Add a flight number and RoveLog finds its airline and cities (check them with your ticket), or the number or name of a train or bus, with its times. They show in the video and the PDF, and are read from pasted itineraries.
 * **Recap:** One trip, a month or the whole year in one video: distance, cities, countries, the longest stretch and how you got around.
 * **Your Photos on the Route:** Photos appear in the video where they were taken, and can be added to the PDF.
 * **Share-Ready Video Exports:** Render smooth travel recap videos in **9:16** (vertical) or **16:9** (landscape) aspect ratios with live distance counters and trip summaries.
@@ -41,7 +41,7 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 * **Trail Files:** Save the path as **GPX** and open it in apps such as Organic Maps or OsmAnd.
 * **Elevation Gain:** See how much you climbed, estimated from terrain heights when your file has none.
 * **One-Click Navigation Links:** Automatically includes **shareable Google Maps navigation links** so friends, family, or fellow travelers can follow your exact route.
-* **Privacy-First:** Your travel files, photos and finished videos stay on your device and are never uploaded. Maps, terrain heights and fonts load from other services, which can see your IP address and roughly which areas you view. When you type a trip, place names and coordinates can go to OpenStreetMap search and routing services. When you look for a trail, your search goes to those search services and to the Overpass API.
+* **Privacy-First:** Your travel files, photos and finished videos stay on your device and are never uploaded. Maps, terrain heights and fonts load from other services, which can see your IP address and roughly which areas you view. When you type a trip, place names and coordinates can go to OpenStreetMap search and routing services. When you look for a trail, your search goes to those search services and to the Overpass API. A flight number you type goes to adsbdb.
 * **Hide My Home:** Leave out the area around your home before you share a video.
 * **Modern Glass UI:** Switch effortlessly between **Light Mode** and **Dark Mode** on clean OpenStreetMap visuals.
 
@@ -49,7 +49,7 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 
 ## 🚀 How to Use
 
-1. Visit **[RoveLog](https://suryadagar.github.io/rovelog/)**.
+1. Visit **[RoveLog](https://rovelog.in/)**.
 2. Enter or upload your travel locations.
 3. Customize your view, theme (Light/Dark), and aspect ratio (`9:16` or `16:9`).
 4. Preview your animated route and export your **video**, **shareable PDF with exact coordinates**, or **Google Maps navigation link**.
@@ -67,6 +67,7 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 * **HTML5 / CSS3** — Responsive glassmorphic interface
 * **JavaScript** — Local route processing, canvas animation, video & PDF export
 * **OpenStreetMap** — Free, open-source map imagery, and the trails (© OpenStreetMap contributors, ODbL)
+* **adsbdb** — Finds the airline and cities of a flight number
 * **Overpass API** — Finds the trails in OpenStreetMap
 
 ---
@@ -74,5 +75,5 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 ## 👨‍💻 Author
 
 **Surya Dagar**
-* **Website:** [RoveLog](https://suryadagar.github.io/rovelog/)
+* **Website:** [RoveLog](https://rovelog.in/)
 * **Instagram:** [@surya.dagar](https://instagram.com/surya.dagar)
