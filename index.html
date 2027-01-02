@@ -264,7 +264,8 @@
     @media (pointer: coarse) { .stop-grip, .stop-del { height: 44px; } }
 
     /* The start: three ways in */
-    .start-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .start-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    @media (max-width: 1080px) { .start-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .start-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 11px; align-items: center; width: 100%; min-height: 62px; padding: 9px 13px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: inherit; text-align: start; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
     .start-card:hover, .file-btn-wrap:hover .start-card { border-color: var(--accent); background: var(--surface-3); }
     .start-card svg { grid-row: 1 / 3; width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -305,6 +306,19 @@
     #songRow { margin-top: 8px; }
     .music-box .upload-hint:empty { display: none; }
     .music-box .upload-hint { margin-top: 4px; }
+
+    /* Find a trail */
+    .trail-ask { display: flex; gap: 8px; margin-bottom: 10px; }
+    .trail-ask .field-input { flex: 1; min-width: 0; }
+    .trail-list { display: grid; gap: 6px; max-height: 46vh; margin-bottom: 10px; overflow-y: auto; }
+    .trail-list:empty { display: none; }
+    .trail-row { display: grid; gap: 2px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-2); color: var(--text); font-family: inherit; text-align: start; cursor: pointer; }
+    .trail-row:hover, .trail-row:focus-visible { border-color: var(--accent); background: var(--surface-3); }
+    .trail-row strong { font-size: 13.5px; overflow-wrap: anywhere; }
+    .trail-row span { font-size: 12px; color: var(--text-2); }
+    .trail-picked h3 { margin: 4px 0; font-size: 16px; overflow-wrap: anywhere; }
+    .trail-picked .hide-home { display: flex; }
+    .trail-picked .trip-fields { margin-top: 10px; }
 
     /* My trips */
     .shelf-list { display: grid; gap: 10px; max-height: 50vh; margin-bottom: 10px; overflow-y: auto; }
@@ -370,9 +384,8 @@
     }
     #errorBanner.show { display: flex; flex-wrap: wrap; }
     #errorBannerText { flex: 1 1 240px; }
-    #errorBanner button { min-height: 32px; }
-    @media (pointer: coarse) { #errorBanner button { min-height: 44px; padding-inline: 14px; } }
     #errorBanner button {
+      min-height: 32px;
       background: rgba(255, 255, 255, 0.16);
       color: #fff;
       border: 0;
@@ -381,6 +394,7 @@
       cursor: pointer;
       font-weight: 600;
     }
+    @media (pointer: coarse) { #errorBanner button { min-height: 44px; padding-inline: 14px; } }
 
     /* Page Container */
     /* Welcome: the points are stops along one winding road */
@@ -1075,6 +1089,7 @@
     @media (pointer: coarse) {
       .btn, .link-btn, .field-select, .field-input, .hide-home, .footer-links a { min-height: 44px; }
       .seg-btn, .chip, .place-tag, .city-stay-foot .btn { min-height: 40px; }
+      .start-more .btn { max-width: 100%; white-space: normal; }
       .chip { padding-inline: 14px; }
       .icon-btn { width: 44px; height: 44px; }
       input[type="range"] { height: 34px; }
@@ -1353,6 +1368,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><path d="M6 7.5v9M12 5h8M12 19h8"/></svg>
             <strong>I'll type my trip</strong><span>Places, coordinates or map links</span>
           </button>
+          <button type="button" class="start-card" data-open-trail>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5 9 7l4 7.5 2.5-4 6 9zM7 11l2 1.6 2-1.4"/></svg>
+            <strong>Find a trail</strong><span>Hikes and treks, by name or place</span>
+          </button>
           <button type="button" class="start-card" data-open-plan>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
             <strong>I have an itinerary</strong><span>PDF, Word or pasted text</span>
@@ -1455,6 +1474,35 @@
       </div>
       <p id="tripStatus" role="status" style="margin:10px 0 0;color:var(--text);"></p>
       <p style="margin:10px 0 0;">To find places and roads, the names in this list, and where those places are, can be sent to free OpenStreetMap search and routing services.</p>
+    </dialog>
+
+    <!-- Find a trail -->
+    <dialog id="trailDialog" class="guide" aria-labelledby="trailHeading">
+      <div class="guide-head">
+        <h2 id="trailHeading">Find a trail</h2>
+        <button id="btnTrailClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <form id="trailForm" class="trail-ask">
+        <input id="trailAsk" type="search" class="field-input" maxlength="80" autocomplete="off" enterkeyhint="search" aria-label="Trek, trail or place" placeholder="Triund, Hampta Pass" />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+      <p id="trailStatus" role="status" style="color:var(--text);">Type a trek, trail or place.</p>
+      <div id="trailList" class="trail-list"></div>
+      <div id="trailPicked" class="trail-picked" hidden>
+        <h3 id="trailName" data-no-tr></h3>
+        <p id="trailInfo"></p>
+        <p id="trailPart" hidden></p>
+        <label class="hide-home"><input id="trailBack" type="checkbox" /> <span>There and back</span></label>
+        <label class="hide-home"><input id="trailTurn" type="checkbox" /> <span>Start from the other end</span></label>
+        <div class="trip-fields">
+          <label class="pdf-field">Start date <input id="trailStart" type="date" class="field-input" /></label>
+          <label class="pdf-field">Days <input id="trailDays" type="number" class="field-input" min="1" max="60" value="1" inputmode="numeric" /></label>
+        </div>
+        <button id="btnTrailMake" type="button" class="btn btn-primary" style="width:100%;">Make my video</button>
+        <button id="btnTrailOther" type="button" class="link-btn" style="margin-top:8px;">Other trails</button>
+      </div>
+      <p style="margin:10px 0 0;">Trails come from OpenStreetMap, which is made by volunteers. They can be wrong or out of date, so check locally before you walk.</p>
+      <p style="margin:6px 0 0;">What you search for goes to free OpenStreetMap search services.</p>
     </dialog>
 
     <!-- One page to print -->
@@ -1584,6 +1632,7 @@
       <ul>
         <li><strong>Maps</strong> (OpenStreetMap) and <strong>heights</strong> (open terrain tiles on Amazon): which map squares are loaded, so roughly the areas you travelled in.</li>
         <li><strong>Typed trips</strong> and <strong>itineraries</strong>: your document stays here, and the suggestions while you type come from a list in this page, but place names from the list that RoveLog does not know go to a search service (Photon by komoot, or OpenStreetMap's Nominatim when that does not answer). Map links are read on this device, without opening them. Coordinates without a name can go to the same search service, to find the name of the place. For trips by road, the places' coordinates go to a routing service (routing.openstreetmap.de).</li>
+        <li><strong>Trails</strong>: what you search for goes to the same search services and to a trail service (Overpass API), and the coordinates where a trail starts, ends and stops for the night go to the place search.</li>
         <li><strong>Lettering</strong> (Google Fonts): that this page was opened.</li>
         <li><strong>The page itself</strong> (GitHub Pages): that it was opened.</li>
       </ul>
@@ -1993,7 +2042,7 @@
         <a href="https://github.com/SuryaDagar/rovelog" target="_blank" rel="noopener">See the code on GitHub</a>
       </div>
       <div style="font-size:12px;margin-top:2px;">No GitHub account? Write to <a href="https://instagram.com/surya.dagar" target="_blank" rel="noopener" style="color:inherit;">@surya.dagar on Instagram</a>.</div>
-      <div style="font-size:12px;margin-top:8px;">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;">OpenStreetMap contributors</a><br />Roads: OSRM on routing.openstreetmap.de · Place search: Photon by komoot · Heights: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener" style="color:inherit;">Tilezen terrain tiles</a></div>
+      <div style="font-size:12px;margin-top:8px;">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;">OpenStreetMap contributors</a><br />Roads: OSRM on routing.openstreetmap.de · Place search: Photon by komoot · Heights: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener" style="color:inherit;">Tilezen terrain tiles</a><br />Trails: Overpass API</div>
     </footer>
   </div>
 
@@ -2001,7 +2050,7 @@
     <button id="btnBarPlay" type="button" class="btn">Pause</button>
     <button id="btnBarOwn" type="button" class="btn btn-primary">Make my own</button>
     <button id="btnBarSave" type="button" class="btn btn-primary">Save video</button>
-    <button id="btnBarCancel" type="button" class="btn" hidden style="display:none;">Cancel</button>
+    <button id="btnBarCancel" type="button" class="btn" hidden>Cancel</button>
   </div>
 
   <script>
@@ -3131,21 +3180,24 @@
     function readFit(buffer) {
       const v = new DataView(buffer), defs = [], pts = [], EPOCH = 631065600, NONE = 0x7fffffff;
       const sports = { 1: 'RUNNING', 2: 'CYCLING', 5: 'SWIMMING', 11: 'WALKING', 13: 'SKIING', 15: 'BOATING', 17: 'HIKING', 19: 'BOATING', 20: 'FLYING', 21: 'CYCLING', 22: 'MOTORCYCLING', 23: 'BOATING', 24: 'DRIVING', 32: 'SAILING' };
-      const end = Math.min(v.byteLength, v.getUint8(0) + v.getUint32(4, true));
-      let p = v.getUint8(0), time = 0, type = '';
+      // A recording that was cut short has no length in it, or stops in the middle: what is there is used
+      const head = v.getUint8(0), size = v.getUint32(4, true), end = size ? Math.min(v.byteLength, head + size) : v.byteLength;
+      if (head < 12) throw new Error('This FIT file is damaged.');
+      let p = head, time = 0, type = '';
       while (p < end) {
         const h = v.getUint8(p++);
         if (!(h & 0x80) && (h & 0x40)) {
+          if (p + 5 > v.byteLength || p + 5 + v.getUint8(p + 4) * 3 + (h & 0x20 ? 1 : 0) > v.byteLength) break;
           const le = v.getUint8(p + 1) === 0, d = { le, num: v.getUint16(p + 2, le), fields: [], extra: 0 };
           const n = v.getUint8(p + 4);
           p += 5;
           for (let i = 0; i < n; i++, p += 3) d.fields.push([v.getUint8(p), v.getUint8(p + 1)]);
-          if (h & 0x20) { const k = v.getUint8(p++); for (let i = 0; i < k; i++, p += 3) d.extra += v.getUint8(p + 1); }
+          if (h & 0x20) { const k = v.getUint8(p++); if (p + k * 3 > v.byteLength) break; for (let i = 0; i < k; i++, p += 3) d.extra += v.getUint8(p + 1); }
           defs[h & 15] = d;
           continue;
         }
         const d = defs[h & 0x80 ? (h >> 5) & 3 : h & 15];
-        if (!d) throw new Error('This FIT file is damaged.');
+        if (!d) { if (pts.length > 1) break; throw new Error('This FIT file is damaged.'); }
         if (h & 0x80 && time) { const off = h & 31, low = time & 31; time = time - low + off + (off < low ? 32 : 0); }
         let lat = NONE, lon = NONE, ele = NaN;
         for (const [id, size] of d.fields) {
@@ -3389,23 +3441,36 @@
         addTrack(tracks, pts.filter((p) => okPt(p.lat, p.lon)), 'FLYING', base);
       };
       const readCsv = (text, base) => {
-        const lines = text.split(/\r?\n/).filter((l) => l.trim());
+        // A quoted text can go on over several lines. A quote that never ends is only a character.
+        const plain = text.split(/\r?\n/).filter((l) => l.trim()), joined = [];
+        let inQuote = false;
+        for (const l of plain) {
+          if (inQuote) { joined[joined.length - 1] += ` ${l}`; if (l.replace(/""/g, '').split('"').length % 2 === 0) inQuote = false; } else { joined.push(l); inQuote = /(^|[,;|\t])\s*"/.test(l.replace(/"(?:[^"]|"")*"/g, '')); }
+        }
+        const lines = inQuote ? plain : joined;
         const bare = (lines[0] || '').replace(/"[^"]*"/g, ''), uses = (c) => bare.split(c).length;
-        const sep = ['\t', ';', ','].reduce((a, c) => (uses(c) > uses(a) ? c : a));
-        const cells = (l) => (l.match(new RegExp(`("([^"]|"")*"|[^${sep}]*)(${sep}|$)`, 'g')) || []).map((c) => c.replace(new RegExp(`${sep}$`), '').trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
+        const sep = ['\t', ';', '|', ','].reduce((a, c) => (uses(c) > uses(a) ? c : a)), cut = sep === '|' ? '\\|' : sep;
+        const num = (t) => parseFloat(/^\s*[-+]?\d+,\d+\s*$/.test(t || '') ? t.replace(',', '.') : t); // 28,6139 is how many countries write 28.6139
+        const cells = (l) => (l.match(new RegExp(`("([^"]|"")*"|[^${cut}]*)(${cut}|$)`, 'g')) || []).map((c) => c.replace(new RegExp(`${cut}$`), '').trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
         const head = cells(lines[0] || '').map((h) => h.toLowerCase().replace(/[^a-z]/g, ''));
         const col = (...names) => head.findIndex((h) => names.includes(h));
         const la = col('lat', 'latitude', 'latitudedeg', 'locationlat', 'y'), lo = col('lon', 'lng', 'long', 'longitude', 'longitudedeg', 'locationlong', 'x');
         if (la < 0 || lo < 0) throw new Error('This file has no latitude and longitude columns.');
         const stamp = col('timestamp', 'datetime', 'timeutc', 'utctime', 'utc', 'isotime', 'timestampms'), d = col('date'), t = col('time'), nm = col('name', 'title', 'place', 'location', 'description'), ty = col('type', 'activity', 'sport', 'mode'), el = col('ele', 'elevation', 'altitude', 'alt', 'height', 'elevationm', 'altitudem');
-        const pts = [];
+        const pts = [], rows = lines.slice(1).map(cells), dated = stamp >= 0 ? stamp : d >= 0 ? d : t;
+        // 12.03.2026 is the 12th of March, and 12/03/2026 can be either: a number over 12 in the column tells which one is the day
+        const DMY = /^\s*(\d{1,2})([./-])(\d{1,2})\2(\d{4}|\d\d)(?!\d)[,T]?/;
+        let first = 0, second = 0, dots = false;
+        for (const c of rows) { const m = DMY.exec(dated >= 0 && c[dated] || ''); if (m && (dated !== t || m[4].length > 2)) { first = Math.max(first, +m[1]); second = Math.max(second, +m[3]); dots = dots || m[2] === '.'; } }
+        const dayFirst = first > 12 || second <= 12 && (dots || sep === ';');
+        const sure = (w) => stamp < 0 && d < 0 && !/\d{4}/.test(w) ? (/^\s*\d+\.\d+(\.\d+)?\s*$/.test(w) ? '' : w) : w.replace(/([ T]\d{1,2})\.(\d\d)(?:\.(\d\d))?\s*$/, (_, h, m, s) => `${h}:${m}:${s || '00'}`).replace(DMY, (_, a, s, b, y) => `${dayFirst ? b : a}/${dayFirst ? a : b}/${y.length < 4 ? `20${y}` : y} `);
         let type = '';
-        for (const l of lines.slice(1)) {
-          const c = cells(l), lat = parseFloat(c[la]), lon = parseFloat(c[lo]);
+        for (const c of rows) {
+          const lat = num(c[la]), lon = num(c[lo]);
           if (!okPt(lat, lon)) continue;
-          const when = stamp >= 0 ? c[stamp] : d >= 0 && t >= 0 ? `${c[d]} ${c[t]}` : d >= 0 ? c[d] : t >= 0 ? c[t] : '';
+          const when = sure((stamp >= 0 ? c[stamp] : d >= 0 && t >= 0 ? `${c[d]} ${c[t]}` : d >= 0 ? c[d] : t >= 0 ? c[t] : '') || '');
           if (ty >= 0 && !type) type = c[ty];
-          pts.push({ lat, lon, ts: when ? time(when) : NaN, name: nm >= 0 ? c[nm] : '', ele: el >= 0 ? parseFloat(c[el]) : NaN });
+          pts.push({ lat, lon, ts: when ? time(when) : NaN, name: nm >= 0 ? c[nm] : '', ele: el >= 0 ? num(c[el]) : NaN });
         }
         if (nm >= 0 && pts.length <= 500 && new Set(pts.map((p) => p.name)).size > pts.length / 2) places.push(...pts); else addTrack(tracks, pts, type, base);
       };
@@ -3443,7 +3508,7 @@
         }
         if (/^\$..(RMC|GGA|GSA|GSV|GLL|VTG)/m.test(start)) return readNmea(text, base);
         if (/^A[A-Z0-9]{3}/.test(start) && /^B\d{6}\d{7}[NS]/m.test(text)) return readIgc(text, base);
-        if (/[,;\t]/.test(start.split('\n')[0]) && /lat|(^|[,;\t"])y([,;\t"]|$)/i.test(start.split('\n')[0])) return readCsv(text, base);
+        if (/[,;|\t]/.test(start.split('\n')[0]) && /lat|(^|[,;|\t"])y([,;|\t"]|$)/i.test(start.split('\n')[0])) return readCsv(text, base);
         throw new Error(wrongFile);
       };
 
@@ -3771,6 +3836,7 @@
       const note = $('hideHomeNote'), far = state.units === 'mi' ? '0.6 mi' : '1 km';
       if (!note) return;
       note.textContent = !state.hideHome ? `Leaves out at least ${far} around your home. City names still show.`
+        : state.source === 'trail' ? 'This trail comes from the map, not from your recording, so this has no effect here.'
         : state.source === 'typed' ? 'These places come from your own list, so this has no effect here. Leave your home address out of the list.'
         : state.source === 'sample' || !state.hasData ? 'Works once you choose your own travel file or photos.'
         : !state.trips.length ? 'Nothing left to show: every trip in this selection is close to home.'
@@ -7016,7 +7082,6 @@
         setText('btnBarSave', on ? `Making it... ${$('exportProgFill').style.width || '0%'}` : 'Save video');
         for (const id of ['btnBarPlay', 'btnBarSave']) $(id).disabled = on;
         $('btnBarCancel').hidden = !on;
-        $('btnBarCancel').style.display = on ? '' : 'none';
       };
       const watch = new MutationObserver(sync);
       watch.observe($('exportProgFill'), { attributes: true, attributeFilter: ['style'] });
@@ -7510,7 +7575,8 @@
           }
           return out;
         };
-        stops = join(join(events.map((e) => ({ ...e, best: e.hrs }))).filter((c) => c.hrs >= STAY_THRESHOLD_HRS));
+        // On a trail the places are close together, and each night and the turning point count
+        stops = state.source === 'trail' ? events : join(join(events.map((e) => ({ ...e, best: e.hrs }))).filter((c) => c.hrs >= STAY_THRESHOLD_HRS));
         if (stops.length > MAX_PDF_CHOICES) {
           const min = stops.map((s) => s.hrs).sort((a, b) => b - a)[MAX_PDF_CHOICES - 1];
           stops = stops.filter((s) => s.hrs >= min).slice(0, MAX_PDF_CHOICES);
@@ -8219,8 +8285,10 @@
     /* The path on the ground as a GPX track. Nothing within 2 km of an unticked place, no flights, and no times. */
     function buildGpx(title, stops) {
       const P = state.pts, clean = (t) => t.replace(/[\u0000-\u001f]/g, ' ').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
-      const shown = stops.filter((q) => q.on), homes = state.shownVisits.filter((v) => v.home && !shown.some((q) => haversineKm(v.lat, v.lon, q.lat, q.lon) < 0.5));
-      const hidden = [...stops.filter((q) => !q.on), ...homes].filter((q, i, all) => all.findIndex((o) => haversineKm(o.lat, o.lon, q.lat, q.lon) < 0.05) === i);
+      // A trail from the map is public, so only what you untick yourself is left out, not the nights that did not fit in the PDF
+      const open = (q) => q.on || state.source === 'trail' && !q.off;
+      const shown = stops.filter(open), homes = state.shownVisits.filter((v) => v.home && !shown.some((q) => haversineKm(v.lat, v.lon, q.lat, q.lon) < 0.5));
+      const hidden = [...stops.filter((q) => !open(q)), ...homes].filter((q, i, all) => all.findIndex((o) => haversineKm(o.lat, o.lon, q.lat, q.lon) < 0.05) === i);
       const legs = state.shownLegs.filter((l) => l.modeIdx !== 4), parts = [];
       const secret = (lat, lon) => hidden.some((q) => haversineKm(lat, lon, q.lat, q.lon) < 2);
       let points = 0, km = 0;
@@ -8346,7 +8414,7 @@
           return;
         }
         handOver(new Blob([trail.text], { type: 'application/gpx+xml' }), 'travel-route.gpx', 'application/gpx+xml');
-        $('pdfStatus').textContent = `Trail file ready (${distText(trail.km)}, ${numFmt.format(trail.points)} points). It is in your downloads.${state.source === 'typed' || state.source === 'photos' || trail.points < trail.km ? ' This path is not a recording, or has few points, so check it before you rely on it.' : ''}`;
+        $('pdfStatus').textContent = `Trail file ready (${distText(trail.km)}, ${numFmt.format(trail.points)} points). It is in your downloads.${state.source === 'typed' || state.source === 'trail' || state.source === 'photos' || trail.points < trail.km ? ' This path is not a recording, or has few points, so check it before you rely on it.' : ''}`;
       });
       $('btnPdfShare').addEventListener('click', () => { if (pdfFile) navigator.share({ title: $('pdfTitle').value, files: [pdfFile] }).catch(() => {}); });
     }
@@ -9401,6 +9469,273 @@
     }
 
     /* =========================================================================
+       17AA. FIND A TRAIL
+       Hiking routes and named paths from OpenStreetMap, through the Overpass API. Nothing is made up between two
+       pieces of a trail: where they do not meet, only the longest part is used, and the page says so.
+    ========================================================================= */
+    const trailBox = $('trailDialog'), TRAIL_HOSTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+    const TRAIL_HARD = { hiking: 'Easy path', mountain_hiking: 'Mountain path', demanding_mountain_hiking: 'Hard mountain path', alpine_hiking: 'Alpine route, for experts', demanding_alpine_hiking: 'Alpine route, for experts', difficult_alpine_hiking: 'Alpine route, for experts' };
+    let trailJob = 0, trailPick = null;
+    const trailAnswers = new Map(); // the same question is asked only once
+    async function askTrails(question, ms = 32000) {
+      if (trailAnswers.has(question)) return trailAnswers.get(question);
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms), ask = async (host) => {
+        const r = await fetch(host, { method: 'POST', body: new URLSearchParams({ data: `[out:json][timeout:25];${question}` }), signal: stop.signal, referrerPolicy: 'strict-origin-when-cross-origin' }), j = r.ok ? await r.json() : null;
+        if (!j || !Array.isArray(j.elements) || j.remark && !j.elements.length) throw new Error('no answer'); // a remark alone means it ran out of time
+        return j.elements;
+      };
+      try {
+        // The second service helps when the first one fails or takes longer than 7 seconds. Each gets one more try, as they are often busy only for a moment.
+        const first = ask(TRAIL_HOSTS[0]), slow = Promise.race([first.then(() => new Promise(() => {}), () => {}), pause(7000)]);
+        const again = first.catch(() => pause(6000).then(() => ask(TRAIL_HOSTS[0])));
+        const out = await Promise.any([again, slow.then(() => ask(TRAIL_HOSTS[1]).catch(() => pause(10000).then(() => ask(TRAIL_HOSTS[1]))))]);
+        if (trailAnswers.size > 30) trailAnswers.clear();
+        trailAnswers.set(question, out);
+        return out;
+      } catch (_) { return null; } finally { clearTimeout(timer); stop.abort(); }
+    }
+    const lineKm = (pts) => { let km = 0; for (let i = 1; i < pts.length; i++) km += haversineKm(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]); return km; };
+    const wayPts = (w) => (w.geometry || []).filter(Boolean).map((p) => [p.lat, p.lon]);
+    /* Makes one line of the pieces of a trail. all: the kilometres of every piece together. */
+    function joinTrail(ways) {
+      ways = ways.filter((w) => w.length > 1);
+      if (!ways.length) return null;
+      const all = ways.reduce((n, w) => n + lineKm(w), 0), meet = (a, b) => haversineKm(a[0], a[1], b[0], b[1]) < 0.03, endOf = (w) => w[w.length - 1];
+      // Most routes list their pieces in walking order, so that is tried first
+      let line = ways[0].slice(), inOrder = true;
+      for (let i = 1; i < ways.length && inOrder; i++) {
+        const w = ways[i];
+        if (i === 1 && !meet(endOf(line), w[0]) && !meet(endOf(line), endOf(w))) line.reverse();
+        if (meet(endOf(line), w[0])) line.push(...w.slice(1));
+        else if (meet(endOf(line), endOf(w))) line.push(...w.slice(0, -1).reverse());
+        else inOrder = false;
+      }
+      if (inOrder) return { line, all };
+
+      // Otherwise every point becomes a crossing, and the longest way through the largest connected part is the trail
+      const at = new Map(), pts = [], next = [], tops = [];
+      const spot = (p) => { const k = `${p[0].toFixed(6)},${p[1].toFixed(6)}`; let i = at.get(k); if (i === undefined) { at.set(k, i = pts.length); pts.push(p); next.push([]); tops.push(i); } return i; };
+      const top = (i) => { while (tops[i] !== i) i = tops[i] = tops[tops[i]]; return i; };
+      const tie = (a, b) => { if (a === b || next[a].some((e) => e[0] === b)) return; const km = haversineKm(pts[a][0], pts[a][1], pts[b][0], pts[b][1]); next[a].push([b, km]); next[b].push([a, km]); tops[top(a)] = top(b); };
+      for (const w of ways) for (let i = 1; i < w.length; i++) tie(spot(w[i - 1]), spot(w[i]));
+      for (const w of ways) for (const p of [w[0], endOf(w)]) { // ends that were drawn a few steps apart
+        const a = spot(p);
+        let best = 0.03, to = -1;
+        if (next[a].length === 1) for (let b = 0; b < pts.length; b++) if (Math.abs(pts[b][0] - p[0]) < 0.0004 && top(b) !== top(a)) { const km = haversineKm(p[0], p[1], pts[b][0], pts[b][1]); if (km < best) { best = km; to = b; } }
+        if (to >= 0) tie(a, to);
+      }
+      const size = new Map();
+      next.forEach((list, a) => list.forEach((e) => size.set(top(a), (size.get(top(a)) || 0) + e[1] / 2)));
+      const main = Array.from(size).sort((a, b) => b[1] - a[1])[0][0], inside = pts.map((_, i) => i).filter((i) => top(i) === main);
+      if (inside.every((i) => next[i].length === 2)) { // a loop: once around
+        const round = [inside[0]];
+        for (let was = -1, now = inside[0]; ;) { const to = next[now][0][0] !== was ? next[now][0][0] : next[now][1][0]; round.push(to); if (to === inside[0]) break; was = now; now = to; }
+        return { line: round.map((i) => pts[i]), all };
+      }
+      const farthest = (from) => { // the shortest way to every point, nearest first
+        const km = new Map([[from, 0]]), back = new Map(), done = new Set(), heap = [[0, from]];
+        let last = from;
+        while (heap.length) {
+          const [d, a] = heap[0], tail = heap.pop();
+          if (heap.length) { let i = 0; heap[0] = tail; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= heap[i][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } }
+          if (done.has(a)) continue;
+          done.add(a);
+          last = a;
+          for (const [b, len] of next[a]) if (d + len < (km.has(b) ? km.get(b) : Infinity)) {
+            km.set(b, d + len); back.set(b, a);
+            let i = heap.push([d + len, b]) - 1;
+            while (i && heap[(i - 1) >> 1][0] > heap[i][0]) { const u = (i - 1) >> 1; [heap[u], heap[i]] = [heap[i], heap[u]]; i = u; }
+          }
+        }
+        return { last, back };
+      };
+      const one = farthest(inside[0]).last, two = farthest(one), path = [two.last];
+      while (path[path.length - 1] !== one) path.push(two.back.get(path[path.length - 1]));
+      return { line: path.map((i) => pts[i]), all };
+    }
+    const trailSay = (t) => { $('trailStatus').textContent = t; $('trailStatus').hidden = !t; };
+    function trailView(picked) {
+      $('trailPicked').hidden = !picked;
+      $('trailList').hidden = picked;
+    }
+    async function searchTrails() {
+      const text = $('trailAsk').value.replace(/\s+/g, ' ').trim(), job = ++trailJob;
+      trailView(false);
+      $('trailList').replaceChildren();
+      if (text.length < 3) { trailSay('Type a trek, trail or place.'); return; }
+      trailSay('Looking for trails...');
+      const short = text.replace(/\b(?:trek|trekking|trail|trails|hike|hikes|hiking|walk|route|circuit)\b/gi, ' ').replace(/\s+/g, ' ').trim() || text;
+      const spot = spotIn(text);
+      let p = spot || knownCity(short) || await findPlace(short, null);
+      if (job !== trailJob) return;
+      const words = spot ? '' : short.split(',')[0].replace(/[^\p{L}\p{N}]+/gu, '.').replace(/^\.+|\.+$/g, '');
+      const named = words.length > 2 ? `relation[route~"^(hiking|foot)$"][name~"(^|[ (-])${words}",i]->.n;` : '';
+      const look = (km) => {
+        const near = p ? `(around:${km * 1000},${p.lat.toFixed(5)},${p.lon.toFixed(5)})` : '';
+        return askTrails(`${named}${named ? '.n out tags bb 60;' : ''}(${near ? `relation[route~"^(hiking|foot)$"][name]${near};` : ''}${named ? '.n;' : ''});convert trail ::id=id(),name=t["name"],en=t["name:en"],hard=t["sac_scale"],len=length();out tags 200;`
+          + (near ? `(way[highway~"^(path|track|bridleway)$"][name]${near};way[highway~"^(footway|steps)$"][name~"trail|trek|hike|path",i]${near};);out tags geom 400;` : ''));
+      };
+      let found = p || named ? await look(8) : [];
+      if (job !== trailJob) return;
+      // The place search can mean another place of that name; the routes with that name show where the right one is
+      const mid = (b) => ({ lat: (b.minlat + b.maxlat) / 2, lon: (b.minlon + b.maxlon) / 2 }), wide = (b) => haversineKm(b.minlat, b.minlon, b.maxlat, b.maxlon);
+      const boxes = (found || []).filter((e) => e.type === 'relation' && e.bounds && wide(e.bounds) < 80).sort((a, b) => (sameName(b.tags.name) === sameName(short)) - (sameName(a.tags.name) === sameName(short)) || wide(a.bounds) - wide(b.bounds));
+      if (!spot && boxes.length && !(p && boxes.some((e) => { const c = mid(e.bounds); return haversineKm(c.lat, c.lon, p.lat, p.lon) < 40; }))) {
+        p = mid(boxes[0].bounds);
+        found = await look(8) || found;
+        if (job !== trailJob) return;
+      }
+      if (found) found = found.filter((e) => e.type !== 'relation');
+      if (found && p && found.length < 3) { const more = await look(25); if (job !== trailJob) return; found = more ? more.filter((e) => e.type !== 'relation') : found; }
+      if (!found) { trailSay('The trail search did not answer. Please try again in a minute.'); return; }
+
+      const trails = new Map(), want = sameName(short.split(',')[0]);
+      for (const e of found) {
+        const t = e.tags || {}, name = (e.type === 'way' ? t['name:en'] || t.name : t.en || t.name || '').replace(/\s+/g, ' ').trim(), key = sameName(name);
+        if (!key) continue;
+        if (e.type !== 'way') { const km = +t.len / 1000 || 0; if (km < 1000 && (!km || km >= 0.5)) trails.set(`r${e.id}`, { id: e.id, name, key, km, hard: t.hard }); continue; }
+        const o = trails.get(key) || { ways: [], name, key, km: 0, hard: '' };
+        const w = wayPts(e);
+        o.ways.push(w); o.km += lineKm(w);
+        if (Object.keys(TRAIL_HARD).indexOf(t.sac_scale) > Object.keys(TRAIL_HARD).indexOf(o.hard)) o.hard = t.sac_scale; // its hardest piece counts
+        trails.set(key, o);
+      }
+      const whole = new Set(Array.from(trails.values()).filter((o) => o.id).map((o) => o.key));
+      // The name that was typed first, then marked routes, then other paths, each with the longer ones first
+      const rank = (o) => (o.key === want ? 0 : o.key.includes(want) ? 1 : o.km > 60 ? 4 : o.id ? 2 : 3) + (o.km ? 0 : 0.5);
+      const list = Array.from(trails.values()).filter((o) => o.id || o.km >= 0.5 && !whole.has(o.key)).filter((o, _, every) => o.key.includes(want) || !/ /.test(want) || !every.some((x) => x.key === want)).sort((a, b) => rank(a) - rank(b) || b.km - a.km).slice(0, 40);
+      trailSay(list.length ? (list.length === 1 ? 'One trail found.' : `${list.length} trails found. Choose one.`) : 'No trail was found. Try the nearest village, or another spelling.');
+      $('trailList').replaceChildren(...list.map((o) => {
+        const b = document.createElement('button'), name = document.createElement('strong'), info = document.createElement('span');
+        b.type = 'button';
+        b.className = 'trail-row';
+        name.textContent = o.name;
+        name.setAttribute('data-no-tr', '');
+        info.textContent = [o.km ? distText(o.km) : 'In several stages', TRAIL_HARD[o.hard]].filter(Boolean).join(' · ');
+        b.append(name, info);
+        b.addEventListener('click', () => pickTrail(o));
+        return b;
+      }));
+    }
+    async function pickTrail(o) {
+      const job = ++trailJob;
+      let ways = o.ways;
+      if (!ways) {
+        trailSay('Reading the trail...');
+        const got = await askTrails(`relation(${o.id})->.a;(.a;rel(r.a);)->.b;(.b;rel(r.b);)->.c;.c out geom;`);
+        if (job !== trailJob) return;
+        if (!got) { trailSay('The trail search did not answer. Please try again in a minute.'); return; }
+        // Side trips and other ways round are not part of the walk itself
+        const waysOf = (id, deep) => ((got.find((r) => r.id === id) || {}).members || []).filter((m) => !/alternat|excursion|approach|connection|variant/i.test(m.role || ''))
+          .flatMap((m) => (m.type === 'way' ? [wayPts(m)] : m.type === 'relation' && deep ? waysOf(m.ref, deep - 1) : []));
+        ways = waysOf(o.id, 2); // a route can be made of stages, and a stage of parts
+      }
+      const t = joinTrail(ways), km = t ? lineKm(t.line) : 0;
+      if (km < 0.3) { trailSay('This trail could not be read. Please choose another one.'); return; }
+      trailPick = { name: o.name, hard: o.hard, km, ...t };
+      trailSay('');
+      $('trailName').textContent = o.name;
+      $('trailPart').hidden = km > t.all * 0.93;
+      $('trailPart').textContent = `Only ${distText(km)} of its ${distText(t.all)} can be used: the rest has gaps or side paths.`;
+      $('trailBack').checked = $('trailTurn').checked = false;
+      const a = t.line[0], b = t.line[t.line.length - 1];
+      $('trailBack').closest('label').hidden = $('trailTurn').closest('label').hidden = haversineKm(a[0], a[1], b[0], b[1]) < 0.1; // a loop
+      if (!$('trailStart').value) { const d = new Date(); $('trailStart').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+      trailTold(true);
+      trailView(true);
+      $('btnTrailMake').focus();
+    }
+    /* The length of the walk, and days that go with it: about 15 km a day */
+    function trailTold(days) {
+      const km = trailPick.km * ($('trailBack').checked ? 2 : 1);
+      $('trailInfo').textContent = [distText(km), TRAIL_HARD[trailPick.hard]].filter(Boolean).join(' · ');
+      if (days) $('trailDays').value = Math.max(1, Math.min(60, Math.ceil(km / 15 - 0.2)));
+    }
+    async function makeTrail() {
+      if (!trailPick) return;
+      const job = ++trailJob, t = trailPick, say = (s) => { if (job === trailJob) trailSay(s); };
+      let pts = $('trailTurn').checked ? t.line.slice().reverse() : t.line.slice();
+      if ($('trailBack').checked) pts = pts.concat(pts.slice(0, -1).reverse());
+      pts = thinLine(pts, 0.004);
+      const run = [0];
+      for (let k = 1; k < pts.length; k++) run.push(run[k - 1] + haversineKm(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]));
+      const all = run[run.length - 1], days = Math.max(1, Math.min(60, pts.length - 1, parseInt($('trailDays').value, 10) || 1)), cuts = [0];
+      for (let d = 1; d < days; d++) { let k = cuts[d - 1] + 1; while (k < pts.length - 1 - (days - d) && run[k] < all * d / days) k++; cuts.push(k); }
+      cuts.push(pts.length - 1);
+      // There and back: the far end is a stop too, with an hour's rest when it is not where a day ends
+      const first = t.line[0], last = t.line[t.line.length - 1], far = $('trailTurn').checked ? first : last, turn = $('trailBack').checked ? pts.findIndex((q) => q[0] === far[0] && q[1] === far[1]) : -1;
+      let rest = -1;
+      if (turn > 0 && !cuts.some((k) => Math.abs(run[k] - run[turn]) < 0.3)) { rest = cuts.findIndex((k) => k > turn); cuts.splice(rest, 0, turn); }
+      $('btnTrailMake').disabled = true;
+      try {
+        say('Reading the trail...');
+        const near = (km, k) => `(around:${km},${pts[k][0].toFixed(5)},${pts[k][1].toFixed(5)});`;
+        const signs = (await askTrails(`(${cuts.map((k) => `node[name][place~"^(city|town|village|hamlet|isolated_dwelling|locality)$"]${near(1500, k)}node[name][natural~"^(peak|saddle|volcano)$"]${near(500, k)}node[name][mountain_pass=yes]${near(500, k)}node[name][tourism~"^(camp_site|alpine_hut|wilderness_hut)$"]${near(700, k)}`).join('')});out 900;`, 12000) || [])
+          .map((e) => ({ lat: e.lat, lon: e.lon, name: plainName(e.tags['name:en'] || e.tags.name || ''), most: e.tags.place ? 1.5 : e.tags.tourism ? 0.7 : 0.5 })).filter((e) => e.name);
+        if (job !== trailJob) return;
+        const stops = [];
+        let night = 0;
+        for (let d = 0; d < cuts.length; d++) {
+          const [lat, lon] = pts[cuts[d]], same = stops.find((q) => haversineKm(q.lat, q.lon, lat, lon) < 0.3), end = !d || d === cuts.length - 1;
+          if (!end && d !== rest) night++;
+          if (same) { stops.push(same); continue; }
+          const km = (e) => haversineKm(e.lat, e.lon, lat, lon), sign = signs.filter((e) => km(e) <= e.most && !stops.some((q) => q.name === e.name)).sort((a, b) => km(a) - km(b))[0];
+          const p = { lat, lon, name: sign ? sign.name : '', country: countryAt(lat, lon) };
+          stops.push(p);
+          if (!sign && end) { const q = { ...p }; await Promise.race([nameSpot(q, stops, say), pause(8000)]); p.name = q.name; } // a slow answer does not hold up the trail
+          if (job !== trailJob) return;
+          if (!/\p{L}/u.test(p.name)) p.name = tr(!d ? 'Start' : d === rest ? 'Turning point' : end ? 'Finish' : `Night ${night}`).replace(/[\u2066-\u2069]/g, ''); // no name on the map there
+        }
+        // The borders in this page are rough. When a trail seems to cross one, the map itself says which country it is.
+        const spots = stops.filter((p, i) => stops.indexOf(p) === i);
+        if (spots.some((p) => p.country !== spots[0].country)) for (const p of spots.slice(0, 12)) {
+          const land = await askTrails(`is_in(${p.lat.toFixed(5)},${p.lon.toFixed(5)})->.a;area.a[boundary=administrative][admin_level="2"];out tags 1;`, 12000), name = land && land[0] && (land[0].tags['name:en'] || land[0].tags.name);
+          if (job !== trailJob) return;
+          if (!land) break;
+          if (name) p.country = plainName(COUNTRY_SHORT[name] || name);
+        }
+        // Each day starts at 8 in the morning, at 2.5 km an hour with rests and climbs, and ends after 13 hours at most
+        const HOUR = 3600000, DAY = 24 * HOUR, off = zoneMin(stops[0].lon, stops[0].country), iso = isoIn(off), at = (q) => `${q[0].toFixed(6)}°, ${q[1].toFixed(6)}°`, segs = [];
+        const day = Date.parse(`${$('trailStart').value || new Date().toISOString().slice(0, 10)}T00:00:00Z`) - off * 60000;
+        const stay = (p, a, b) => segs.push({ startTime: iso(a), endTime: iso(b), visit: { topCandidate: { placeLocation: { latLng: at([p.lat, p.lon]) } } } });
+        let end = day, date = -1;
+        for (let d = 1; d < cuts.length; d++) {
+          const from = d - 1 === rest ? end + HOUR : day + ++date * DAY + 8 * HOUR, a = cuts[d - 1], b = cuts[d], km = run[b] - run[a], ms = Math.min(rest < 0 ? 13 : 7, km / 2.5) * HOUR;
+          stay(stops[d - 1], end, from);
+          end = from + ms;
+          segs.push({ startTime: iso(from), endTime: iso(end), timelinePath: pts.slice(a, b + 1).map((q, k) => ({ point: at(q), time: iso(from + ms * (run[a + k] - run[a]) / (km || 1)) })),
+            activity: { start: { latLng: at(pts[a]) }, end: { latLng: at(pts[b]) }, distanceMeters: km * 1000, topCandidate: { type: 'WALKING' } } });
+        }
+        stay(stops[stops.length - 1], end, end + DAY / 2);
+        if (state.isSample) clearTrips();
+        setReview(false);
+        state.groupMode = 'trips';
+        if ($('groupSelect')) $('groupSelect').value = 'trips';
+        updateSubModeUI();
+        await loadTravelFiles([{ name: t.name.slice(0, 60), text: JSON.stringify({ semanticSegments: segs }) }], false,
+          { kind: 'trail', extra: spots.map((p) => [p.name, p.country, p.lat, p.lon, 10]), note: 'trail from OpenStreetMap' });
+        if (job !== trailJob || state.source !== 'trail') { say('This trail could not be read. Please choose another one.'); return; }
+        setOwnTitle(t.name.slice(0, 60));
+        requestRender(true);
+        saveTrip(true);
+        say('');
+        trailBox.close();
+        const box = canvas.getBoundingClientRect();
+        if (box.bottom < 160 || box.top > window.innerHeight - 160) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } finally { $('btnTrailMake').disabled = false; }
+    }
+    if (trailBox && trailBox.showModal) {
+      document.querySelectorAll('[data-open-trail]').forEach((b) => b.addEventListener('click', () => { if (!state.exporting) { trailBox.showModal(); if (!trailPick) $('trailAsk').focus(); } }));
+      $('trailForm').addEventListener('submit', (e) => { e.preventDefault(); searchTrails(); });
+      $('trailBack').addEventListener('change', () => trailTold(true));
+      $('btnTrailMake').addEventListener('click', makeTrail);
+      $('btnTrailOther').addEventListener('click', () => { trailJob++; trailView(false); const n = $('trailList').children.length; trailSay(n === 1 ? 'One trail found.' : `${n} trails found. Choose one.`); });
+      $('btnTrailClose').addEventListener('click', () => trailBox.close());
+      trailBox.addEventListener('close', () => { trailJob++; });
+      trailBox.addEventListener('click', (e) => { if (e.target === trailBox) trailBox.close(); });
+    } else document.querySelectorAll('[data-open-trail]').forEach((b) => { b.hidden = true; });
+
+    /* =========================================================================
        17B. ITINERARY FILES
        PDF, DOC, DOCX, RTF or plain text. The words are read here in the page; the stops found in them fill in
        "Draft a Trip", where they can be checked before anything is looked up.
@@ -10059,6 +10394,7 @@
     const ONE_DATE = new RegExp(`\\b(?:(${MONTH_RE}) (\\d{1,2})(?!\\d)(?:, (\\d{4}))?|(\\d{1,2}) (${MONTH_RE})(?:,? (\\d{4}))?|(${MONTH_RE})(?: (\\d{4}))?)\\b`, 'gi');
     /* Texts with a number or a name in them: how to find them, their English form, and which parts are translated too */
     const LINES = [
+      [/^Night (\d+)$/, 'Night $1'], [/^(\d+) trails found\. Choose one\.$/, '$1 trails found. Choose one.'], [/^Only (.+) of its (.+) can be used: the rest has gaps or side paths\.$/, 'Only $1 of its $2 can be used: the rest has gaps or side paths.', [1, 2]],
       [/^Coordinates are rounded to about (.+)$/, 'Coordinates are rounded to about $1', [1]], [/^stayed (.+)$/, 'stayed $1', [1]], [/^Page (\d+) of (\d+)$/, 'Page $1 of $2'], [/^climbed (.+)$/, 'climbed $1', [1]], [/^arrived (.+)$/, 'arrived $1', [1]],
       [/^plus (.+?) around (.+)$/, 'plus $1 around $2', [1]], [/^(\d+) more stops?$/, '$1 more stops'], [/^Travel to (.+)$/, 'Travel to $1'], [/^Onward from (.+)$/, 'Onward from $1'], [/^Trip to (.+)$/, 'Trip to $1'],
       [/^by (.+)$/i, 'by $1'], [/^Day (\d+)$/i, 'Day $1'], [/^Train (\d+)$/, 'Train $1'],
@@ -10914,7 +11250,7 @@
     /* What the recap is about: whole years, a month, or a trip */
     function recapAbout() {
       const about = recapSubject(), T = state.trips.length ? getTitle() : null;
-      if (T && state.ownTitle) return { ...about, lead: about.name ? `${about.lead} ${about.name}` : about.lead, name: T.place, end: T.place, by: T.by };
+      if (T && state.ownTitle) return { ...about, lead: about.kind === 'trip' && state.source === 'trail' ? 'Your trip' : about.name ? `${tr(about.lead)} ${about.name}` : about.lead, name: T.place, end: T.place, by: T.by };
       return { ...about, by: T ? T.by : '' };
     }
     function recapSubject() {
@@ -12218,6 +12554,36 @@
 "Trip to $1",
 "#min",
 "some distances are estimated",
+"Find a trail",
+"Hikes and treks, by name or place",
+"Trek, trail or place",
+"Search",
+"Type a trek, trail or place.",
+"There and back",
+"Start from the other end",
+"Other trails",
+"Trails come from OpenStreetMap, which is made by volunteers. They can be wrong or out of date, so check locally before you walk.",
+"What you search for goes to free OpenStreetMap search services.",
+"Trails",
+": what you search for goes to the same search services and to a trail service (Overpass API), and the coordinates where a trail starts, ends and stops for the night go to the place search.",
+"Trails: Overpass API",
+"This trail comes from the map, not from your recording, so this has no effect here.",
+"Easy path",
+"Mountain path",
+"Hard mountain path",
+"Alpine route, for experts",
+"Looking for trails...",
+"The trail search did not answer. Please try again in a minute.",
+"One trail found.",
+"$1 trails found. Choose one.",
+"No trail was found. Try the nearest village, or another spelling.",
+"In several stages",
+"Reading the trail...",
+"This trail could not be read. Please choose another one.",
+"Only $1 of its $2 can be used: the rest has gaps or side paths.",
+"trail from OpenStreetMap",
+"Night $1",
+"Turning point",
 "#months"
 ]</script>
 <script type="application/json" id="words-hi">[
@@ -12809,7 +13175,37 @@
 "मेरा यात्रा मार्ग",
 "$1 की यात्रा",
 "मिनट",
-"कुछ दूरियाँ अनुमानित हैं"
+"कुछ दूरियाँ अनुमानित हैं",
+"ट्रेल खोजें",
+"हाइक और ट्रेक, नाम या जगह से",
+"ट्रेक, ट्रेल या जगह",
+"खोजें",
+"कोई ट्रेक, ट्रेल या जगह लिखें।",
+"आना-जाना दोनों",
+"दूसरे सिरे से शुरू करें",
+"दूसरे ट्रेल",
+"ट्रेल OpenStreetMap से आते हैं, जिसे स्वयंसेवक बनाते हैं। वे गलत या पुराने हो सकते हैं, इसलिए चलने से पहले स्थानीय लोगों से पता कर लें।",
+"आप जो खोजते हैं वह OpenStreetMap की मुफ़्त खोज सेवाओं को जाता है।",
+"ट्रेल",
+": आप जो खोजते हैं वह उन्हीं खोज सेवाओं और एक ट्रेल सेवा (Overpass API) को जाता है, और ट्रेल जहाँ शुरू, ख़त्म और रात के लिए रुकता है, उन जगहों के निर्देशांक जगह खोजने वाली सेवा को जाते हैं।",
+"ट्रेल: Overpass API",
+"यह ट्रेल नक्शे से है, आपकी रिकॉर्डिंग से नहीं, इसलिए यहाँ इसका कोई असर नहीं होगा।",
+"आसान रास्ता",
+"पहाड़ी रास्ता",
+"कठिन पहाड़ी रास्ता",
+"अल्पाइन रास्ता, अनुभवी लोगों के लिए",
+"ट्रेल खोजे जा रहे हैं...",
+"ट्रेल खोज ने जवाब नहीं दिया। एक मिनट बाद फिर कोशिश करें।",
+"एक ट्रेल मिला।",
+"$1 ट्रेल मिले। एक चुनें।",
+"कोई ट्रेल नहीं मिला। सबसे पास का गाँव या दूसरी वर्तनी आज़माएँ।",
+"कई चरणों में",
+"ट्रेल पढ़ा जा रहा है...",
+"यह ट्रेल पढ़ा नहीं जा सका। कोई दूसरा चुनें।",
+"$2 में से सिर्फ़ $1 इस्तेमाल हो सकता है: बाकी में बीच की जगह खाली है या किनारे के रास्ते हैं।",
+"OpenStreetMap से ट्रेल",
+"रात $1",
+"वापसी का बिंदु"
 ]</script>
 <script type="application/json" id="words-bn">[
 "যেখানে যেখানে গেছেন, ফিরে দেখুন।",
@@ -13400,7 +13796,37 @@
 "আমার ভ্রমণপথ",
 "$1 ভ্রমণ",
 "মিনিট",
-"কিছু দূরত্ব আনুমানিক"
+"কিছু দূরত্ব আনুমানিক",
+"ট্রেইল খুঁজুন",
+"হাইক ও ট্রেক, নাম বা জায়গা দিয়ে",
+"ট্রেক, ট্রেইল বা জায়গা",
+"খুঁজুন",
+"একটি ট্রেক, ট্রেইল বা জায়গা লিখুন।",
+"যাওয়া-আসা",
+"অন্য প্রান্ত থেকে শুরু",
+"অন্য ট্রেইল",
+"ট্রেইলগুলো OpenStreetMap থেকে আসে, যা স্বেচ্ছাসেবীরা তৈরি করেন। এগুলো ভুল বা পুরোনো হতে পারে, তাই হাঁটার আগে স্থানীয়ভাবে জেনে নিন।",
+"আপনি যা খোঁজেন তা OpenStreetMap-এর বিনামূল্যের অনুসন্ধান সেবায় যায়।",
+"ট্রেইল",
+": আপনি যা খোঁজেন তা একই অনুসন্ধান সেবায় ও একটি ট্রেইল সেবায় (Overpass API) যায়, আর ট্রেইল যেখানে শুরু, শেষ ও রাতের জন্য থামে তার স্থানাঙ্ক জায়গা খোঁজার সেবায় যায়।",
+"ট্রেইল: Overpass API",
+"এই ট্রেইল মানচিত্র থেকে, আপনার রেকর্ডিং থেকে নয়, তাই এখানে এর কোনো প্রভাব নেই।",
+"সহজ পথ",
+"পাহাড়ি পথ",
+"কঠিন পাহাড়ি পথ",
+"আলপাইন পথ, অভিজ্ঞদের জন্য",
+"ট্রেইল খোঁজা হচ্ছে...",
+"ট্রেইল অনুসন্ধান সাড়া দেয়নি। এক মিনিট পরে আবার চেষ্টা করুন।",
+"একটি ট্রেইল পাওয়া গেছে।",
+"$1টি ট্রেইল পাওয়া গেছে। একটি বেছে নিন।",
+"কোনো ট্রেইল পাওয়া যায়নি। সবচেয়ে কাছের গ্রাম বা অন্য বানান দিয়ে দেখুন।",
+"কয়েকটি ধাপে",
+"ট্রেইল পড়া হচ্ছে...",
+"এই ট্রেইল পড়া যায়নি। অন্য একটি বেছে নিন।",
+"$2-এর মধ্যে শুধু $1 ব্যবহার করা যায়: বাকিটায় ফাঁক বা পাশের পথ আছে।",
+"OpenStreetMap থেকে ট্রেইল",
+"রাত $1",
+"ফেরার জায়গা"
 ]</script>
 <script type="application/json" id="words-mr">[
 "तुम्ही कुठे कुठे गेलात, ते पुन्हा पाहा.",
@@ -13991,7 +14417,37 @@
 "माझा प्रवासमार्ग",
 "$1 ची सहल",
 "मिनिटे",
-"काही अंतरे अंदाजे आहेत"
+"काही अंतरे अंदाजे आहेत",
+"ट्रेल शोधा",
+"हाइक आणि ट्रेक, नाव किंवा ठिकाणाने",
+"ट्रेक, ट्रेल किंवा ठिकाण",
+"शोधा",
+"ट्रेक, ट्रेल किंवा ठिकाण लिहा.",
+"जाऊन-येऊन",
+"दुसऱ्या टोकापासून सुरू करा",
+"इतर ट्रेल",
+"ट्रेल OpenStreetMap मधून येतात, जे स्वयंसेवक तयार करतात. ते चुकीचे किंवा जुने असू शकतात, म्हणून चालण्यापूर्वी स्थानिक चौकशी करा.",
+"तुम्ही जे शोधता ते OpenStreetMap च्या मोफत शोध सेवांकडे जाते.",
+"ट्रेल",
+": तुम्ही जे शोधता ते त्याच शोध सेवांकडे आणि एका ट्रेल सेवेकडे (Overpass API) जाते, आणि ट्रेल जिथे सुरू होतो, संपतो व रात्री थांबतो तिथले निर्देशांक ठिकाण शोध सेवेकडे जातात.",
+"ट्रेल: Overpass API",
+"हा ट्रेल नकाशातून आहे, तुमच्या रेकॉर्डिंगमधून नाही, म्हणून इथे याचा परिणाम होत नाही.",
+"सोपी वाट",
+"डोंगरी वाट",
+"अवघड डोंगरी वाट",
+"अल्पाइन मार्ग, अनुभवी लोकांसाठी",
+"ट्रेल शोधत आहे...",
+"ट्रेल शोधाने उत्तर दिले नाही. एका मिनिटाने पुन्हा प्रयत्न करा.",
+"एक ट्रेल सापडला.",
+"$1 ट्रेल सापडले. एक निवडा.",
+"ट्रेल सापडला नाही. जवळचे गाव किंवा वेगळे स्पेलिंग वापरून पाहा.",
+"अनेक टप्प्यांत",
+"ट्रेल वाचत आहे...",
+"हा ट्रेल वाचता आला नाही. दुसरा निवडा.",
+"$2 पैकी फक्त $1 वापरता येते: उरलेल्यात खंड किंवा बाजूच्या वाटा आहेत.",
+"OpenStreetMap मधील ट्रेल",
+"रात्र $1",
+"परतीचे ठिकाण"
 ]</script>
 <script type="application/json" id="words-te">[
 "మీరు వెళ్లిన ప్రతి చోటును మళ్లీ చూడండి.",
@@ -14582,7 +15038,37 @@
 "నా ప్రయాణ మార్గం",
 "$1 ట్రిప్",
 "నిమి",
-"కొన్ని దూరాలు అంచనా మాత్రమే"
+"కొన్ని దూరాలు అంచనా మాత్రమే",
+"ట్రైల్ వెతకండి",
+"హైక్‌లు, ట్రెక్‌లు, పేరు లేదా ప్రదేశంతో",
+"ట్రెక్, ట్రైల్ లేదా ప్రదేశం",
+"వెతుకు",
+"ట్రెక్, ట్రైల్ లేదా ప్రదేశం టైప్ చేయండి.",
+"వెళ్లి రావడం",
+"మరో చివర నుంచి మొదలుపెట్టండి",
+"ఇతర ట్రైల్స్",
+"ట్రైల్స్ వాలంటీర్లు తయారుచేసే OpenStreetMap నుంచి వస్తాయి. అవి తప్పుగా లేదా పాతవిగా ఉండవచ్చు, కాబట్టి నడిచే ముందు స్థానికంగా తెలుసుకోండి.",
+"మీరు వెతికేది OpenStreetMap ఉచిత శోధన సేవలకు వెళ్తుంది.",
+"ట్రైల్స్",
+": మీరు వెతికేది అవే శోధన సేవలకు, ఒక ట్రైల్ సేవకు (Overpass API) వెళ్తుంది; ట్రైల్ మొదలయ్యే, ముగిసే, రాత్రి ఆగే చోట్ల కోఆర్డినేట్లు ప్రదేశ శోధనకు వెళ్తాయి.",
+"ట్రైల్స్: Overpass API",
+"ఈ ట్రైల్ మ్యాప్ నుంచి వచ్చింది, మీ రికార్డింగ్ నుంచి కాదు, కాబట్టి ఇక్కడ దీని ప్రభావం ఉండదు.",
+"సులభమైన దారి",
+"కొండ దారి",
+"కష్టమైన కొండ దారి",
+"ఆల్పైన్ మార్గం, నిపుణులకు",
+"ట్రైల్స్ వెతుకుతోంది...",
+"ట్రైల్ శోధన స్పందించలేదు. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.",
+"ఒక ట్రైల్ దొరికింది.",
+"$1 ట్రైల్స్ దొరికాయి. ఒకటి ఎంచుకోండి.",
+"ట్రైల్ దొరకలేదు. దగ్గరి గ్రామం లేదా మరో స్పెల్లింగ్ ప్రయత్నించండి.",
+"అనేక దశల్లో",
+"ట్రైల్ చదువుతోంది...",
+"ఈ ట్రైల్ చదవలేకపోయాం. మరొకటి ఎంచుకోండి.",
+"$2లో $1 మాత్రమే వాడగలం: మిగతా దానిలో ఖాళీలు లేదా పక్క దారులు ఉన్నాయి.",
+"OpenStreetMap నుంచి ట్రైల్",
+"రాత్రి $1",
+"తిరుగు స్థలం"
 ]</script>
 <script type="application/json" id="words-ta">[
 "நீங்கள் சென்ற இடங்களை மீண்டும் பாருங்கள்.",
@@ -15173,7 +15659,37 @@
 "என் பயணப் பாதை",
 "$1 பயணம்",
 "நிமி",
-"சில தூரங்கள் தோராயமானவை"
+"சில தூரங்கள் தோராயமானவை",
+"பாதையைத் தேடு",
+"நடைபயணங்கள், மலையேற்றங்கள்: பெயர் அல்லது இடம்",
+"மலையேற்றம், பாதை அல்லது இடம்",
+"தேடு",
+"ஒரு மலையேற்றம், பாதை அல்லது இடத்தை எழுதுங்கள்.",
+"போய்த் திரும்புதல்",
+"மறுமுனையிலிருந்து தொடங்கு",
+"மற்ற பாதைகள்",
+"பாதைகள் தன்னார்வலர்கள் உருவாக்கும் OpenStreetMap-இலிருந்து வருகின்றன. அவை தவறாகவோ பழையதாகவோ இருக்கலாம், எனவே நடக்கும் முன் உள்ளூரில் விசாரியுங்கள்.",
+"நீங்கள் தேடுவது OpenStreetMap-இன் இலவசத் தேடல் சேவைகளுக்குச் செல்லும்.",
+"பாதைகள்",
+": நீங்கள் தேடுவது அதே தேடல் சேவைகளுக்கும் ஒரு பாதைச் சேவைக்கும் (Overpass API) செல்லும்; பாதை தொடங்கும், முடியும், இரவு தங்கும் இடங்களின் ஆயத்தொலைவுகள் இடத் தேடலுக்குச் செல்லும்.",
+"பாதைகள்: Overpass API",
+"இந்தப் பாதை வரைபடத்திலிருந்து வருகிறது, உங்கள் பதிவிலிருந்து அல்ல, எனவே இங்கே இதற்கு விளைவு இல்லை.",
+"எளிய பாதை",
+"மலைப் பாதை",
+"கடினமான மலைப் பாதை",
+"ஆல்பைன் பாதை, வல்லுநர்களுக்கு",
+"பாதைகளைத் தேடுகிறது...",
+"பாதைத் தேடல் பதிலளிக்கவில்லை. ஒரு நிமிடம் கழித்து மீண்டும் முயலுங்கள்.",
+"ஒரு பாதை கிடைத்தது.",
+"$1 பாதைகள் கிடைத்தன. ஒன்றைத் தேர்ந்தெடுங்கள்.",
+"பாதை கிடைக்கவில்லை. அருகிலுள்ள கிராமம் அல்லது வேறு எழுத்துக்கூட்டலை முயலுங்கள்.",
+"பல கட்டங்களில்",
+"பாதையைப் படிக்கிறது...",
+"இந்தப் பாதையைப் படிக்க முடியவில்லை. வேறொன்றைத் தேர்ந்தெடுங்கள்.",
+"$2 இல் $1 மட்டுமே பயன்படும்: மீதியில் இடைவெளிகள் அல்லது பக்கப் பாதைகள் உள்ளன.",
+"OpenStreetMap பாதை",
+"இரவு $1",
+"திரும்பும் இடம்"
 ]</script>
 <script type="application/json" id="words-gu">[
 "તમે જ્યાં જ્યાં ગયા, તે ફરી જુઓ.",
@@ -15764,7 +16280,37 @@
 "મારો પ્રવાસ માર્ગ",
 "$1 નો પ્રવાસ",
 "મિનિટ",
-"કેટલાંક અંતર અંદાજિત છે"
+"કેટલાંક અંતર અંદાજિત છે",
+"ટ્રેલ શોધો",
+"હાઇક અને ટ્રેક, નામ કે સ્થળથી",
+"ટ્રેક, ટ્રેલ કે સ્થળ",
+"શોધો",
+"ટ્રેક, ટ્રેલ કે સ્થળ લખો.",
+"જવું અને પાછા આવવું",
+"બીજા છેડેથી શરૂ કરો",
+"બીજા ટ્રેલ",
+"ટ્રેલ OpenStreetMap માંથી આવે છે, જે સ્વયંસેવકો બનાવે છે. તે ખોટા કે જૂના હોઈ શકે, તેથી ચાલતા પહેલાં સ્થાનિક તપાસ કરો.",
+"તમે જે શોધો છો તે OpenStreetMap ની મફત શોધ સેવાઓને જાય છે.",
+"ટ્રેલ",
+": તમે જે શોધો છો તે એ જ શોધ સેવાઓને અને એક ટ્રેલ સેવાને (Overpass API) જાય છે, અને ટ્રેલ જ્યાં શરૂ થાય, પૂરો થાય અને રાત્રે રોકાય તેના કોઓર્ડિનેટ સ્થળ શોધને જાય છે.",
+"ટ્રેલ: Overpass API",
+"આ ટ્રેલ નકશામાંથી છે, તમારા રેકોર્ડિંગમાંથી નહીં, તેથી અહીં આની કોઈ અસર નથી.",
+"સહેલો રસ્તો",
+"પહાડી રસ્તો",
+"અઘરો પહાડી રસ્તો",
+"આલ્પાઇન માર્ગ, અનુભવીઓ માટે",
+"ટ્રેલ શોધાય છે...",
+"ટ્રેલ શોધે જવાબ ન આપ્યો. એક મિનિટ પછી ફરી પ્રયત્ન કરો.",
+"એક ટ્રેલ મળ્યો.",
+"$1 ટ્રેલ મળ્યા. એક પસંદ કરો.",
+"ટ્રેલ ન મળ્યો. નજીકનું ગામ કે બીજી જોડણી અજમાવો.",
+"ઘણા તબક્કામાં",
+"ટ્રેલ વંચાય છે...",
+"આ ટ્રેલ વાંચી શકાયો નહીં. બીજો પસંદ કરો.",
+"$2 માંથી ફક્ત $1 વાપરી શકાય છે: બાકીનામાં ગાબડાં કે બાજુના રસ્તા છે.",
+"OpenStreetMap માંથી ટ્રેલ",
+"રાત $1",
+"પાછા ફરવાનું સ્થળ"
 ]</script>
 <script type="application/json" id="words-ur">[
 "آپ جہاں جہاں گئے، دوبارہ دیکھیں۔",
@@ -16355,7 +16901,37 @@
 "میرا سفری راستہ",
 "$1 کا سفر",
 "منٹ",
-"کچھ فاصلے اندازاً ہیں"
+"کچھ فاصلے اندازاً ہیں",
+"ٹریل تلاش کریں",
+"ہائیک اور ٹریک، نام یا جگہ سے",
+"ٹریک، ٹریل یا جگہ",
+"تلاش کریں",
+"کوئی ٹریک، ٹریل یا جگہ لکھیں۔",
+"آنا اور جانا",
+"دوسرے سرے سے شروع کریں",
+"دوسری ٹریلز",
+"ٹریلز OpenStreetMap سے آتی ہیں، جسے رضاکار بناتے ہیں۔ یہ غلط یا پرانی ہو سکتی ہیں، اس لیے چلنے سے پہلے مقامی طور پر معلوم کر لیں۔",
+"آپ جو تلاش کرتے ہیں وہ OpenStreetMap کی مفت تلاش سروسز کو جاتا ہے۔",
+"ٹریلز",
+": آپ جو تلاش کرتے ہیں وہ انہی تلاش سروسز اور ایک ٹریل سروس (Overpass API) کو جاتا ہے، اور ٹریل جہاں شروع، ختم اور رات کو رکتی ہے وہاں کے کوآرڈینیٹس جگہ کی تلاش کو جاتے ہیں۔",
+"ٹریلز: Overpass API",
+"یہ ٹریل نقشے سے ہے، آپ کی ریکارڈنگ سے نہیں، اس لیے یہاں اس کا کوئی اثر نہیں۔",
+"آسان راستہ",
+"پہاڑی راستہ",
+"مشکل پہاڑی راستہ",
+"الپائن راستہ، ماہرین کے لیے",
+"ٹریلز تلاش ہو رہی ہیں...",
+"ٹریل کی تلاش نے جواب نہیں دیا۔ ایک منٹ بعد دوبارہ کوشش کریں۔",
+"ایک ٹریل ملی۔",
+"$1 ٹریلز ملیں۔ ایک چنیں۔",
+"کوئی ٹریل نہیں ملی۔ قریب ترین گاؤں یا دوسرے ہجے آزمائیں۔",
+"کئی مرحلوں میں",
+"ٹریل پڑھی جا رہی ہے...",
+"یہ ٹریل پڑھی نہیں جا سکی۔ کوئی دوسری چنیں۔",
+"$2 میں سے صرف $1 استعمال ہو سکتا ہے: باقی میں خلا یا اطراف کے راستے ہیں۔",
+"OpenStreetMap سے ٹریل",
+"رات $1",
+"واپسی کا مقام"
 ]</script>
 <script type="application/json" id="words-kn">[
 "ನೀವು ಹೋದ ಜಾಗಗಳನ್ನು ಮತ್ತೆ ನೋಡಿ.",
@@ -16946,7 +17522,37 @@
 "ನನ್ನ ಪ್ರಯಾಣ ಮಾರ್ಗ",
 "$1 ಪ್ರವಾಸ",
 "ನಿಮಿಷ",
-"ಕೆಲವು ದೂರಗಳು ಅಂದಾಜು"
+"ಕೆಲವು ದೂರಗಳು ಅಂದಾಜು",
+"ಟ್ರೇಲ್ ಹುಡುಕಿ",
+"ಹೈಕ್ ಮತ್ತು ಟ್ರೆಕ್, ಹೆಸರು ಅಥವಾ ಸ್ಥಳದಿಂದ",
+"ಟ್ರೆಕ್, ಟ್ರೇಲ್ ಅಥವಾ ಸ್ಥಳ",
+"ಹುಡುಕಿ",
+"ಟ್ರೆಕ್, ಟ್ರೇಲ್ ಅಥವಾ ಸ್ಥಳ ಬರೆಯಿರಿ.",
+"ಹೋಗಿ ಬರುವುದು",
+"ಇನ್ನೊಂದು ತುದಿಯಿಂದ ಆರಂಭಿಸಿ",
+"ಇತರ ಟ್ರೇಲ್‌ಗಳು",
+"ಟ್ರೇಲ್‌ಗಳು ಸ್ವಯಂಸೇವಕರು ತಯಾರಿಸುವ OpenStreetMapನಿಂದ ಬರುತ್ತವೆ. ಅವು ತಪ್ಪಾಗಿರಬಹುದು ಅಥವಾ ಹಳೆಯದಾಗಿರಬಹುದು, ಆದ್ದರಿಂದ ನಡೆಯುವ ಮೊದಲು ಸ್ಥಳೀಯವಾಗಿ ವಿಚಾರಿಸಿ.",
+"ನೀವು ಹುಡುಕುವುದು OpenStreetMapನ ಉಚಿತ ಹುಡುಕಾಟ ಸೇವೆಗಳಿಗೆ ಹೋಗುತ್ತದೆ.",
+"ಟ್ರೇಲ್‌ಗಳು",
+": ನೀವು ಹುಡುಕುವುದು ಅದೇ ಹುಡುಕಾಟ ಸೇವೆಗಳಿಗೆ ಮತ್ತು ಒಂದು ಟ್ರೇಲ್ ಸೇವೆಗೆ (Overpass API) ಹೋಗುತ್ತದೆ; ಟ್ರೇಲ್ ಆರಂಭವಾಗುವ, ಮುಗಿಯುವ ಮತ್ತು ರಾತ್ರಿ ನಿಲ್ಲುವ ಸ್ಥಳಗಳ ನಿರ್ದೇಶಾಂಕಗಳು ಸ್ಥಳ ಹುಡುಕಾಟಕ್ಕೆ ಹೋಗುತ್ತವೆ.",
+"ಟ್ರೇಲ್‌ಗಳು: Overpass API",
+"ಈ ಟ್ರೇಲ್ ನಕ್ಷೆಯಿಂದ ಬಂದಿದೆ, ನಿಮ್ಮ ರೆಕಾರ್ಡಿಂಗ್‌ನಿಂದ ಅಲ್ಲ, ಆದ್ದರಿಂದ ಇಲ್ಲಿ ಇದರ ಪರಿಣಾಮವಿಲ್ಲ.",
+"ಸುಲಭ ದಾರಿ",
+"ಬೆಟ್ಟದ ದಾರಿ",
+"ಕಠಿಣ ಬೆಟ್ಟದ ದಾರಿ",
+"ಆಲ್ಪೈನ್ ಮಾರ್ಗ, ಅನುಭವಿಗಳಿಗೆ",
+"ಟ್ರೇಲ್‌ಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...",
+"ಟ್ರೇಲ್ ಹುಡುಕಾಟ ಉತ್ತರಿಸಲಿಲ್ಲ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+"ಒಂದು ಟ್ರೇಲ್ ಸಿಕ್ಕಿದೆ.",
+"$1 ಟ್ರೇಲ್‌ಗಳು ಸಿಕ್ಕಿವೆ. ಒಂದನ್ನು ಆರಿಸಿ.",
+"ಟ್ರೇಲ್ ಸಿಗಲಿಲ್ಲ. ಹತ್ತಿರದ ಹಳ್ಳಿ ಅಥವಾ ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ.",
+"ಹಲವು ಹಂತಗಳಲ್ಲಿ",
+"ಟ್ರೇಲ್ ಓದಲಾಗುತ್ತಿದೆ...",
+"ಈ ಟ್ರೇಲ್ ಓದಲಾಗಲಿಲ್ಲ. ಬೇರೆಯದನ್ನು ಆರಿಸಿ.",
+"$2 ರಲ್ಲಿ $1 ಮಾತ್ರ ಬಳಸಬಹುದು: ಉಳಿದದ್ದರಲ್ಲಿ ಅಂತರಗಳು ಅಥವಾ ಪಕ್ಕದ ದಾರಿಗಳಿವೆ.",
+"OpenStreetMapನ ಟ್ರೇಲ್",
+"ರಾತ್ರಿ $1",
+"ಹಿಂತಿರುಗುವ ಸ್ಥಳ"
 ]</script>
 <script type="application/json" id="words-or">[
 "ଆପଣ ଯେଉଁଠି ଯେଉଁଠି ଯାଇଛନ୍ତି, ପୁଣି ଦେଖନ୍ତୁ।",
@@ -17538,6 +18144,36 @@
 "$1 ଯାତ୍ରା",
 "ମିନିଟ",
 "କିଛି ଦୂରତା ଆନୁମାନିକ",
+"ଟ୍ରେଲ ଖୋଜନ୍ତୁ",
+"ହାଇକ ଓ ଟ୍ରେକ, ନାମ ବା ସ୍ଥାନରୁ",
+"ଟ୍ରେକ, ଟ୍ରେଲ ବା ସ୍ଥାନ",
+"ଖୋଜନ୍ତୁ",
+"ଏକ ଟ୍ରେକ, ଟ୍ରେଲ ବା ସ୍ଥାନ ଲେଖନ୍ତୁ।",
+"ଯିବା ଓ ଫେରିବା",
+"ଅନ୍ୟ ମୁଣ୍ଡରୁ ଆରମ୍ଭ କରନ୍ତୁ",
+"ଅନ୍ୟ ଟ୍ରେଲ",
+"ଟ୍ରେଲଗୁଡ଼ିକ OpenStreetMapରୁ ଆସେ, ଯାହାକୁ ସ୍ୱେଚ୍ଛାସେବୀମାନେ ତିଆରି କରନ୍ତି। ସେଗୁଡ଼ିକ ଭୁଲ ବା ପୁରୁଣା ହୋଇପାରେ, ତେଣୁ ଚାଲିବା ପୂର୍ବରୁ ସ୍ଥାନୀୟ ଭାବେ ପଚାରି ବୁଝନ୍ତୁ।",
+"ଆପଣ ଯାହା ଖୋଜନ୍ତି ତାହା OpenStreetMapର ମାଗଣା ସନ୍ଧାନ ସେବାକୁ ଯାଏ।",
+"ଟ୍ରେଲ",
+": ଆପଣ ଯାହା ଖୋଜନ୍ତି ତାହା ସେହି ସନ୍ଧାନ ସେବା ଓ ଏକ ଟ୍ରେଲ ସେବାକୁ (Overpass API) ଯାଏ, ଏବଂ ଟ୍ରେଲ ଯେଉଁଠି ଆରମ୍ଭ, ଶେଷ ଓ ରାତିରେ ରହେ ସେହି ସ୍ଥାନର ସ୍ଥାନାଙ୍କ ସ୍ଥାନ ସନ୍ଧାନକୁ ଯାଏ।",
+"ଟ୍ରେଲ: Overpass API",
+"ଏହି ଟ୍ରେଲ ମାନଚିତ୍ରରୁ, ଆପଣଙ୍କ ରେକର୍ଡିଂରୁ ନୁହେଁ, ତେଣୁ ଏଠାରେ ଏହାର ପ୍ରଭାବ ନାହିଁ।",
+"ସହଜ ପଥ",
+"ପାହାଡ଼ି ପଥ",
+"କଠିନ ପାହାଡ଼ି ପଥ",
+"ଆଲପାଇନ ପଥ, ଅଭିଜ୍ଞଙ୍କ ପାଇଁ",
+"ଟ୍ରେଲ ଖୋଜାଯାଉଛି...",
+"ଟ୍ରେଲ ସନ୍ଧାନ ଉତ୍ତର ଦେଲା ନାହିଁ। ଏକ ମିନିଟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+"ଗୋଟିଏ ଟ୍ରେଲ ମିଳିଲା।",
+"$1ଟି ଟ୍ରେଲ ମିଳିଲା। ଗୋଟିଏ ବାଛନ୍ତୁ।",
+"ଟ୍ରେଲ ମିଳିଲା ନାହିଁ। ନିକଟତମ ଗାଁ ବା ଅନ୍ୟ ବନାନ ଚେଷ୍ଟା କରନ୍ତୁ।",
+"ଅନେକ ପର୍ଯ୍ୟାୟରେ",
+"ଟ୍ରେଲ ପଢ଼ାଯାଉଛି...",
+"ଏହି ଟ୍ରେଲ ପଢ଼ିହେଲା ନାହିଁ। ଅନ୍ୟ ଗୋଟିଏ ବାଛନ୍ତୁ।",
+"$2 ମଧ୍ୟରୁ କେବଳ $1 ବ୍ୟବହାର ହୋଇପାରିବ: ବାକିରେ ଫାଙ୍କ ବା ପାର୍ଶ୍ୱ ପଥ ଅଛି।",
+"OpenStreetMapରୁ ଟ୍ରେଲ",
+"ରାତି $1",
+"ଫେରିବା ସ୍ଥାନ",
 "ଜାନୁଆରୀ|ଫେବୃଆରୀ|ମାର୍ଚ୍ଚ|ଅପ୍ରେଲ|ମଇ|ଜୁନ|ଜୁଲାଇ|ଅଗଷ୍ଟ|ସେପ୍ଟେମ୍ବର|ଅକ୍ଟୋବର|ନଭେମ୍ବର|ଡିସେମ୍ବର"
 ]</script>
 <script type="application/json" id="words-ml">[
@@ -18129,7 +18765,37 @@
 "എന്റെ യാത്രാ വഴി",
 "$1 യാത്ര",
 "മിനിറ്റ്",
-"ചില ദൂരങ്ങൾ ഏകദേശമാണ്"
+"ചില ദൂരങ്ങൾ ഏകദേശമാണ്",
+"ട്രെയിൽ കണ്ടെത്തുക",
+"ഹൈക്കുകളും ട്രെക്കുകളും, പേരോ സ്ഥലമോ വഴി",
+"ട്രെക്ക്, ട്രെയിൽ അല്ലെങ്കിൽ സ്ഥലം",
+"തിരയുക",
+"ഒരു ട്രെക്ക്, ട്രെയിൽ അല്ലെങ്കിൽ സ്ഥലം എഴുതുക.",
+"പോയി മടങ്ങുക",
+"മറ്റേ അറ്റത്തുനിന്ന് തുടങ്ങുക",
+"മറ്റ് ട്രെയിലുകൾ",
+"ട്രെയിലുകൾ സന്നദ്ധപ്രവർത്തകർ നിർമ്മിക്കുന്ന OpenStreetMap-ൽ നിന്നാണ്. അവ തെറ്റോ പഴയതോ ആകാം, അതിനാൽ നടക്കുന്നതിന് മുമ്പ് പ്രാദേശികമായി അന്വേഷിക്കുക.",
+"നിങ്ങൾ തിരയുന്നത് OpenStreetMap-ന്റെ സൗജന്യ തിരയൽ സേവനങ്ങളിലേക്ക് പോകുന്നു.",
+"ട്രെയിലുകൾ",
+": നിങ്ങൾ തിരയുന്നത് അതേ തിരയൽ സേവനങ്ങളിലേക്കും ഒരു ട്രെയിൽ സേവനത്തിലേക്കും (Overpass API) പോകുന്നു; ട്രെയിൽ തുടങ്ങുന്ന, അവസാനിക്കുന്ന, രാത്രി തങ്ങുന്ന സ്ഥലങ്ങളുടെ കോർഡിനേറ്റുകൾ സ്ഥല തിരയലിലേക്ക് പോകുന്നു.",
+"ട്രെയിലുകൾ: Overpass API",
+"ഈ ട്രെയിൽ മാപ്പിൽ നിന്നാണ്, നിങ്ങളുടെ റെക്കോർഡിംഗിൽ നിന്നല്ല, അതിനാൽ ഇവിടെ ഇതിന് ഫലമില്ല.",
+"എളുപ്പമുള്ള പാത",
+"മലമ്പാത",
+"കഠിനമായ മലമ്പാത",
+"ആൽപൈൻ പാത, പരിചയസമ്പന്നർക്ക്",
+"ട്രെയിലുകൾ തിരയുന്നു...",
+"ട്രെയിൽ തിരയൽ പ്രതികരിച്ചില്ല. ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
+"ഒരു ട്രെയിൽ കണ്ടെത്തി.",
+"$1 ട്രെയിലുകൾ കണ്ടെത്തി. ഒന്ന് തിരഞ്ഞെടുക്കുക.",
+"ട്രെയിൽ കണ്ടെത്തിയില്ല. അടുത്തുള്ള ഗ്രാമമോ മറ്റൊരു അക്ഷരവിന്യാസമോ ശ്രമിക്കുക.",
+"പല ഘട്ടങ്ങളിൽ",
+"ട്രെയിൽ വായിക്കുന്നു...",
+"ഈ ട്രെയിൽ വായിക്കാനായില്ല. മറ്റൊന്ന് തിരഞ്ഞെടുക്കുക.",
+"$2-ൽ $1 മാത്രമേ ഉപയോഗിക്കാനാകൂ: ബാക്കിയിൽ വിടവുകളോ വശത്തെ വഴികളോ ഉണ്ട്.",
+"OpenStreetMap-ൽ നിന്നുള്ള ട്രെയിൽ",
+"രാത്രി $1",
+"മടങ്ങുന്ന സ്ഥലം"
 ]</script>
 <script type="application/json" id="words-pa">[
 "ਤੁਸੀਂ ਜਿੱਥੇ ਜਿੱਥੇ ਗਏ, ਦੁਬਾਰਾ ਦੇਖੋ।",
@@ -18721,6 +19387,36 @@
 "$1 ਦੀ ਯਾਤਰਾ",
 "ਮਿੰਟ",
 "ਕੁਝ ਦੂਰੀਆਂ ਅੰਦਾਜ਼ਨ ਹਨ",
+"ਟ੍ਰੇਲ ਲੱਭੋ",
+"ਹਾਈਕ ਅਤੇ ਟ੍ਰੈਕ, ਨਾਂ ਜਾਂ ਥਾਂ ਨਾਲ",
+"ਟ੍ਰੈਕ, ਟ੍ਰੇਲ ਜਾਂ ਥਾਂ",
+"ਲੱਭੋ",
+"ਕੋਈ ਟ੍ਰੈਕ, ਟ੍ਰੇਲ ਜਾਂ ਥਾਂ ਲਿਖੋ।",
+"ਜਾਣਾ ਅਤੇ ਮੁੜਨਾ",
+"ਦੂਜੇ ਸਿਰੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ",
+"ਹੋਰ ਟ੍ਰੇਲ",
+"ਟ੍ਰੇਲ OpenStreetMap ਤੋਂ ਆਉਂਦੇ ਹਨ, ਜਿਸਨੂੰ ਵਲੰਟੀਅਰ ਬਣਾਉਂਦੇ ਹਨ। ਇਹ ਗਲਤ ਜਾਂ ਪੁਰਾਣੇ ਹੋ ਸਕਦੇ ਹਨ, ਇਸ ਲਈ ਤੁਰਨ ਤੋਂ ਪਹਿਲਾਂ ਸਥਾਨਕ ਤੌਰ 'ਤੇ ਪਤਾ ਕਰ ਲਓ।",
+"ਤੁਸੀਂ ਜੋ ਲੱਭਦੇ ਹੋ ਉਹ OpenStreetMap ਦੀਆਂ ਮੁਫ਼ਤ ਖੋਜ ਸੇਵਾਵਾਂ ਨੂੰ ਜਾਂਦਾ ਹੈ।",
+"ਟ੍ਰੇਲ",
+": ਤੁਸੀਂ ਜੋ ਲੱਭਦੇ ਹੋ ਉਹ ਉਹਨਾਂ ਹੀ ਖੋਜ ਸੇਵਾਵਾਂ ਅਤੇ ਇੱਕ ਟ੍ਰੇਲ ਸੇਵਾ (Overpass API) ਨੂੰ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਟ੍ਰੇਲ ਜਿੱਥੇ ਸ਼ੁਰੂ, ਖ਼ਤਮ ਅਤੇ ਰਾਤ ਲਈ ਰੁਕਦਾ ਹੈ ਉੱਥੋਂ ਦੇ ਕੋਆਰਡੀਨੇਟ ਥਾਂ ਖੋਜ ਨੂੰ ਜਾਂਦੇ ਹਨ।",
+"ਟ੍ਰੇਲ: Overpass API",
+"ਇਹ ਟ੍ਰੇਲ ਨਕਸ਼ੇ ਤੋਂ ਹੈ, ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਨਹੀਂ, ਇਸ ਲਈ ਇੱਥੇ ਇਸਦਾ ਕੋਈ ਅਸਰ ਨਹੀਂ।",
+"ਸੌਖਾ ਰਾਹ",
+"ਪਹਾੜੀ ਰਾਹ",
+"ਔਖਾ ਪਹਾੜੀ ਰਾਹ",
+"ਅਲਪਾਈਨ ਰਾਹ, ਤਜਰਬੇਕਾਰਾਂ ਲਈ",
+"ਟ੍ਰੇਲ ਲੱਭੇ ਜਾ ਰਹੇ ਹਨ...",
+"ਟ੍ਰੇਲ ਖੋਜ ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+"ਇੱਕ ਟ੍ਰੇਲ ਮਿਲਿਆ।",
+"$1 ਟ੍ਰੇਲ ਮਿਲੇ। ਇੱਕ ਚੁਣੋ।",
+"ਕੋਈ ਟ੍ਰੇਲ ਨਹੀਂ ਮਿਲਿਆ। ਸਭ ਤੋਂ ਨੇੜਲਾ ਪਿੰਡ ਜਾਂ ਹੋਰ ਸਪੈਲਿੰਗ ਅਜ਼ਮਾਓ।",
+"ਕਈ ਪੜਾਵਾਂ ਵਿੱਚ",
+"ਟ੍ਰੇਲ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ...",
+"ਇਹ ਟ੍ਰੇਲ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕੋਈ ਹੋਰ ਚੁਣੋ।",
+"$2 ਵਿੱਚੋਂ ਸਿਰਫ਼ $1 ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ: ਬਾਕੀ ਵਿੱਚ ਖਾਲੀ ਥਾਵਾਂ ਜਾਂ ਪਾਸੇ ਦੇ ਰਾਹ ਹਨ।",
+"OpenStreetMap ਤੋਂ ਟ੍ਰੇਲ",
+"ਰਾਤ $1",
+"ਮੁੜਨ ਦੀ ਥਾਂ",
 "ਜਨਵਰੀ|ਫ਼ਰਵਰੀ|ਮਾਰਚ|ਅਪ੍ਰੈਲ|ਮਈ|ਜੂਨ|ਜੁਲਾਈ|ਅਗਸਤ|ਸਤੰਬਰ|ਅਕਤੂਬਰ|ਨਵੰਬਰ|ਦਸੰਬਰ"
 ]</script>
 <script type="application/json" id="words-es">[
@@ -19312,7 +20008,37 @@
 "Mi ruta de viaje",
 "Viaje a $1",
 "min",
-"algunas distancias son estimadas"
+"algunas distancias son estimadas",
+"Buscar un sendero",
+"Rutas y senderismo, por nombre o lugar",
+"Ruta, sendero o lugar",
+"Buscar",
+"Escribe una ruta, un sendero o un lugar.",
+"Ida y vuelta",
+"Empezar por el otro extremo",
+"Otros senderos",
+"Los senderos vienen de OpenStreetMap, hecho por voluntarios. Pueden tener errores o estar desactualizados: infórmate en la zona antes de caminar.",
+"Lo que buscas se envía a servicios de búsqueda gratuitos de OpenStreetMap.",
+"Senderos",
+": lo que buscas se envía a los mismos servicios de búsqueda y a un servicio de senderos (Overpass API), y las coordenadas donde un sendero empieza, termina y para de noche van al buscador de lugares.",
+"Senderos: Overpass API",
+"Este sendero viene del mapa, no de tu grabación, así que esto no tiene efecto aquí.",
+"Sendero fácil",
+"Sendero de montaña",
+"Sendero de montaña difícil",
+"Ruta alpina, para expertos",
+"Buscando senderos...",
+"La búsqueda de senderos no respondió. Inténtalo de nuevo en un minuto.",
+"Se encontró un sendero.",
+"$1 senderos encontrados. Elige uno.",
+"No se encontró ningún sendero. Prueba con el pueblo más cercano u otra ortografía.",
+"En varias etapas",
+"Leyendo el sendero...",
+"No se pudo leer este sendero. Elige otro.",
+"Solo se pueden usar $1 de sus $2: el resto tiene huecos o desvíos.",
+"sendero de OpenStreetMap",
+"Noche $1",
+"Punto de regreso"
 ]</script>
 <script type="application/json" id="words-fr">[
 "Revivez les lieux où vous êtes allé.",
@@ -19903,7 +20629,37 @@
 "Mon itinéraire de voyage",
 "Voyage à $1",
 "min",
-"certaines distances sont estimées"
+"certaines distances sont estimées",
+"Trouver un sentier",
+"Randonnées et treks, par nom ou par lieu",
+"Trek, sentier ou lieu",
+"Rechercher",
+"Saisissez un trek, un sentier ou un lieu.",
+"Aller-retour",
+"Partir de l'autre bout",
+"Autres sentiers",
+"Les sentiers viennent d'OpenStreetMap, réalisé par des bénévoles. Ils peuvent être faux ou dépassés : renseignez-vous sur place avant de marcher.",
+"Ce que vous cherchez est envoyé à des services de recherche gratuits d'OpenStreetMap.",
+"Sentiers",
+" : ce que vous cherchez est envoyé aux mêmes services de recherche et à un service de sentiers (Overpass API), et les coordonnées du départ, de l'arrivée et des nuits vont à la recherche de lieux.",
+"Sentiers : Overpass API",
+"Ce sentier vient de la carte, pas de votre enregistrement : ceci n'a donc aucun effet ici.",
+"Sentier facile",
+"Sentier de montagne",
+"Sentier de montagne difficile",
+"Itinéraire alpin, pour experts",
+"Recherche de sentiers...",
+"La recherche de sentiers n'a pas répondu. Réessayez dans une minute.",
+"Un sentier trouvé.",
+"$1 sentiers trouvés. Choisissez-en un.",
+"Aucun sentier trouvé. Essayez le village le plus proche ou une autre orthographe.",
+"En plusieurs étapes",
+"Lecture du sentier...",
+"Ce sentier n'a pas pu être lu. Choisissez-en un autre.",
+"Seuls $1 sur $2 sont utilisables : le reste a des trous ou des chemins annexes.",
+"sentier d'OpenStreetMap",
+"Nuit $1",
+"Point de retour"
 ]</script>
 <script type="application/json" id="words-de">[
 "Schau zurück auf deine Reisen.",
@@ -20494,7 +21250,37 @@
 "Meine Reiseroute",
 "Reise nach $1",
 "Min.",
-"einige Strecken sind geschätzt"
+"einige Strecken sind geschätzt",
+"Wanderweg finden",
+"Wanderungen und Treks, nach Name oder Ort",
+"Trek, Wanderweg oder Ort",
+"Suchen",
+"Gib einen Trek, Wanderweg oder Ort ein.",
+"Hin und zurück",
+"Am anderen Ende starten",
+"Andere Wege",
+"Die Wege stammen aus OpenStreetMap, das von Freiwilligen gemacht wird. Sie können falsch oder veraltet sein: Erkundige dich vor Ort, bevor du losgehst.",
+"Deine Suche geht an kostenlose OpenStreetMap-Suchdienste.",
+"Wanderwege",
+": Deine Suche geht an dieselben Suchdienste und an einen Wegedienst (Overpass API), und die Koordinaten von Start, Ziel und Übernachtungen gehen an die Ortssuche.",
+"Wanderwege: Overpass API",
+"Dieser Weg stammt aus der Karte, nicht aus deiner Aufzeichnung, daher hat das hier keine Wirkung.",
+"Leichter Weg",
+"Bergweg",
+"Schwerer Bergweg",
+"Alpine Route, für Erfahrene",
+"Wege werden gesucht...",
+"Die Wegesuche hat nicht geantwortet. Bitte versuche es in einer Minute noch einmal.",
+"Ein Weg gefunden.",
+"$1 Wege gefunden. Wähle einen.",
+"Kein Weg gefunden. Versuche das nächste Dorf oder eine andere Schreibweise.",
+"In mehreren Etappen",
+"Weg wird gelesen...",
+"Dieser Weg konnte nicht gelesen werden. Bitte wähle einen anderen.",
+"Nur $1 von $2 sind nutzbar: Der Rest hat Lücken oder Nebenwege.",
+"Weg aus OpenStreetMap",
+"Nacht $1",
+"Umkehrpunkt"
 ]</script>
 <script type="application/json" id="words-pt">[
 "Relembre por onde você passou.",
@@ -21085,7 +21871,37 @@
 "Minha rota de viagem",
 "Viagem para $1",
 "min",
-"algumas distâncias são estimadas"
+"algumas distâncias são estimadas",
+"Encontrar uma trilha",
+"Caminhadas e trekkings, por nome ou lugar",
+"Trekking, trilha ou lugar",
+"Buscar",
+"Digite um trekking, uma trilha ou um lugar.",
+"Ida e volta",
+"Começar pela outra ponta",
+"Outras trilhas",
+"As trilhas vêm do OpenStreetMap, feito por voluntários. Podem estar erradas ou desatualizadas: informe-se no local antes de caminhar.",
+"O que você busca vai para serviços de busca gratuitos do OpenStreetMap.",
+"Trilhas",
+": o que você busca vai para os mesmos serviços de busca e para um serviço de trilhas (Overpass API), e as coordenadas onde a trilha começa, termina e para à noite vão para a busca de lugares.",
+"Trilhas: Overpass API",
+"Esta trilha vem do mapa, não da sua gravação, então isto não tem efeito aqui.",
+"Trilha fácil",
+"Trilha de montanha",
+"Trilha de montanha difícil",
+"Rota alpina, para experientes",
+"Buscando trilhas...",
+"A busca de trilhas não respondeu. Tente de novo em um minuto.",
+"Uma trilha encontrada.",
+"$1 trilhas encontradas. Escolha uma.",
+"Nenhuma trilha encontrada. Tente a vila mais próxima ou outra grafia.",
+"Em várias etapas",
+"Lendo a trilha...",
+"Não foi possível ler esta trilha. Escolha outra.",
+"Só $1 de $2 podem ser usados: o resto tem falhas ou desvios.",
+"trilha do OpenStreetMap",
+"Noite $1",
+"Ponto de retorno"
 ]</script>
 <script type="application/json" id="words-it">[
 "Rivivi i luoghi in cui sei stato.",
@@ -21676,7 +22492,37 @@
 "Il mio percorso di viaggio",
 "Viaggio a $1",
 "min",
-"alcune distanze sono stimate"
+"alcune distanze sono stimate",
+"Trova un sentiero",
+"Escursioni e trekking, per nome o luogo",
+"Trekking, sentiero o luogo",
+"Cerca",
+"Scrivi un trekking, un sentiero o un luogo.",
+"Andata e ritorno",
+"Parti dall'altro capo",
+"Altri sentieri",
+"I sentieri vengono da OpenStreetMap, fatto da volontari. Possono essere sbagliati o non aggiornati: informati sul posto prima di partire.",
+"Ciò che cerchi va ai servizi di ricerca gratuiti di OpenStreetMap.",
+"Sentieri",
+": ciò che cerchi va agli stessi servizi di ricerca e a un servizio di sentieri (Overpass API), e le coordinate di partenza, arrivo e pernottamenti vanno alla ricerca dei luoghi.",
+"Sentieri: Overpass API",
+"Questo sentiero viene dalla mappa, non dalla tua registrazione, quindi qui non ha effetto.",
+"Sentiero facile",
+"Sentiero di montagna",
+"Sentiero di montagna difficile",
+"Percorso alpino, per esperti",
+"Ricerca dei sentieri...",
+"La ricerca dei sentieri non ha risposto. Riprova tra un minuto.",
+"Un sentiero trovato.",
+"$1 sentieri trovati. Scegline uno.",
+"Nessun sentiero trovato. Prova il paese più vicino o un'altra grafia.",
+"In più tappe",
+"Lettura del sentiero...",
+"Impossibile leggere questo sentiero. Scegline un altro.",
+"Solo $1 su $2 si possono usare: il resto ha interruzioni o deviazioni.",
+"sentiero da OpenStreetMap",
+"Notte $1",
+"Punto di ritorno"
 ]</script>
 <script type="application/json" id="words-ru">[
 "Вспомните, где вы побывали.",
@@ -22267,7 +23113,37 @@
 "Мой маршрут",
 "Поездка: $1",
 "мин",
-"некоторые расстояния приблизительны"
+"некоторые расстояния приблизительны",
+"Найти тропу",
+"Походы и треки по названию или месту",
+"Трек, тропа или место",
+"Найти",
+"Введите трек, тропу или место.",
+"Туда и обратно",
+"Начать с другого конца",
+"Другие тропы",
+"Тропы взяты из OpenStreetMap, который делают добровольцы. В них бывают ошибки и устаревшие данные, поэтому перед выходом уточните всё на месте.",
+"Ваш запрос уходит в бесплатные поисковые службы OpenStreetMap.",
+"Тропы",
+": ваш запрос уходит в те же поисковые службы и в службу троп (Overpass API), а координаты начала, конца и ночёвок — в поиск мест.",
+"Тропы: Overpass API",
+"Эта тропа взята с карты, а не из вашей записи, поэтому здесь это не действует.",
+"Лёгкая тропа",
+"Горная тропа",
+"Сложная горная тропа",
+"Альпийский маршрут, для опытных",
+"Поиск троп...",
+"Поиск троп не ответил. Попробуйте ещё раз через минуту.",
+"Найдена одна тропа.",
+"Найдено троп: $1. Выберите одну.",
+"Тропа не найдена. Попробуйте ближайшую деревню или другое написание.",
+"В несколько этапов",
+"Чтение тропы...",
+"Не удалось прочитать эту тропу. Выберите другую.",
+"Можно использовать только $1 из $2: в остальном есть разрывы или боковые тропы.",
+"тропа из OpenStreetMap",
+"Ночь $1",
+"Точка разворота"
 ]</script>
 <script type="application/json" id="words-zh">[
 "回看你走过的地方。",
@@ -22858,7 +23734,37 @@
 "我的旅行路线",
 "$1 之旅",
 "分钟",
-"部分距离为估算值"
+"部分距离为估算值",
+"查找步道",
+"按名称或地点查找徒步路线",
+"徒步路线、步道或地点",
+"搜索",
+"请输入徒步路线、步道或地点。",
+"往返",
+"从另一端出发",
+"其他步道",
+"步道数据来自由志愿者制作的 OpenStreetMap。数据可能有误或过时，出发前请在当地核实。",
+"你搜索的内容会发送到 OpenStreetMap 的免费搜索服务。",
+"步道",
+"：你搜索的内容会发送到同样的搜索服务和一个步道服务（Overpass API），步道起点、终点和过夜处的坐标会发送到地点搜索。",
+"步道：Overpass API",
+"这条步道来自地图，不是你的记录，所以此项在这里不起作用。",
+"轻松步道",
+"山路",
+"较难的山路",
+"高山路线，仅限有经验者",
+"正在查找步道...",
+"步道搜索没有响应。请一分钟后再试。",
+"找到 1 条步道。",
+"找到 $1 条步道。请选择一条。",
+"没有找到步道。试试最近的村庄或其他拼写。",
+"分多段",
+"正在读取步道...",
+"无法读取这条步道。请选择另一条。",
+"全程 $2 中只有 $1 可用：其余部分有缺口或岔路。",
+"来自 OpenStreetMap 的步道",
+"第 $1 晚",
+"折返点"
 ]</script>
 <script type="application/json" id="words-ja">[
 "旅した場所を、もう一度。",
@@ -23449,7 +24355,37 @@
 "私の旅のルート",
 "$1 の旅",
 "分",
-"一部の距離は推定です"
+"一部の距離は推定です",
+"トレイルを探す",
+"名前や場所でハイキングやトレッキングを検索",
+"トレッキング、トレイル、場所",
+"検索",
+"トレッキング、トレイル、または場所を入力してください。",
+"往復",
+"反対側から出発",
+"ほかのトレイル",
+"トレイルは、ボランティアが作る OpenStreetMap のデータです。間違いや古い情報があるため、歩く前に現地で確認してください。",
+"検索した内容は OpenStreetMap の無料検索サービスに送られます。",
+"トレイル",
+"：検索した内容は同じ検索サービスとトレイルのサービス（Overpass API）に送られ、出発地、到着地、宿泊地点の座標は場所の検索に送られます。",
+"トレイル：Overpass API",
+"このトレイルは地図のもので、あなたの記録ではないため、ここでは効果がありません。",
+"やさしい道",
+"山道",
+"難しい山道",
+"上級者向けの高山ルート",
+"トレイルを探しています...",
+"トレイル検索が応答しませんでした。1 分後にもう一度お試しください。",
+"トレイルが 1 件見つかりました。",
+"トレイルが $1 件見つかりました。1 つ選んでください。",
+"トレイルが見つかりませんでした。近くの村か、別のつづりでお試しください。",
+"複数の区間",
+"トレイルを読み込んでいます...",
+"このトレイルは読み込めませんでした。別のものを選んでください。",
+"$2 のうち使えるのは $1 だけです：残りには途切れや脇道があります。",
+"OpenStreetMap のトレイル",
+"$1 泊目",
+"折り返し地点"
 ]</script>
 <script type="application/json" id="words-ko">[
 "지나온 길을 다시 돌아보세요.",
@@ -24040,7 +24976,37 @@
 "나의 여행 경로",
 "$1 여행",
 "분",
-"일부 거리는 추정치예요"
+"일부 거리는 추정치예요",
+"트레일 찾기",
+"이름이나 장소로 하이킹과 트레킹 찾기",
+"트레킹, 트레일 또는 장소",
+"검색",
+"트레킹, 트레일 또는 장소를 입력하세요.",
+"왕복",
+"반대쪽 끝에서 출발",
+"다른 트레일",
+"트레일은 자원봉사자가 만드는 OpenStreetMap에서 가져와요. 틀리거나 오래된 정보일 수 있으니 걷기 전에 현지에서 확인하세요.",
+"검색한 내용은 OpenStreetMap의 무료 검색 서비스로 전송돼요.",
+"트레일",
+": 검색한 내용은 같은 검색 서비스와 트레일 서비스(Overpass API)로 전송되고, 트레일의 출발점, 도착점, 숙박 지점의 좌표는 장소 검색으로 전송돼요.",
+"트레일: Overpass API",
+"이 트레일은 직접 기록한 것이 아니라 지도에서 가져온 것이라 여기서는 효과가 없어요.",
+"쉬운 길",
+"산길",
+"어려운 산길",
+"숙련자용 고산 경로",
+"트레일을 찾는 중...",
+"트레일 검색이 응답하지 않았어요. 1분 후에 다시 시도하세요.",
+"트레일 1개를 찾았어요.",
+"트레일 $1개를 찾았어요. 하나를 고르세요.",
+"트레일을 찾지 못했어요. 가장 가까운 마을이나 다른 철자로 시도해 보세요.",
+"여러 구간",
+"트레일을 읽는 중...",
+"이 트레일을 읽지 못했어요. 다른 것을 고르세요.",
+"$2 중 $1만 쓸 수 있어요: 나머지는 끊긴 곳이나 곁길이 있어요.",
+"OpenStreetMap 트레일",
+"$1일째 밤",
+"반환점"
 ]</script>
 <script type="application/json" id="words-ar">[
 "استعد الأماكن التي زرتها.",
@@ -24631,7 +25597,37 @@
 "مسار رحلتي",
 "رحلة إلى $1",
 "دقيقة",
-"بعض المسافات تقديرية"
+"بعض المسافات تقديرية",
+"ابحث عن مسار مشي",
+"رحلات المشي والترحال، بالاسم أو المكان",
+"رحلة أو مسار أو مكان",
+"بحث",
+"اكتب اسم رحلة أو مسار أو مكان.",
+"ذهاب وعودة",
+"ابدأ من الطرف الآخر",
+"مسارات أخرى",
+"تأتي المسارات من OpenStreetMap الذي يصنعه متطوعون. قد تكون خاطئة أو قديمة، لذا تأكد محليًا قبل أن تمشي.",
+"ما تبحث عنه يُرسل إلى خدمات بحث OpenStreetMap المجانية.",
+"مسارات المشي",
+": ما تبحث عنه يُرسل إلى خدمات البحث نفسها وإلى خدمة مسارات (Overpass API)، وتُرسل إحداثيات بداية المسار ونهايته وأماكن المبيت إلى البحث عن الأماكن.",
+"مسارات المشي: Overpass API",
+"هذا المسار من الخريطة وليس من تسجيلك، لذلك لا تأثير لهذا هنا.",
+"مسار سهل",
+"مسار جبلي",
+"مسار جبلي صعب",
+"مسار جبال عالية، للخبراء",
+"جارٍ البحث عن مسارات...",
+"لم يستجب البحث عن المسارات. حاول مرة أخرى بعد دقيقة.",
+"عُثر على مسار واحد.",
+"عدد المسارات: $1. اختر واحدًا.",
+"لم يُعثر على مسار. جرّب أقرب قرية أو تهجئة أخرى.",
+"على عدة مراحل",
+"جارٍ قراءة المسار...",
+"تعذرت قراءة هذا المسار. اختر مسارًا آخر.",
+"يمكن استخدام $1 فقط من $2: في الباقي فجوات أو مسارات جانبية.",
+"مسار من OpenStreetMap",
+"الليلة $1",
+"نقطة العودة"
 ]</script>
 <script type="application/json" id="words-id">[
 "Kenang kembali tempat yang pernah Anda datangi.",
@@ -25222,7 +26218,37 @@
 "Rute perjalanan saya",
 "Perjalanan ke $1",
 "mnt",
-"beberapa jarak adalah perkiraan"
+"beberapa jarak adalah perkiraan",
+"Cari jalur",
+"Hiking dan trekking, menurut nama atau tempat",
+"Trek, jalur, atau tempat",
+"Cari",
+"Ketik nama trek, jalur, atau tempat.",
+"Pulang pergi",
+"Mulai dari ujung lain",
+"Jalur lain",
+"Jalur berasal dari OpenStreetMap yang dibuat sukarelawan. Datanya bisa salah atau usang, jadi tanyakan di lokasi sebelum berjalan.",
+"Yang Anda cari dikirim ke layanan pencarian gratis OpenStreetMap.",
+"Jalur",
+": yang Anda cari dikirim ke layanan pencarian yang sama dan ke layanan jalur (Overpass API), dan koordinat awal, akhir, serta tempat bermalam dikirim ke pencarian tempat.",
+"Jalur: Overpass API",
+"Jalur ini dari peta, bukan dari rekaman Anda, jadi ini tidak berpengaruh di sini.",
+"Jalur mudah",
+"Jalur gunung",
+"Jalur gunung sulit",
+"Rute alpin, untuk ahli",
+"Mencari jalur...",
+"Pencarian jalur tidak menjawab. Coba lagi satu menit lagi.",
+"Satu jalur ditemukan.",
+"$1 jalur ditemukan. Pilih satu.",
+"Jalur tidak ditemukan. Coba desa terdekat atau ejaan lain.",
+"Dalam beberapa etape",
+"Membaca jalur...",
+"Jalur ini tidak bisa dibaca. Pilih yang lain.",
+"Hanya $1 dari $2 yang bisa dipakai: sisanya terputus atau jalur samping.",
+"jalur dari OpenStreetMap",
+"Malam $1",
+"Titik balik"
 ]</script>
 <script type="application/json" id="words-tr">[
 "Gittiğiniz yerleri yeniden yaşayın.",
@@ -25813,7 +26839,37 @@
 "Seyahat rotam",
 "Gezi: $1",
 "dk",
-"bazı mesafeler tahminidir"
+"bazı mesafeler tahminidir",
+"Parkur bul",
+"Doğa yürüyüşleri, ada veya yere göre",
+"Trekking, parkur veya yer",
+"Ara",
+"Bir trekking, parkur veya yer yaz.",
+"Gidiş dönüş",
+"Diğer uçtan başla",
+"Diğer parkurlar",
+"Parkurlar, gönüllülerin hazırladığı OpenStreetMap'ten gelir. Yanlış veya eski olabilirler, yürümeden önce yerinde sorun.",
+"Aradıkların ücretsiz OpenStreetMap arama hizmetlerine gider.",
+"Parkurlar",
+": aradıkların aynı arama hizmetlerine ve bir parkur hizmetine (Overpass API) gider; parkurun başladığı, bittiği ve geceleme yapılan yerlerin koordinatları yer aramasına gider.",
+"Parkurlar: Overpass API",
+"Bu parkur senin kaydından değil haritadan geliyor, bu yüzden burada bir etkisi yok.",
+"Kolay yol",
+"Dağ yolu",
+"Zor dağ yolu",
+"Alpin rota, uzmanlar için",
+"Parkurlar aranıyor...",
+"Parkur araması yanıt vermedi. Bir dakika sonra yeniden dene.",
+"Bir parkur bulundu.",
+"$1 parkur bulundu. Birini seç.",
+"Parkur bulunamadı. En yakın köyü veya başka bir yazımı dene.",
+"Birkaç etapta",
+"Parkur okunuyor...",
+"Bu parkur okunamadı. Başka birini seç.",
+"$2 mesafenin yalnızca $1 kadarı kullanılabilir: kalanında boşluklar veya yan yollar var.",
+"OpenStreetMap parkuru",
+"$1. gece",
+"Dönüş noktası"
 ]</script>
 <script type="application/json" id="words-vi">[
 "Nhìn lại những nơi bạn đã đi qua.",
@@ -26404,7 +27460,37 @@
 "Lộ trình của tôi",
 "Chuyến đi $1",
 "phút",
-"một số khoảng cách là ước tính"
+"một số khoảng cách là ước tính",
+"Tìm đường mòn",
+"Đi bộ đường dài và trekking, theo tên hoặc nơi",
+"Cung trek, đường mòn hoặc địa điểm",
+"Tìm",
+"Nhập cung trek, đường mòn hoặc địa điểm.",
+"Đi và về",
+"Bắt đầu từ đầu kia",
+"Đường mòn khác",
+"Đường mòn lấy từ OpenStreetMap do tình nguyện viên làm. Dữ liệu có thể sai hoặc đã cũ, hãy hỏi tại địa phương trước khi đi.",
+"Nội dung bạn tìm được gửi đến dịch vụ tìm kiếm miễn phí của OpenStreetMap.",
+"Đường mòn",
+": nội dung bạn tìm được gửi đến cùng các dịch vụ tìm kiếm và một dịch vụ đường mòn (Overpass API), còn tọa độ điểm đầu, điểm cuối và nơi nghỉ đêm được gửi đến dịch vụ tìm địa điểm.",
+"Đường mòn: Overpass API",
+"Đường mòn này lấy từ bản đồ, không phải từ bản ghi của bạn, nên mục này không có tác dụng ở đây.",
+"Đường dễ",
+"Đường núi",
+"Đường núi khó",
+"Tuyến núi cao, cho người có kinh nghiệm",
+"Đang tìm đường mòn...",
+"Dịch vụ tìm đường mòn không trả lời. Hãy thử lại sau một phút.",
+"Tìm thấy một đường mòn.",
+"Tìm thấy $1 đường mòn. Hãy chọn một.",
+"Không tìm thấy đường mòn. Thử ngôi làng gần nhất hoặc cách viết khác.",
+"Gồm nhiều chặng",
+"Đang đọc đường mòn...",
+"Không đọc được đường mòn này. Hãy chọn đường khác.",
+"Chỉ dùng được $1 trong $2: phần còn lại bị đứt đoạn hoặc là lối rẽ.",
+"đường mòn từ OpenStreetMap",
+"Đêm $1",
+"Điểm quay lại"
 ]</script>
 <script type="application/json" id="words-th">[
 "ย้อนดูทุกที่ที่คุณเคยไป",
@@ -26995,7 +28081,37 @@
 "เส้นทางท่องเที่ยวของฉัน",
 "ทริป $1",
 "นาที",
-"ระยะทางบางส่วนเป็นค่าประมาณ"
+"ระยะทางบางส่วนเป็นค่าประมาณ",
+"ค้นหาเส้นทางเดินป่า",
+"เดินป่าและเทรคกิ้ง ตามชื่อหรือสถานที่",
+"เทรค เส้นทาง หรือสถานที่",
+"ค้นหา",
+"พิมพ์ชื่อเทรค เส้นทาง หรือสถานที่",
+"ไปและกลับ",
+"เริ่มจากอีกด้าน",
+"เส้นทางอื่น",
+"เส้นทางมาจาก OpenStreetMap ซึ่งอาสาสมัครเป็นผู้จัดทำ อาจผิดพลาดหรือล้าสมัย โปรดตรวจสอบในพื้นที่ก่อนเดิน",
+"สิ่งที่คุณค้นหาจะถูกส่งไปยังบริการค้นหาฟรีของ OpenStreetMap",
+"เส้นทางเดินป่า",
+": สิ่งที่คุณค้นหาจะถูกส่งไปยังบริการค้นหาเดิมและบริการเส้นทาง (Overpass API) ส่วนพิกัดจุดเริ่มต้น จุดสิ้นสุด และจุดพักค้างคืนจะถูกส่งไปยังบริการค้นหาสถานที่",
+"เส้นทางเดินป่า: Overpass API",
+"เส้นทางนี้มาจากแผนที่ ไม่ใช่จากการบันทึกของคุณ จึงไม่มีผลที่นี่",
+"ทางเดินง่าย",
+"ทางเดินภูเขา",
+"ทางเดินภูเขาที่ยาก",
+"เส้นทางภูเขาสูง สำหรับผู้ชำนาญ",
+"กำลังค้นหาเส้นทาง...",
+"บริการค้นหาเส้นทางไม่ตอบสนอง โปรดลองอีกครั้งในหนึ่งนาที",
+"พบหนึ่งเส้นทาง",
+"พบ $1 เส้นทาง เลือกหนึ่งเส้นทาง",
+"ไม่พบเส้นทาง ลองใช้ชื่อหมู่บ้านที่ใกล้ที่สุดหรือสะกดแบบอื่น",
+"แบ่งเป็นหลายช่วง",
+"กำลังอ่านเส้นทาง...",
+"อ่านเส้นทางนี้ไม่ได้ โปรดเลือกเส้นทางอื่น",
+"ใช้ได้เพียง $1 จาก $2: ส่วนที่เหลือขาดช่วงหรือเป็นทางแยก",
+"เส้นทางจาก OpenStreetMap",
+"คืนที่ $1",
+"จุดวกกลับ"
 ]</script>
 <!-- words end -->
 </body>
