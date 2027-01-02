@@ -203,14 +203,66 @@
     .pdf-stop .field-input { width: 100%; }
     .pdf-stop span { font-size: 12px; color: var(--text-2); }
 
-    .trip-legs { margin: 0 0 12px; }
-    .trip-legs[hidden] { display: none; }
-    .trip-legs ol { list-style: none; margin: 0; padding: 0 4px 0 0; max-height: 32vh; overflow-y: auto; }
-    .trip-legs li { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 8px; align-items: center; padding: 4px 0; font-size: 12.5px; color: var(--text); }
-    .trip-legs li span { overflow-wrap: anywhere; }
     .trip-fields .field-input { width: 100%; min-width: 0; }
-    .trip-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 10px; }
-    #tripStops { min-height: 74px; resize: vertical; font-family: inherit; font-size: 14px; }
+    .trip-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 10px; margin-top: 14px; }
+    #tripStops { min-height: 150px; resize: vertical; font-family: inherit; font-size: 14px; }
+    /* Draft a trip: one row for each stop, with the way to get there above it */
+    .guide .stop-rows { list-style: none; margin: 0 0 8px; padding: 0; font-size: 13px; }
+    .guide .stop-rows li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 34px; gap: 4px 6px; align-items: center; margin: 0; padding: 3px 0; border-radius: 10px; }
+    .stop-rows li.held { background: var(--accent-bg); }
+    .stop-by { grid-column: 2; display: flex; align-items: center; gap: 8px; padding-left: 12px; border-left: 3px solid var(--accent); color: var(--text-2); font-size: 12.5px; }
+    .stop-rows li:first-child .stop-by { display: none; }
+    .stop-by .field-select { width: auto; min-width: 124px; }
+    .stop-grip, .stop-del { display: grid; place-items: center; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 700 18px/1 var(--font); cursor: pointer; }
+    .stop-grip { grid-column: 1; cursor: grab; touch-action: none; }
+    .stop-grip:hover, .stop-del:hover { color: var(--text); background: var(--surface-2); }
+    .stop-rows li.bad .field-input { border-color: #f59e0b; }
+    .stop-tips { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 5px; }
+    .stop-tips:empty { display: none; }
+    .stop-tips small { margin-left: 5px; font-size: 11px; opacity: 0.75; }
+    .stop-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-left: 36px; }
+    @media (pointer: coarse) { .stop-grip, .stop-del { height: 44px; } }
+
+    /* The start: three ways in */
+    .start-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .start-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 11px; align-items: center; width: 100%; min-height: 62px; padding: 9px 13px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+    .start-card:hover, .file-btn-wrap:hover .start-card { border-color: var(--accent); background: var(--surface-3); }
+    .start-card svg { grid-row: 1 / 3; width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .start-card strong { align-self: end; font-size: 14.5px; line-height: 1.25; font-weight: 700; }
+    .start-card span { align-self: start; font-size: 12.5px; line-height: 1.35; color: var(--text-2); }
+    .start-cards .file-btn-wrap { border-radius: 12px; }
+    .start-cards .file-btn-wrap:focus-within .start-card { border-color: var(--accent); }
+    @media (max-width: 720px) { .start-cards { grid-template-columns: 1fr; gap: 7px; } }
+    .start-foot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px 18px; width: 100%; }
+    .start-foot .start-more[open] { flex: 1 1 100%; }
+    .start-more .controls-row { margin: 4px 0 6px; }
+    html:is([data-source="sample"], [data-source="empty"]) #btnKeepTrip, html:not([data-source="typed"]) #btnEditTrip { display: none; }
+
+    /* Settings that most people never need stay folded */
+    summary { cursor: pointer; }
+    .fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; font-size: 13px; font-weight: 600; color: var(--text-2); list-style: none; }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary::after { content: ''; flex: none; width: 7px; height: 7px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+    .fold[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+    .fold > summary:hover { color: var(--accent-2); }
+    .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .start-foot .fold > summary { justify-content: flex-start; font-size: 12.5px; }
+    .fold-in { display: grid; gap: 9px; padding-top: 8px; }
+    @media (pointer: coarse) { .fold > summary { min-height: 44px; } }
+
+    .sample-tag { display: none; position: absolute; left: 8px; top: 8px; z-index: 2; padding: 3px 9px; border-radius: 999px; background: #fde68a; color: #1f1400; font-size: 11.5px; font-weight: 700; pointer-events: none; }
+    html[data-source="sample"] .sample-tag { display: block; }
+
+    /* Phones: Play and Save stay within reach */
+    .phone-bar { display: none; }
+    @media (max-width: 759px) {
+      .phone-bar { position: fixed; inset: auto 0 0; z-index: 300; display: flex; gap: 8px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border-strong); background: var(--bg); }
+      .phone-bar .btn { min-height: 46px; font-size: 15px; }
+      .phone-bar .btn-primary { flex: 1; }
+      html:is(.welcome-open, [data-source="empty"]) .phone-bar { display: none; }
+      .app-shell { padding-bottom: 92px; }
+    }
+    html[data-source="sample"] #btnBarSave, html:not([data-source="sample"]) #btnBarOwn { display: none; }
     .photo-list { max-height: 44vh; overflow-y: auto; margin: 12px 0; display: grid; gap: 8px; }
     .photo-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(96px, 130px) auto; gap: 9px; align-items: center; }
     .photo-row img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
@@ -941,9 +993,8 @@
     .recap-pick[hidden] { display: none; }
     .recap-pick select { flex: 1; min-width: 0; }
     .nudge { position: relative; color: var(--text); }
-    .nudge::before, .nudge::after { content: ''; position: absolute; inset: 0; border: 2px solid #1fe574; border-radius: 999px; pointer-events: none; }
-    .nudge::before { box-shadow: 0 0 10px rgba(31, 229, 116, 0.6); }
-    .nudge::after { animation: nudge 1.6s ease-out infinite; }
+    .nudge::after { content: ''; position: absolute; inset: 0; border: 2px solid #1fe574; border-radius: 999px; pointer-events: none; }
+    .nudge::after { opacity: 0; animation: nudge 1.6s ease-out 2; } /* twice, then it is quiet */
     @keyframes nudge { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.22, 1.75); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .nudge::after { animation: none; } }
 
@@ -1164,36 +1215,48 @@
     <section id="uploadBar" class="upload-bar">
       <div class="upload-full">
         <div>
-          <p id="uploadTitleText" class="upload-title">Playing a random trip. Upload your own travel file</p>
-          <p class="upload-hint">Google Timeline JSON, GPX, KML, KMZ, GeoJSON, TCX, FIT, NMEA, IGC, CSV or ZIP · Itineraries in PDF, DOC or DOCX · read only on this device</p>
+          <p id="uploadTitleText" class="upload-title">What do you have?</p>
+          <p class="upload-hint">Pick one to start. Your files stay on this device.</p>
         </div>
-        <div class="upload-actions upload-main">
+        <button id="btnKeepTrip" type="button" class="btn btn-sm">Keep this trip</button>
+        <div class="start-cards">
+          <button type="button" class="start-card" data-open-trip>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><path d="M6 7.5v9M12 5h8M12 19h8"/></svg>
+            <strong>I'll type my trip</strong><span>Places, coordinates or map links</span>
+          </button>
+          <button type="button" class="start-card" data-open-plan>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
+            <strong>I have an itinerary</strong><span>PDF, Word or pasted text</span>
+          </button>
           <div class="file-btn-wrap">
-            <button tabindex="-1" type="button" class="btn btn-primary">Choose Files</button>
-            <input id="jsonFileInput" type="file" multiple aria-label="Choose travel files" />
+            <button tabindex="-1" type="button" class="start-card">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>
+              <strong>I have a travel file</strong><span>Google Timeline, GPX and others</span>
+            </button>
+            <input id="jsonFileInput" type="file" multiple aria-label="Choose travel files: Google Timeline, GPX and others" title="Choose travel files" />
           </div>
-          <div class="file-btn-wrap">
-            <button type="button" class="btn" tabindex="-1">Upload Your Itinerary</button>
-            <input id="itineraryInput" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Upload your itinerary: PDF, DOC or DOCX" title="PDF, DOC or DOCX" />
-          </div>
-          <button type="button" class="btn" data-open-trip>Draft a Trip</button>
-          <button type="button" class="btn" data-open-photos>Add Photos</button>
-          <div class="upload-links">
-            <button type="button" class="link-btn" data-open-guide>How to get my file</button>
-            <button id="btnTogglePaste" type="button" class="link-btn">Paste Text</button>
-            <button id="btnSampleTrip" type="button" class="link-btn">New Random Trip</button>
-            <button type="button" class="link-btn" data-open-example>Watch an Example</button>
-          </div>
+        </div>
+        <div class="start-foot">
+          <button type="button" class="link-btn" data-open-guide>How to get my Google Timeline</button>
+          <details class="fold start-more">
+            <summary>More ways to start</summary>
+            <div class="controls-row">
+              <button type="button" class="btn btn-sm" data-open-photos>Add Photos</button>
+              <button id="btnTogglePaste" type="button" class="btn btn-sm">Paste a file's text</button>
+              <button id="btnSampleTrip" type="button" class="btn btn-sm">Another sample trip</button>
+              <button type="button" class="btn btn-sm" data-open-example>Watch an example</button>
+            </div>
+            <p class="upload-hint">Travel files: Google Timeline JSON, GPX, KML, KMZ, GeoJSON, TCX, FIT, NMEA, IGC, CSV or ZIP. Itineraries: PDF, DOC, DOCX, RTF or TXT.</p>
+          </details>
         </div>
       </div>
 
       <div class="upload-slim">
         <span id="uploadSlimText" class="tabular" style="font-size:12.5px;font-weight:600;"></span>
         <span class="upload-actions">
+          <button id="btnEditTrip" type="button" class="btn btn-sm">Edit stops</button>
           <button type="button" class="btn btn-sm" data-open-photos>Add Photos</button>
-          <button type="button" class="btn btn-sm" data-open-trip>Draft a Trip</button>
-          <button id="btnChangeFile" type="button" class="btn btn-sm">Change File</button>
-          <button type="button" class="link-btn" data-open-guide>How to get my file</button>
+          <button id="btnChangeFile" type="button" class="btn btn-sm">New trip</button>
         </span>
       </div>
 
@@ -1219,31 +1282,46 @@
         <button id="btnTripClose" type="button" class="btn btn-sm">Close</button>
       </div>
       <p id="tripFileNote" role="status" hidden></p>
-      <label class="pdf-field">Places, in order
-        <textarea id="tripStops" class="field-input" maxlength="1500" placeholder="Delhi → Manali → Leh"></textarea>
-      </label>
-      <p>Put →, &gt;, "to" or a new line between places. If a name is common, add the country: Paris, France.</p>
-      <div class="trip-fields">
-        <label class="pdf-field">Travel by
-          <select id="tripMode" class="field-select">
-            <option value="car" selected>Car</option>
-            <option value="moto">Motorcycle</option>
-            <option value="bus">Bus</option>
-            <option value="train">Train</option>
-            <option value="plane">Airplane</option>
-            <option value="bike">Bicycle</option>
-            <option value="walk">Walking</option>
-            <option value="boat">Boat</option>
-          </select>
+      <div id="tripPastePart" hidden>
+        <div class="controls-row" style="margin-bottom:12px;">
+          <div class="file-btn-wrap">
+            <button type="button" class="btn btn-primary" tabindex="-1">Choose a PDF or Word file</button>
+            <input id="itineraryInput" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Choose your itinerary: PDF, DOC or DOCX" title="PDF, DOC or DOCX" />
+          </div>
+        </div>
+        <label class="pdf-field">Or paste it here
+          <textarea id="tripStops" class="field-input" maxlength="60000" placeholder="Day 1: Delhi to Shimla&#10;Day 2: Shimla to Manali"></textarea>
         </label>
-        <label class="pdf-field">Start date <input id="tripStart" type="date" class="field-input" /></label>
-        <label class="pdf-field">Nights at each stop <input id="tripNights" type="number" class="field-input" min="0" max="30" value="1" placeholder="As in file" inputmode="numeric" /></label>
+        <p>A day-by-day plan, a list of places, or links from Google Maps, OpenStreetMap, Apple Maps and other maps.</p>
+        <div class="controls-row">
+          <button id="btnPasteRead" type="button" class="btn">Read it</button>
+          <button id="btnPasteBack" type="button" class="link-btn">Type the stops instead</button>
+        </div>
       </div>
-      <div id="tripLegs" class="trip-legs" role="group" aria-labelledby="tripLegsHint" hidden>
-        <p id="tripLegsHint">Different transport on some parts? Change it here.</p>
-        <ol id="tripLegList"></ol>
+      <div id="tripListPart">
+        <ol id="stopRows" class="stop-rows" aria-label="Stops, in order"></ol>
+        <div class="stop-foot">
+          <button id="btnStopAdd" type="button" class="btn btn-sm">+ Add a stop</button>
+          <button id="btnPasteOpen" type="button" class="link-btn">Paste a list or itinerary</button>
+        </div>
+        <div class="trip-fields">
+          <label class="pdf-field">Travel mostly by
+            <select id="tripMode" class="field-select">
+              <option value="car" selected>Car</option>
+              <option value="moto">Motorcycle</option>
+              <option value="bus">Bus</option>
+              <option value="train">Train</option>
+              <option value="plane">Airplane</option>
+              <option value="bike">Bicycle</option>
+              <option value="walk">Walking</option>
+              <option value="boat">Boat</option>
+            </select>
+          </label>
+          <label class="pdf-field">Start date <input id="tripStart" type="date" class="field-input" /></label>
+          <label class="pdf-field">Nights at each stop <input id="tripNights" type="number" class="field-input" min="0" max="30" value="1" placeholder="As in file" inputmode="numeric" /></label>
+        </div>
+        <button id="btnTripMake" type="button" class="btn btn-primary" style="width:100%;">Make my video</button>
       </div>
-      <button id="btnTripMake" type="button" class="btn btn-primary">Make my video</button>
       <p id="tripStatus" role="status" style="margin:10px 0 0;color:var(--text);"></p>
       <p style="margin:10px 0 0;">To find places and roads, the names in this list, and where those places are, can be sent to free OpenStreetMap search and routing services.</p>
     </dialog>
@@ -1331,7 +1409,7 @@
       <p>Some things do come from other services. Like any website, they can see your internet address (IP), and:</p>
       <ul>
         <li><strong>Maps</strong> (OpenStreetMap) and <strong>heights</strong> (open terrain tiles on Amazon): which map squares are loaded, so roughly the areas you travelled in.</li>
-        <li><strong>Draft a Trip</strong> and <strong>Upload Your Itinerary</strong>: your document stays here, but place names from the list that RoveLog does not know go to a search service (Photon by komoot, or OpenStreetMap's Nominatim when that does not answer). For trips by road, the places' coordinates go to a routing service (routing.openstreetmap.de).</li>
+        <li><strong>Typed trips</strong> and <strong>itineraries</strong>: your document stays here, and the suggestions while you type come from a list in this page, but place names from the list that RoveLog does not know go to a search service (Photon by komoot, or OpenStreetMap's Nominatim when that does not answer). Map links are read on this device, without opening them. Coordinates without a name can go to the same search service, to find the name of the place. For trips by road, the places' coordinates go to a routing service (routing.openstreetmap.de).</li>
         <li><strong>Lettering</strong> (Google Fonts): that this page was opened.</li>
         <li><strong>The page itself</strong> (GitHub Pages): that it was opened.</li>
       </ul>
@@ -1394,18 +1472,14 @@
         <div class="card studio-card">
           <div class="stage-bar">
             <div class="seg-group" role="group" aria-label="Aspect Ratio">
-              <button id="btnRatioTall" type="button" class="seg-btn active" title="Vertical, for Reels and Shorts">9:16</button>
-              <button id="btnRatioWide" type="button" class="seg-btn" title="Horizontal, for YouTube">16:9</button>
-            </div>
-            <div class="seg-group" role="group" aria-label="Map View">
-              <button id="btnView2D" type="button" class="seg-btn active" title="Flat map">2D</button>
-              <button id="btnView3D" type="button" class="seg-btn" aria-disabled="true" aria-describedby="hint3D" title="3D works when trips are grouped By City">3D</button>
+              <button id="btnRatioTall" type="button" class="seg-btn active" title="Vertical, for Reels and Shorts">Tall 9:16</button>
+              <button id="btnRatioWide" type="button" class="seg-btn" title="Horizontal, for YouTube">Wide 16:9</button>
             </div>
             <label id="recapPick" class="recap-pick" hidden>Recap of <select id="recapSelect" class="field-select"></select></label>
-            <p id="hint3D" class="upload-hint" role="status" hidden>3D works when Group Trips is set to By City.</p>
           </div>
           <div class="canvas-stage">
             <canvas id="mapCanvas"></canvas>
+            <span class="sample-tag">Sample trip</span>
             <div id="mapZoom" class="map-zoom" role="group" aria-label="Map zoom">
               <button id="btnZoomIn" type="button" title="Zoom in (or pinch, or Ctrl + scroll)" aria-label="Zoom in">+</button>
               <button id="btnZoomOut" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
@@ -1432,21 +1506,6 @@
               <button id="btnPlayPause" type="button" class="btn btn-primary btn-sm">Pause</button>
               <button id="btnRestart" type="button" class="btn btn-sm">Restart</button>
               <button id="btnJumpSummary" type="button" class="btn btn-sm">Summary</button>
-              <button id="btnPreload" type="button" class="btn btn-sm" title="Load the map for the next part of the video">Load Map</button>
-              <button id="btnSavePng" type="button" class="btn btn-sm" title="Save this moment as a PNG picture">Save Picture</button>
-              <button id="btnFpsCap" type="button" class="btn btn-sm" style="margin-left:auto;" title="Frames per second. 60 is smoother, 30 is easier on older devices">60 FPS</button>
-            </div>
-
-            <!-- 3D Controls (Tilt + Slow Direction Orbit, NO Buildings) -->
-            <div id="controls3D" class="controls-3d">
-              <div class="scrubber-meta tabular" style="margin-bottom:3px;">
-                <span>Tilt</span>
-                <strong id="tiltValLbl" style="color:var(--accent-2);">30°</strong>
-              </div>
-              <div class="controls-row">
-                <input id="tiltSlider" type="range" min="16" max="38" step="1" value="30" style="flex:1;" />
-                <button id="btnAutoOrbit" type="button" class="btn btn-sm btn-active">Slow Turn: On</button>
-              </div>
             </div>
 
             <div>
@@ -1454,7 +1513,7 @@
                 <span>Video length</span>
                 <strong id="durValLbl" style="color:var(--accent-2);">36s</strong>
               </div>
-              <input id="durSlider" type="range" min="15" max="90" step="1" value="36" />
+              <input id="durSlider" type="range" min="15" max="90" step="1" value="36" aria-label="Video length in seconds" />
             </div>
 
             <div>
@@ -1463,17 +1522,46 @@
             </div>
 
             <div class="controls-row">
-              <select id="resSelect" class="field-select" style="flex:1;min-width:140px;" aria-label="Export Resolution">
-                <option value="1080x1920" selected>1080 × 1920 (Full HD)</option>
-                <option value="1440x2560">1440 × 2560 (2K)</option>
-                <option value="2160x3840">2160 × 3840 (4K)</option>
-              </select>
-              <button id="btnShareVideo" type="button" class="btn btn-primary" title="Share the video to Instagram, WhatsApp, Snapchat and other apps">Share</button>
-              <button id="btnExportMp4" type="button" class="btn btn-primary">Export</button>
+              <button id="btnExportMp4" type="button" class="btn btn-primary" style="flex:1;">Save video</button>
+              <button id="btnShareVideo" type="button" class="btn" style="flex:1;" title="Share the video to Instagram, WhatsApp, Snapchat and other apps">Share video</button>
               <button id="btnCancelExport" type="button" class="btn btn-sm" style="display:none;">Cancel</button>
             </div>
 
-            <button id="btnRoutePdf" type="button" class="btn">Share Route (PDF or GPX)</button>
+            <button id="btnRoutePdf" type="button" class="btn">Get PDF or trail file</button>
+
+            <details class="fold">
+              <summary>More video options</summary>
+              <div class="fold-in">
+                <label class="pdf-field" style="margin:0;">Video size
+                  <select id="resSelect" class="field-select">
+                    <option value="1080x1920" selected>1080 × 1920 (Full HD)</option>
+                    <option value="1440x2560">1440 × 2560 (2K)</option>
+                    <option value="2160x3840">2160 × 3840 (4K)</option>
+                  </select>
+                </label>
+                <div class="controls-row">
+                  <div class="seg-group" role="group" aria-label="Map View">
+                    <button id="btnView2D" type="button" class="seg-btn active" title="Flat map">Flat map</button>
+                    <button id="btnView3D" type="button" class="seg-btn" aria-disabled="true" aria-describedby="hint3D" title="3D shows one city at a time">3D</button>
+                  </div>
+                  <button id="btnFpsCap" type="button" class="btn btn-sm" title="Frames per second. 60 is smoother, 30 is easier on older devices">60 FPS</button>
+                  <button id="btnSavePng" type="button" class="btn btn-sm" title="Save this moment as a PNG picture">Save Picture</button>
+                  <button id="btnPreload" type="button" class="btn btn-sm" title="Load the map for the next part of the video">Load Map</button>
+                  <span id="preloadBadge" style="font-size:12px;color:var(--accent-2);font-weight:700;"></span>
+                </div>
+                <p id="hint3D" class="upload-hint" role="status" hidden>3D shows one city at a time. First tap “Focus City” on a city in your figures, then 3D.</p>
+                <div id="controls3D" class="controls-3d">
+                  <div class="scrubber-meta tabular" style="margin-bottom:3px;">
+                    <span>Tilt</span>
+                    <strong id="tiltValLbl" style="color:var(--accent-2);">30°</strong>
+                  </div>
+                  <div class="controls-row">
+                    <input id="tiltSlider" type="range" min="16" max="38" step="1" value="30" style="flex:1;" aria-label="Tilt" />
+                    <button id="btnAutoOrbit" type="button" class="btn btn-sm btn-active">Slow Turn: On</button>
+                  </div>
+                </div>
+              </div>
+            </details>
 
             <div id="exportProgress" class="export-progress">
               <div class="prog-track"><div id="exportProgFill" class="prog-fill"></div></div>
@@ -1499,11 +1587,8 @@
 
       <!-- Controls & Analytics Column -->
       <section class="dash-col">
-        <div class="card">
-          <div class="card-title">
-            <span>Filters &amp; Time Zone</span>
-            <span id="preloadBadge" style="font-size:12px;color:var(--accent-2);font-weight:700;"></span>
-          </div>
+        <div id="pickCard" class="card" hidden>
+          <div class="card-title"><span>Choose your trips</span></div>
 
           <div class="form-grid by-three">
             <div>
@@ -1525,40 +1610,6 @@
             <div>
               <label class="field-label" for="modeSelect">Transport</label>
               <select id="modeSelect" class="field-select"><option value="all" selected>All Modes</option></select>
-            </div>
-            <div>
-              <label class="field-label" for="camViewSelect">Camera View</label>
-              <select id="camViewSelect" class="field-select">
-                <option value="ultrawide">Ultra-Wide</option>
-                <option value="wide" selected>Wide (Default)</option>
-                <option value="balanced">Balanced</option>
-                <option value="close">Close</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label" for="tzSelect">Time Zone</label>
-              <select id="tzSelect" class="field-select">
-                <option value="auto" selected>From your file</option>
-                <option value="local">This device</option>
-                <option value="Asia/Kolkata">Asia/Kolkata (IST · UTC+05:30)</option>
-                <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh (ICT · UTC+07:00)</option>
-                <option value="Asia/Bangkok">Asia/Bangkok (ICT · UTC+07:00)</option>
-                <option value="Asia/Singapore">Asia/Singapore (SGT · UTC+08:00)</option>
-                <option value="Asia/Tokyo">Asia/Tokyo (JST · UTC+09:00)</option>
-                <option value="Asia/Dubai">Asia/Dubai (GST · UTC+04:00)</option>
-                <option value="Europe/London">Europe/London (GMT/BST)</option>
-                <option value="Europe/Paris">Europe/Paris (CET/CEST)</option>
-                <option value="America/New_York">America/New_York (EST/EDT)</option>
-                <option value="America/Los_Angeles">America/Los_Angeles (PST/PDT)</option>
-                <option value="UTC">UTC</option>
-              </select>
-            </div>
-            <div>
-              <span class="field-label">Distance Unit</span>
-              <div class="seg-group seg-fill" role="group" aria-label="Distance Unit">
-                <button id="btnUnitKm" type="button" class="seg-btn active" title="Kilometres">km</button>
-                <button id="btnUnitMi" type="button" class="seg-btn" title="Miles">mi</button>
-              </div>
             </div>
           </div>
 
@@ -1607,13 +1658,55 @@
             <button type="button" class="chip" data-min="100">&gt; 100 km</button>
           </div>
 
-          <div class="tz-box tabular">
+        </div>
+
+        <details class="card fold">
+          <summary>More options: camera, units and time zone</summary>
+          <div class="fold-in">
+          <div class="form-grid by-three">
+            <div>
+              <label class="field-label" for="camViewSelect">Camera View</label>
+              <select id="camViewSelect" class="field-select">
+                <option value="ultrawide">Ultra-Wide</option>
+                <option value="wide" selected>Wide (Default)</option>
+                <option value="balanced">Balanced</option>
+                <option value="close">Close</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-label">Distance Unit</span>
+              <div class="seg-group seg-fill" role="group" aria-label="Distance Unit">
+                <button id="btnUnitKm" type="button" class="seg-btn active" title="Kilometres">km</button>
+                <button id="btnUnitMi" type="button" class="seg-btn" title="Miles">mi</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="tzSelect">Time Zone</label>
+              <select id="tzSelect" class="field-select">
+                <option value="auto" selected>From your file</option>
+                <option value="local">This device</option>
+                <option value="Asia/Kolkata">Asia/Kolkata (IST · UTC+05:30)</option>
+                <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh (ICT · UTC+07:00)</option>
+                <option value="Asia/Bangkok">Asia/Bangkok (ICT · UTC+07:00)</option>
+                <option value="Asia/Singapore">Asia/Singapore (SGT · UTC+08:00)</option>
+                <option value="Asia/Tokyo">Asia/Tokyo (JST · UTC+09:00)</option>
+                <option value="Asia/Dubai">Asia/Dubai (GST · UTC+04:00)</option>
+                <option value="Europe/London">Europe/London (GMT/BST)</option>
+                <option value="Europe/Paris">Europe/Paris (CET/CEST)</option>
+                <option value="America/New_York">America/New_York (EST/EDT)</option>
+                <option value="America/Los_Angeles">America/Los_Angeles (PST/PDT)</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </div>
+          </div>
+          <div class="tz-box tabular" style="margin-top:0;">
             <div class="tz-item"><span>Time zone</span><strong id="tzInfoName">From your file</strong></div>
             <div class="tz-item"><span>Difference from UTC</span><strong id="tzInfoOffset">—</strong></div>
             <div class="tz-item"><span>Time zones in your file</span><strong id="tzInfoDetected">—</strong></div>
             <div class="tz-item"><span>Dates shown</span><strong id="tzInfoRange">—</strong></div>
           </div>
-        </div>
+          </div>
+        </details>
 
         <!-- KPI Summary -->
         <div class="kpi-grid tabular">
@@ -1628,7 +1721,7 @@
             <div id="kpiDays" class="kpi-sub">0 active days</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Cities (3h+ Stay)</div>
+            <div class="kpi-label" title="3 hours or more">Cities you stopped in</div>
             <div id="kpiCities" class="kpi-val">0</div>
             <div id="kpiAllCities" class="kpi-sub">0 in all</div>
           </div>
@@ -1647,7 +1740,7 @@
         <!-- Visited Cities (3h+ Stay Only) -->
         <div class="card">
           <div class="card-title">
-            <span>Visited Cities (3h+ Stay)</span>
+            <span title="3 hours or more">Cities you stopped in</span>
             <span id="cities3hBadge" class="tabular" style="font-size:12px;color:var(--accent-2);">0 cities</span>
           </div>
           <div id="cities3hList" class="city-stay-grid"></div>
@@ -1694,6 +1787,13 @@
       <div style="font-size:12px;margin-top:2px;">No GitHub account? Write to <a href="https://instagram.com/surya.dagar" target="_blank" rel="noopener" style="color:inherit;">@surya.dagar on Instagram</a>.</div>
       <div style="font-size:12px;margin-top:8px;">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;">OpenStreetMap contributors</a><br />Roads: OSRM on routing.openstreetmap.de · Place search: Photon by komoot · Heights: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener" style="color:inherit;">Tilezen terrain tiles</a></div>
     </footer>
+  </div>
+
+  <div class="phone-bar" role="group" aria-label="Your video">
+    <button id="btnBarPlay" type="button" class="btn">Pause</button>
+    <button id="btnBarOwn" type="button" class="btn btn-primary">Make my own</button>
+    <button id="btnBarSave" type="button" class="btn btn-primary">Save video</button>
+    <button id="btnBarCancel" type="button" class="btn" hidden style="display:none;">Cancel</button>
   </div>
 
   <script>
@@ -3294,7 +3394,7 @@
       if ($('yearSelect')) $('yearSelect').value = state.selectedYear;
 
       if ($('uploadBar')) $('uploadBar').classList.toggle('collapsed', !isSample);
-      $('uploadTitleText').textContent = isSample ? 'Playing a random trip. Upload your own travel file' : 'Upload your travel file';
+      document.documentElement.dataset.source = state.source;
       if ($('pasteBox')) $('pasteBox').classList.remove('open');
       if (pWrap) pWrap.classList.remove('show');
       clearError();
@@ -3868,7 +3968,16 @@
     ========================================================================= */
     const count = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
     const modeSign = (i) => `<svg class="mode-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${VEHICLES[i].d}"/>${VEHICLES[i].rings ? `<path class="rings" d="${VEHICLES[i].rings}"/>` : ''}</svg>`;
+    /* The filters only show when there is something to choose between, or when one of them is in use */
+    function tidyFilters() {
+      const box = $('pickCard'), years = state.years.length > 1, many = state.rawLegs.length > 12;
+      if (!box) return;
+      box.hidden = !state.hasData || !(years || many || state.groupMode !== 'trips' || state.modeFilter !== 'all' || state.minDistKm > 0);
+      $('yearSelect').parentElement.hidden = !years;
+      $('modeSelect').parentElement.hidden = $('modeSelect').options.length < 3;
+    }
     function renderDashboardDOM() {
+      tidyFilters();
       const s = state.summary;
       if ($('kpiDist')) $('kpiDist').textContent = distText(s.totalKm);
       if ($('kpiLegs')) $('kpiLegs').textContent = count(s.legCount, 'leg');
@@ -5953,6 +6062,7 @@
         $('lblPhase').textContent = phaseStr;
       }
       setText('btnPlayPause', state.playing ? 'Pause' : 'Play');
+      setText('btnBarPlay', state.playing ? 'Pause' : 'Play');
     }
 
     /* Frames are paced in whole display refreshes. A plain time threshold drops to
@@ -6544,6 +6654,11 @@
     function handleFiles(list) {
       const paper = Array.from(list || []).find((f) => /\.(?:pdf|docx?|rtf)$/i.test(f.name));
       if (paper) { openItinerary(paper); return; }
+      if (list && list.length === 1 && /\.txt$/i.test(list[0].name)) { // route points or a written itinerary
+        const file = list[0];
+        file.text().then((t) => { if (isWrittenPlan(t)) openItinerary(file); else loadTravelFiles([{ name: file.name, blob: file, modified: file.lastModified }], false); }, () => showError('This file could not be read. Please choose it again.'));
+        return;
+      }
       const files = Array.from(list || []).map((f) => ({ name: f.name, blob: f, modified: f.lastModified }));
       if (files.length) loadTravelFiles(files, false);
     }
@@ -6569,10 +6684,33 @@
       $('btnLoadPasted').addEventListener('click', () => {
         const txt = $('pasteTextarea') ? $('pasteTextarea').value.trim() : '';
         if (!txt) { showError('Please paste your file content first.'); return; }
+        if (!state.exporting && tripBox && tripBox.showModal && isWrittenPlan(txt)) { clearError(); showPlan(readItinerary(txt), txt, 'your text', 'Pasted itinerary'); return; }
         parseTimelineText(txt, 'Pasted text', false);
       });
     }
     if ($('btnChangeFile')) $('btnChangeFile').addEventListener('click', () => { if ($('uploadBar')) $('uploadBar').classList.remove('collapsed'); });
+    if ($('btnKeepTrip')) $('btnKeepTrip').addEventListener('click', () => uploadBar.classList.add('collapsed'));
+    /* The bar at the bottom of a phone: the same buttons, always within reach */
+    if ($('btnBarPlay')) {
+      const sync = () => {
+        const on = state.exporting;
+        setText('btnBarSave', on ? `Making it... ${$('exportProgFill').style.width || '0%'}` : 'Save video');
+        for (const id of ['btnBarPlay', 'btnBarSave']) $(id).disabled = on;
+        $('btnBarCancel').hidden = !on;
+        $('btnBarCancel').style.display = on ? '' : 'none';
+      };
+      const watch = new MutationObserver(sync);
+      watch.observe($('exportProgFill'), { attributes: true, attributeFilter: ['style'] });
+      watch.observe($('btnExportMp4'), { attributes: true, attributeFilter: ['disabled'] });
+      $('btnBarPlay').addEventListener('click', () => { $('btnPlayPause').click(); updateScrubberDOM(); });
+      $('btnBarOwn').addEventListener('click', () => { uploadBar.classList.remove('collapsed'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      $('btnBarCancel').addEventListener('click', () => $('btnCancelExport').click());
+      $('btnBarSave').addEventListener('click', async () => {
+        const before = state.lastMp4Blob;
+        await exportMp4Video();
+        if (state.lastMp4Blob !== before) $('mp4ReadyBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
     if ($('btnSampleTrip')) $('btnSampleTrip').addEventListener('click', loadRandomTrip);
 
     const privacyBox = $('privacyDialog');
@@ -6627,7 +6765,7 @@
       if (ok) tileMgr.dropPlainDetail();
       if (btn) {
         btn.setAttribute('aria-disabled', String(!ok));
-        btn.title = ok ? 'Tilted 3D map' : '3D works when trips are grouped By City';
+        btn.title = ok ? 'Tilted 3D map' : '3D shows one city at a time';
         if (ok) $('hint3D').hidden = true;
       }
       if (!ok && state.viewMode === '3d') setViewMode('2d');
@@ -8266,8 +8404,145 @@
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
       try { const r = await fetch(url, { signal: stop.signal, referrerPolicy: 'strict-origin-when-cross-origin' }); return r.ok ? await r.json() : null; } catch (_) { return null; } finally { clearTimeout(timer); }
     }
+    /* ---- Coordinates and map links ---- read here in the page; no link is ever opened */
+    const DMS_PART = '(\\d{1,3})\\s*[°º]\\s*(?:(\\d{1,2}(?:\\.\\d+)?)\\s*[\'′’]\\s*)?(?:(\\d{1,2}(?:\\.\\d+)?)\\s*(?:["″”]|\'\')\\s*)?';
+    const DMS = new RegExp(`${DMS_PART}([NS])[\\s,;/+]*${DMS_PART}([EW])(?!\\p{L})`, 'giu');
+    const DEGREES = new RegExp('(^|[^\\p{L}\\d.])(?:lat(?:itude)?[:=\\s]+)?([NS][ \\t]*)?([-+−]?\\d{1,3}(?:\\.\\d+)?)[ \\t]*°?[ \\t]*([NS](?!\\p{L}))?([ \\t]*[,;/~][ \\t]*|[ \\t]+)(?:(?:longitude|long|lon|lng)[:=\\s]+)?([EW][ \\t]*)?([-+−]?\\d{1,3}(?:\\.\\d+)?)[ \\t]*°?[ \\t]*([EW](?!\\p{L}))?(?![\\d.]*\\d)', 'giu');
+    const spotAt = (p) => `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, spotText = (name, p) => (name ? `${name} (${spotAt(p)})` : spotAt(p));
+    /* Puts something else in the place of every pair of coordinates */
+    function takeSpots(text, put) {
+      const use = (all, lat, lon) => (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon) ? put({ lat, lon }) : all);
+      return text.replace(DMS, (all, d, m, s, ns, d2, m2, s2, ew) => use(all, (+d + (+m || 0) / 60 + (+s || 0) / 3600) * (/s/i.test(ns) ? -1 : 1), (+d2 + (+m2 || 0) / 60 + (+s2 || 0) / 3600) * (/w/i.test(ew) ? -1 : 1)))
+        .replace(DEGREES, (all, before, n1, a, n2, gap, e1, b, e2) => {
+          const ns = (n1 || n2 || '').trim(), ew = (e1 || e2 || '').trim(), part = (x) => (x.split('.')[1] || '').length;
+          // Two plain numbers are not a place: they need decimals, or N and E
+          if (!(ns && ew) && !(part(a) && part(b)) && !(gap.trim() && Math.max(part(a), part(b)) > 2)) return all;
+          const num = (x, minus) => (minus ? -Math.abs(+x.replace('−', '-')) : +x.replace('−', '-'));
+          const out = use('', num(a, /s/i.test(ns)), num(b, /w/i.test(ew)));
+          return out ? before + out : all;
+        });
+    }
+    /* Words that stay in one piece when the list is split */
+    const wholeWords = (t) => t.replace(/[()[\]{}<>"→⟶➔➜;:|\n]/g, ' ').replace(/\s+[-–—=]+(?=\s|$)|^\s*[-–—=]+\s|\s+to(?=\s)/gi, ' ').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+    const NO_NAME = /^(?:dropped pin|pinned location|marked location|(?:your|my|current) location|location|loc|geo|and|then|to|from|via|place_id.*)$/i;
+    const spotName = (t) => wholeWords(wholeWords(t).split(',').find((x) => /\p{L}{2}/u.test(x) && !/^\s*[2-9CFGHJMPQRVWX]{4,8}\+/i.test(x) && !NO_NAME.test(x.trim())) || '').slice(0, 40).trim();
+    function spotIn(text) {
+      let p = null;
+      const rest = takeSpots(text, (q) => { p = p || q; return ' '; });
+      return p && { ...p, name: spotName(rest) };
+    }
+    const LINK_END = '(?:(?!https?:\\/\\/)[^\\s<>"→])+', LINK_FORM = `(?:https?:\\/\\/|geo:|om:\\/\\/|ge0:\\/\\/)${LINK_END}|(?:[\\w-]+\\.)*(?:google|goo|openstreetmap|osm|apple|bing|waze|here|yandex|mapy|omaps|osmand)\\.[a-z.]{2,12}\\/${LINK_END}`;
+    const LINKS = new RegExp(LINK_FORM, 'gi'), ONE_LINK = new RegExp(`^(?:${LINK_FORM})$`, 'i');
+    const plainCode = (t) => { try { return decodeURIComponent(t.replace(/\+/g, ' ')); } catch (_) { return t; } };
+    /* Organic Maps, OpenStreetMap and Waze pack a place into a few letters */
+    const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    function unpackSpot(code, letters, size, lonFirst) {
+      let x = 0, y = 0, nx = 0, ny = 0, lon = lonFirst;
+      for (const c of code) {
+        const v = letters.indexOf(c);
+        if (v < 0) return null;
+        for (let b = size - 1; b >= 0; b--) { const on = v >> b & 1; if (lon) { x = x * 2 + on; nx++; } else { y = y * 2 + on; ny++; } lon = !lon; }
+      }
+      return nx ? { lat: (y + 0.5) / 2 ** ny * 180 - 90, lon: (x + 0.5) / 2 ** nx * 360 - 180 } : null;
+    }
+    /* The places in a map link, in order, as words for the list. Null: the link does not show any */
+    function readMapLink(raw) {
+      let link = raw.replace(/^(?:ge0|om):\/\/(?!map)/i, 'https://omaps.app/').replace(/^om:\/\//i, 'https://om/');
+      const stop = (v, name) => {
+        const p = spotIn(v || '');
+        if (p) return spotText(spotName(name || '') || p.name, p);
+        const t = wholeWords(v || '');
+        return /\p{L}{2}/u.test(t) && !NO_NAME.test(t) ? t.slice(0, 200) : '';
+      };
+      const list = (...all) => { const out = all.flat().filter(Boolean); return out.length ? out : null; };
+      const pairText = (p) => (p ? `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}` : '');
+      if (/^geo:/i.test(link)) {
+        const [pos, more] = link.slice(4).split('?'), q = plainCode((/(?:^|&)q=([^&]*)/.exec(more || '') || [])[1] || '');
+        return list(spotIn(q) || !spotIn(pos.split(';')[0]) ? stop(q) : stop(pos.split(';')[0], q));
+      }
+      if (!/^https?:/i.test(link)) link = `https://${link}`;
+      let u;
+      try { u = new URL(link); } catch (_) { return null; }
+      const host = u.hostname.toLowerCase().replace(/^www\./, ''), segs = u.pathname.split('/').filter(Boolean).map(plainCode), params = new Map();
+      for (const [k, v] of u.searchParams) if (v && !params.has(k.toLowerCase())) params.set(k.toLowerCase(), v);
+      const get = (...keys) => keys.map((k) => params.get(k)).find(Boolean) || '', hash = plainCode(u.hash);
+
+      if (/(^|\.)yandex\./.test(host)) { // writes the longitude first, except in routes
+        const turn = (v) => v.split('~')[0].split(',').slice(0, 2).reverse().join(',');
+        return get('rtext') ? list(get('rtext').split('~').map((v) => stop(v))) : list(stop(turn(get('whatshere[point]', 'pt', 'll')), get('text')) || stop(get('text')));
+      }
+      if (/(^|\.)mapy\.(?:cz|com)$/.test(host) && get('x') && get('y')) return list(stop(`${get('y')}, ${get('x')}`, get('q')));
+      if (/^(?:omaps\.app|ge0\.me)$/.test(host) && segs[0]) return list(stop(pairText(unpackSpot(segs[0].slice(1), `${B64}-_`, 6, false)), (segs[1] || '').replace(/_/g, ' ')));
+      if (/^(?:osm\.org|openstreetmap\.org)$/.test(host) && segs[0] === 'go' && segs.length > 1) return list(stop(pairText(unpackSpot(segs[segs.length - 1].replace(/@/g, '~').replace(/[-=].*$/, ''), `${B64}_~`, 6, true))));
+      if (/(^|\.)waze\.com$/.test(host)) {
+        const code = (/\/ul\/h([0-9b-hjkmnp-z]{5,12})(?:\/|$)/.exec(u.pathname) || [])[1];
+        if (code) return list(stop(pairText(unpackSpot(code, '0123456789bcdefghjkmnpqrstuvwxyz', 5, true)), get('q')));
+      }
+      if (/(^|\.)bing\./.test(host)) {
+        const own = (v) => stop(v.replace(/^(?:pos|point)\.([-\d.]+)_([-\d.]+)_?/, '$1, $2 ').replace(/^adr\./, '').replace(/_.*$/, ''));
+        if (get('rtp')) return list(get('rtp').split('~').map(own));
+        if (get('sp')) return list(own(get('sp').split('~')[0]));
+      }
+      if (/(^|\.)google\./.test(host)) {
+        if (segs.includes('d') && segs[0] === 'maps') return null; // My Maps: the link only says where the map is centred
+        const two = (re) => Array.from(u.pathname.matchAll(re)), own = (from) => segs.slice(from).filter((s) => !/^(?:@|data=|am=)/.test(s));
+        const way = segs.indexOf('dir'), place = segs.indexOf('place'), seek = segs.indexOf('search');
+        if (way >= 0 && own(way + 1).length) {
+          const names = own(way + 1), at = two(/!2m2!1d(-?[\d.]+)!2d(-?[\d.]+)/g).map((m) => `${m[2]}, ${m[1]}`), bare = names.filter((n) => !spotIn(n));
+          return list(names.map((n) => {
+            if (spotIn(n)) return stop(n);
+            const pos = at.length === names.length ? at[names.indexOf(n)] : at.length === bare.length ? at[bare.indexOf(n)] : '';
+            return pos && stop(n) ? stop(pos, n) : stop(n);
+          }));
+        }
+        const view = segs.find((s) => s[0] === '@') || '', pin = two(/!3d(-?[\d.]+)!4d(-?[\d.]+)/g).pop();
+        if (place >= 0 || pin) {
+          const name = own(place + 1)[0] || '', pos = pin ? `${pin[1]}, ${pin[2]}` : spotIn(name) ? name : view;
+          if (spotIn(pos)) return list(stop(pos, place >= 0 && !spotIn(name) ? name : ''));
+          if (name) return list(stop(name));
+        }
+        if (seek >= 0 && own(seek + 1).length) return list(stop(own(seek + 1)[0]));
+      }
+
+      const from = get('origin', 'saddr', 'source', 'from').replace(/^ll\./, ''), to = get('destination', 'daddr', 'to').replace(/^ll\./, '');
+      const mapSite = /(?:^|\.)(?:google|apple|bing|waze|here|openstreetmap|osm|osmand)\./.test(host);
+      if (to && (mapSite || spotIn(to))) return list(stop(from), get('waypoints', 'waypoint').split(/[|;]/).map((v) => stop(v)), to.split(/\s+to:\s*/).map((v) => stop(v)));
+      if (get('route') && spotIn(get('route').split(';')[0])) return list(get('route').split(';').map((v) => stop(v)));
+
+      const name = get('name', 'q', 'query', 'address', 'title', 'where1'), lat = get('mlat', 'lat', 'latitude'), lon = get('mlon', 'lon', 'lng', 'long', 'longitude');
+      if (spotIn(`${lat}, ${lon}`)) return list(stop(`${lat}, ${lon}`, name));
+      if (spotIn(name)) return list(stop(name));
+      for (const k of ['coordinate', 'll', 'pin', 'sll', 'center', 'cp', 'loc', 'map']) if (spotIn(get(k))) return list(stop(spotAt(spotIn(get(k))), name));
+      const inPath = segs.filter((s) => spotIn(s));
+      if (inPath.length) return list(inPath.map((s) => stop(s)));
+      const seen = /(?:^|[#=&])\d{1,2}(?:\.\d+)?\/(-?\d+\.\d+)\/(-?\d+\.\d+)/.exec(hash);
+      if (seen) return list(stop(`${seen[1]}, ${seen[2]}`, name));
+      return mapSite && name ? list(stop(name)) : null;
+    }
+    const linkHelp = (link) => (/^(?:https?:\/\/)?(?:[\w-]+\.)*(?:goo\.gl|maps\.apple|bit\.ly|her\.is|g\.co|share\.google)\//i.test(link)
+      ? `${link.slice(0, 45)} is a short link, which does not say where the place is. Open it in a browser, copy the long address from there and paste that. Or type the place's name instead.`
+      : `No place could be read from ${link.slice(0, 45)}${link.length > 45 ? '...' : ''}. Type the place's name or its coordinates instead.`);
+    /* Links and coordinates hold commas, dashes and slashes of their own, so they are set aside while the list is split */
     function splitStops(text) {
-      const tidy = (list) => list.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const held = [], hold = (v) => { held.push(v); return `\ue000${String.fromCharCode(0xe100 + held.length % 6000 - 1)}`; };
+      let s = text.replace(/[\ue000-\uf8ff]/g, '').replace(LINKS, (m) => {
+        const link = m.replace(/[,;.]+$/, ''), found = readMapLink(link);
+        return (found || [link]).map(hold).join('\n') + m.slice(link.length);
+      });
+      s = takeSpots(s, (p) => ` ${hold(spotAt(p))} `);
+      if (!held.length) return splitNames(text);
+      s = s.replace(/^[ \t]*day\s*\d+[ \t]*[:.)–-]*/gim, '');
+      const back = (t) => {
+        const at = t.indexOf('\ue000');
+        if (at < 0) return t;
+        const own = held[t.charCodeAt(at + 1) - 0xe100], words = spotName(t.replace(/\ue000[\ue100-\uf8ff]/g, ' ')), p = ONE_LINK.test(own) ? null : spotIn(own);
+        return p ? spotText(words || p.name, p) : ONE_LINK.test(own) && words ? words : own;
+      };
+      return splitNames(s, (t) => ((t.match(/\ue000/g) || []).length > 1 ? t.match(/[^\ue000]*\ue000[\ue100-\uf8ff]/g) : [t]).map(back));
+    }
+    function splitNames(text, back) {
+      // "Delhi to Shimla", then "Shimla to Manali" on the next line: Shimla is one stop
+      const tidy = (list) => (back ? list.flatMap(back) : list).map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean).filter((t, i, all) => !i || t.toLowerCase() !== all[i - 1].toLowerCase());
       const parts = tidy(text.split(/→|⟶|➔|➜|[-=]+>|>|\n|;|\||\s[-–—]\s|\s+to\s+/i));
       return parts.length > 1 ? parts : tidy(text.split(','));
     }
@@ -8288,6 +8563,37 @@
     }
     /* Photon first. When it does not answer, OpenStreetMap's own search takes over, at one question a second */
     let photonDown = 0, lastAsked = 0;
+    async function myTurn() {
+      const now = performance.now(), turn = lastAsked ? Math.max(now, lastAsked + 1100) : now;
+      lastAsked = turn; // taken before waiting, so that another search waits for the next one
+      if (turn > now) await pause(turn - now);
+    }
+    /* Names for a point on the map, the best one first */
+    async function namesAt(p) {
+      if (performance.now() > photonDown) {
+        const j = await askJson(`https://photon.komoot.io/reverse?limit=1&lang=en&radius=20&lat=${p.lat.toFixed(5)}&lon=${p.lon.toFixed(5)}`, 6000);
+        if (j) {
+          const f = (j.features || [])[0], a = (f && f.properties) || {}, c = (f && f.geometry && f.geometry.coordinates) || [];
+          const sight = /^(?:attraction|museum|viewpoint|peak|volcano|glacier|beach|waterfall|mountain_pass|monument|fort|castle)$/.test(a.osm_value || '') && haversineKm(p.lat, p.lon, c[1], c[0]) < 0.15;
+          const names = [sight || a.osm_key === 'place' ? a.name : '', a.city, a.district, a.county].filter(Boolean);
+          if (names.length) return names; // only a state, such as far up in the mountains, says too little
+        } else photonDown = performance.now() + 300000;
+      }
+      await myTurn();
+      const a = ((await askJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=en&lat=${p.lat.toFixed(5)}&lon=${p.lon.toFixed(5)}`)) || {}).address || {};
+      return [a.village, a.town, a.city, a.municipality, a.suburb, a.county, a.state_district];
+    }
+    /* A stop given by its coordinates: its country from the borders in this page, and a name if it came without one */
+    async function nameSpot(p, stops, say) {
+      p.country = countryAt(p.lat, p.lon);
+      p.name = plainName(p.name);
+      if (p.name) return;
+      const c = lookupCity(p.lat, p.lon), near = c.id >= 0 && c.id < BUILT_IN_CITIES ? CITIES[c.id] : null, free = (n) => n && !stops.some((q) => q && q !== p && q.name === n);
+      if (near && free(near[0]) && haversineKm(p.lat, p.lon, near[2], near[3]) < 4) { p.name = near[0]; return; }
+      say(`Looking up ${spotAt(p)}...`);
+      const names = (await namesAt(p)).concat(near ? near[0] : '').map((n) => plainName(n || ''));
+      p.name = names.find(free) || spotAt(p).replace(',', '');
+    }
     async function askPlaces(ask, near, only, beside) {
       if (performance.now() > photonDown) {
         const j = await askJson(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(ask)}${near}${only}`, 6000);
@@ -8295,9 +8601,8 @@
         photonDown = performance.now() + 300000;
       }
       if (only) return { features: [] }; // one question covers both kinds here
-      const now = performance.now(), turn = lastAsked ? Math.max(now, lastAsked + 1100) : now, box = beside ? `&viewbox=${[beside.lon - 4, beside.lat - 4, beside.lon + 4, beside.lat + 4].map((v) => v.toFixed(2)).join(',')}` : '';
-      lastAsked = turn; // taken before waiting, so that another search waits for the next one
-      if (turn > now) await pause(turn - now);
+      const box = beside ? `&viewbox=${[beside.lon - 4, beside.lat - 4, beside.lon + 4, beside.lat + 4].map((v) => v.toFixed(2)).join(',')}` : '';
+      await myTurn();
       const list = await askJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=en&q=${encodeURIComponent(ask)}${box}`);
       return Array.isArray(list) ? { features: list.map((x) => ({ geometry: { coordinates: [+x.lon, +x.lat] }, properties: { name: x.name, osm_key: x.category, osm_value: x.addresstype || x.type, country: (x.address || {}).country } })) } : null;
     }
@@ -8369,7 +8674,7 @@
       if ($('mp4ReadyBox')) $('mp4ReadyBox').classList.remove('show');
       state.modeFilter = 'all';
       populateModes([]);
-      if ($('uploadTitleText')) $('uploadTitleText').textContent = 'Draft a trip or upload your own travel file';
+      document.documentElement.dataset.source = 'empty';
       renderDashboardDOM();
       showClimb('');
       updateTzInfoBox();
@@ -8378,48 +8683,199 @@
     }
     const tripBox = $('tripDialog');
     let tripJob = 0;
-    /* Every part of the trip follows "Travel by" until it gets a transport of its own */
-    let tripLegs = [], tripFile = ''; // parts from an itinerary also know their day; tripFile is its name
-    const legMode = (i) => (tripLegs[i] && tripLegs[i].own) || $('tripMode').value;
-    function syncLegs() {
-      const names = splitStops($('tripStops').value).slice(0, MAX_STOPS), old = tripLegs;
-      tripLegs = names.slice(1).map((to, i) => ({ from: names[i], to, own: '', day: undefined }));
-      // A corrected name keeps its choice by position; an added or removed place, by the names on both sides
-      const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-      if (tripLegs.length < 2) { if (tripLegs.length && old.length === 1) tripLegs[0].day = old[0].day; /* one part: the choice above is the only one */ }
-      else if (old.length === tripLegs.length) tripLegs.forEach((l, i) => { if (same(l.from, old[i].from) || same(l.to, old[i].to)) { l.own = old[i].own; l.day = old[i].day; } });
-      else {
-        const left = old.slice();
-        for (const l of tripLegs) {
-          const k = left.findIndex((o) => same(o.from, l.from) && same(o.to, l.to));
-          if (k >= 0) { const o = left.splice(k, 1)[0]; l.own = o.own; l.day = o.day; }
-        }
-      }
-      $('tripLegs').hidden = tripLegs.length < 2;
-      $('tripLegList').replaceChildren(...tripLegs.map((l, i) => {
-        const row = document.createElement('li'), name = document.createElement('span'), pick = $('tripMode').cloneNode(true);
+    /* One row for each stop. own: the transport to it, when it is not the one chosen for the whole trip. Rows from
+       an itinerary also know their day; tripFile is its name */
+    let tripRows = [], tripFile = '';
+    const newRow = (text, own, day) => ({ text: text || '', own: own || '', day });
+    const rowsFilled = () => tripRows.filter((r) => r.text.trim());
+    /* Suggestions come from the list in this page, so nothing is sent while typing */
+    function placeTips(text) {
+      const want = sameName(text), out = [], list = CITIES.slice(0, BUILT_IN_CITIES);
+      if (want.length < 2 || knownCity(text.trim()) && list.filter((c) => sameName(c[0]).startsWith(want)).length < 2) return out;
+      const add = (c) => { if (c && out.length < 4 && !out.includes(c)) out.push(c); };
+      for (const k in CITY_ALIASES) if (k.startsWith(want)) add(list.find((c) => c[0] === CITY_ALIASES[k]));
+      list.forEach((c) => { if (sameName(c[0]).startsWith(want)) add(c); });
+      list.forEach((c) => { if (` ${sameName(c[0])}`.includes(` ${want}`)) add(c); });
+      return out.map((c) => [list.some((x) => x !== c && x[0] === c[0]) ? `${c[0]}, ${c[1]}` : c[0], c[1]]);
+    }
+    /* What was typed in one row: mostly one place, but "Delhi to Agra" and "Delhi, Agra, Jaipur" are several */
+    function rowNames(text) {
+      const names = splitStops(`${text.replace(/^\s*day\s*\d+\s*[:.)–-]*\s*(?=\S)/i, '')}\nZzz`).slice(0, -1); // never split at a comma alone: Paris, France
+      const bits = names.length === 1 && !spotIn(names[0]) && !knownCity(names[0]) ? names[0].split(',').map((t) => t.trim()).filter(Boolean) : [];
+      return bits.length > 1 && bits.every(knownCity) ? bits : names;
+    }
+    function fillRow(row, text) {
+      const names = rowNames(text), shut = names.filter((n) => ONE_LINK.test(n)), good = names.filter((n) => !ONE_LINK.test(n));
+      if (shut.length) $('tripStatus').textContent = linkHelp(shut[0]);
+      if (!good.length) { row.text = text.trim(); return false; }
+      if (good.length === 1 && good[0] === row.text) return false;
+      row.text = good[0];
+      tripRows.splice(tripRows.indexOf(row) + 1, 0, ...good.slice(1).map((n) => newRow(n, row.own, row.day)));
+      return true;
+    }
+    function focusRow(i) { const r = tripRows[i]; if (r && r.li) r.li.querySelector('input').focus(); }
+    function addRow() { tripRows.push(newRow()); drawRows(); focusRow(tripRows.length - 1); }
+    /* A stop moves with its transport; the days stay where they are */
+    function moveRows(next) {
+      const days = tripRows.map((r) => r.day);
+      tripRows = next;
+      tripRows.forEach((r, i) => { r.day = days[i]; });
+    }
+    function drawRows() {
+      while (tripRows.length < 2) tripRows.push(newRow());
+      $('stopRows').replaceChildren(...tripRows.map((row, i) => {
+        const li = document.createElement('li'), by = document.createElement('label'), pick = $('tripMode').cloneNode(true), grip = document.createElement('button'), box = document.createElement('input'), del = document.createElement('button'), tips = document.createElement('div');
+        row.li = li;
+        const what = () => row.text.trim() || `stop ${tripRows.indexOf(row) + 1}`;
+        by.className = 'stop-by';
         pick.removeAttribute('id');
-        pick.value = legMode(i);
-        name.textContent = `${l.day === undefined ? '' : `Day ${l.day + 1} · `}${l.from} → ${l.to}`;
-        pick.setAttribute('aria-label', `Travel from ${l.from} to ${l.to} by`);
-        pick.addEventListener('change', () => { l.own = pick.value === $('tripMode').value ? '' : pick.value; });
-        row.append(name, pick);
-        return row;
+        pick.value = row.own || $('tripMode').value;
+        pick.addEventListener('change', () => { row.own = pick.value === $('tripMode').value ? '' : pick.value; });
+        by.append(row.day === undefined || !i ? 'by' : `Day ${row.day + 1} · by`, pick);
+
+        grip.type = del.type = 'button';
+        grip.className = 'stop-grip';
+        grip.textContent = '⠿';
+        grip.title = 'Drag to move';
+        grip.setAttribute('aria-label', `Move ${what()}. Use the up and down arrow keys`);
+        grip.addEventListener('keydown', (e) => {
+          const at = tripRows.indexOf(row), to = at + (e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0);
+          if (to === at) return;
+          e.preventDefault();
+          if (to < 0 || to >= tripRows.length) return;
+          const next = tripRows.slice();
+          next.splice(to, 0, next.splice(at, 1)[0]);
+          moveRows(next);
+          drawRows();
+          row.li.querySelector('.stop-grip').focus();
+        });
+        grip.addEventListener('pointerdown', (e) => {
+          if (e.button) return;
+          e.preventDefault();
+          grip.setPointerCapture(e.pointerId);
+          li.classList.add('held');
+          // The other rows step around the held one, which stays in the page so that it is not let go
+          const drag = (m) => {
+            const mid = (x) => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
+            let by = li; // a quick move can pass several rows at once
+            while ((by = li.previousElementSibling) && m.clientY < mid(by)) li.after(by);
+            while ((by = li.nextElementSibling) && m.clientY > mid(by)) li.before(by);
+          };
+          const drop = () => {
+            grip.removeEventListener('pointermove', drag);
+            const order = Array.from($('stopRows').children);
+            moveRows(tripRows.slice().sort((a, b) => order.indexOf(a.li) - order.indexOf(b.li)));
+            drawRows();
+          };
+          grip.addEventListener('pointermove', drag);
+          grip.addEventListener('lostpointercapture', drop, { once: true });
+        });
+
+        box.type = 'text';
+        box.className = 'field-input';
+        box.value = row.text;
+        box.maxLength = 3000;
+        box.autocomplete = 'off';
+        box.enterKeyHint = 'next';
+        box.placeholder = i ? 'Next stop' : 'Where it starts, such as Delhi';
+        box.setAttribute('aria-label', i ? `Stop ${i + 1}` : 'Where the trip starts');
+        const showTips = () => tips.replaceChildren(...placeTips(box.value).map(([name, land]) => {
+          const b = document.createElement('button'), where = document.createElement('small');
+          b.type = 'button';
+          b.className = 'chip';
+          where.textContent = land;
+          b.append(name.split(',')[0], where);
+          b.addEventListener('pointerdown', (e) => e.preventDefault()); // the field stays in use until the tap is done
+          b.addEventListener('click', () => {
+            row.text = name;
+            const at = tripRows.indexOf(row);
+            if (at === tripRows.length - 1 && tripRows.length < MAX_STOPS) tripRows.push(newRow());
+            drawRows();
+            focusRow(at + 1);
+          });
+          return b;
+        }));
+        box.addEventListener('input', () => {
+          const jump = box.value.length - row.text.length > 12;
+          row.text = box.value;
+          li.classList.remove('bad');
+          $('tripStatus').textContent = '';
+          // Some phone keyboards paste as if the words had been typed, all at once
+          if (jump && row.text.search(LINKS) >= 0 && fillRow(row, row.text)) { drawRows(); return; }
+          showTips();
+        });
+        box.addEventListener('paste', (e) => {
+          const text = ((e.clipboardData && e.clipboardData.getData('text')) || '').trim();
+          if (!/\n/.test(text) && text.search(LINKS) < 0) return;
+          e.preventDefault();
+          const before = box.selectionStart === box.selectionEnd ? row.text.trim() : '', plan = before || rowsFilled().some((r) => r !== row) ? null : planOf(text);
+          $('tripStatus').textContent = '';
+          if (plan) { showPlan(plan, text, 'your text', 'Pasted itinerary', true); return; }
+          fillRow(row, before ? `${before}${/\n/.test(text) ? '\n' : ' '}${text}` : text);
+          drawRows();
+        });
+        box.addEventListener('change', () => { if (row.text.trim() && fillRow(row, row.text)) drawRows(); });
+        box.addEventListener('blur', () => tips.replaceChildren());
+        box.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.isComposing) return;
+          e.preventDefault();
+          if (!row.text.trim()) return;
+          if (fillRow(row, row.text)) drawRows();
+          const at = tripRows.indexOf(row);
+          if (at < tripRows.length - 1) focusRow(at + 1); else if (tripRows.length < MAX_STOPS) addRow();
+        });
+
+        del.className = 'stop-del';
+        del.textContent = '×';
+        del.setAttribute('aria-label', `Remove ${what()}`);
+        del.hidden = tripRows.length < 3;
+        del.addEventListener('click', () => { tripRows.splice(tripRows.indexOf(row), 1); drawRows(); });
+        tips.className = 'stop-tips';
+        li.append(by, grip, box, del, tips);
+        return li;
       }));
+      $('btnStopAdd').hidden = tripRows.length >= MAX_STOPS;
+    }
+    /* A whole list or itinerary at once, instead of row by row */
+    function pasteMode(on) {
+      $('tripPastePart').hidden = !on;
+      $('tripListPart').hidden = on;
+      $('tripStatus').textContent = '';
+    }
+    function readPaste() {
+      const text = $('tripStops').value.trim(), names = splitStops(text), good = names.filter((n) => !ONE_LINK.test(n)), shut = names.find((n) => ONE_LINK.test(n));
+      if (!text) { $('tripStatus').textContent = 'Paste your itinerary or list first, or choose a file.'; return; }
+      const plan = planOf(text) || (good.some((n) => n.length > 60) || names.length < 2) && isWrittenPlan(text) && readItinerary(text);
+      if (plan) { showPlan(plan, text, 'your text', 'Pasted itinerary', true); return; }
+      if (!good.length) { $('tripStatus').textContent = linkHelp(shut); return; }
+      tripFile = '';
+      tripRows = [...rowsFilled(), ...good.map((n) => newRow(n))];
+      $('tripStops').value = '';
+      showTripBox('');
+      $('tripStatus').textContent = shut ? linkHelp(shut) : 'Check the stops, then make your video.';
     }
     async function buildTypedTrip() {
+      tripRows.slice().forEach((r) => { if (r.text.trim()) fillRow(r, r.text); });
+      drawRows();
       const job = ++tripJob, say = (t) => { if (job === tripJob) $('tripStatus').textContent = t; };
-      const names = splitStops($('tripStops').value);
-      syncLegs();
-      const hows = tripLegs.map((_, i) => TRAVEL[legMode(i)] || TRAVEL.car), dayOf = tripLegs.map((l) => l.day), gone = [];
-      if (names.length < 2) { say('Type at least two places, for example: Delhi → Manali → Leh'); return; }
+      const rows = rowsFilled(), names = rows.map((r) => r.text.trim()), point = (i) => { if (!tripFile && rows[i] && rows[i].li) { rows[i].li.classList.add('bad'); rows[i].li.querySelector('input').focus(); } };
+      const hows = rows.slice(1).map((r) => TRAVEL[r.own || $('tripMode').value] || TRAVEL.car), dayOf = rows.slice(1).map((r) => r.day), gone = [];
+      if (names.length < 2) { say('Add at least two places, for example Delhi and Manali.'); return; }
       if (names.length > MAX_STOPS) { say(`${MAX_STOPS} places at most, please.`); return; }
+      const shut = names.find((n) => ONE_LINK.test(n)), odd = names.find((n) => !/\p{L}/u.test(n) && !spotIn(n));
+      if (shut) { say(linkHelp(shut)); point(names.indexOf(shut)); return; }
+      if (odd) { point(names.indexOf(odd)); say(`${odd} is not a place. Write coordinates as latitude, longitude, for example: 27.1751, 78.0421`); return; }
       $('btnTripMake').disabled = true;
       try {
-        const stops = names.map(knownCity);
+        const stops = names.map((n) => { const p = spotIn(n); return p ? { ...p, country: '', spot: true, extra: true } : knownCity(n); });
         /* Words from a document that turn out not to be a place are left out; typed ones are asked about */
         const drop = (i, tell) => { if (tell) gone.push(names[i]); names.splice(i, 1); stops.splice(i, 1); hows.splice(Math.max(0, i - 1), 1); dayOf.splice(Math.max(0, i - 1), 1); };
         for (let i = 0; i < names.length; i++) {
+          if (stops[i] && stops[i].spot && !stops[i].country) {
+            await nameSpot(stops[i], stops, say);
+            if (job !== tripJob) return;
+            names[i] = stops[i].name;
+          }
           if (stops[i]) continue;
           const again = names.findIndex((n, k) => k < i && n.toLowerCase() === names[i].toLowerCase());
           if (again >= 0) { stops[i] = stops[again]; continue; }
@@ -8429,18 +8885,18 @@
           if (job !== tripJob) return;
           if (stops[i] === null) { say(`The place search did not answer, so ${names[i]} could not be found. Check your connection and try again.`); return; }
           if (!stops[i] && tripFile) { drop(i--, true); continue; }
-          if (!stops[i]) { say(`${names[i]} was not found. Check the spelling, or add the country: ${names[i]}, India`); return; }
+          if (!stops[i]) { point(i); say(`${names[i]} was not found. Check the spelling, or add the country: ${names[i]}, India`); return; }
           await pause(300);
         }
         if (tripFile) {
           for (let i = stops.length - 1; i >= 0 && stops.length > 2; i--) { // a wrong word can match a place on the other side of the world
             const p = stops[i], flown = [hows[i - 1], hows[i]].some((h) => h && h[0] === 'FLYING');
-            if (p.extra && !flown && stops.every((q) => q === p || haversineKm(p.lat, p.lon, q.lat, q.lon) > 1500)) drop(i, true);
+            if (p.extra && !p.spot && !flown && stops.every((q) => q === p || haversineKm(p.lat, p.lon, q.lat, q.lon) > 1500)) drop(i, true);
           }
           for (let i = stops.length - 1; i > 0; i--) if (haversineKm(stops[i - 1].lat, stops[i - 1].lon, stops[i].lat, stops[i].lon) < 0.3) drop(i, false);
           if (stops.length < 2) { say(`Fewer than two places were found. ${gone.length ? `Not found: ${gone.join(', ')}. ` : ''}Correct the list above and try again.`); return; }
         }
-        for (let i = 1; i < stops.length; i++) if (haversineKm(stops[i - 1].lat, stops[i - 1].lon, stops[i].lat, stops[i].lon) < 0.3) { say(`${names[i - 1]} and ${names[i]} are the same place. Remove one of them.`); return; }
+        for (let i = 1; i < stops.length; i++) if (haversineKm(stops[i - 1].lat, stops[i - 1].lon, stops[i].lat, stops[i].lon) < 0.3) { point(i); say(`${names[i - 1]} and ${names[i]} are the same place. Remove one of them.`); return; }
 
         const HOUR = 3600000, DAY = 24 * HOUR, off = zoneMin(stops[0].lon, stops[0].country), iso = isoIn(off);
         const day = Date.parse(`${$('tripStart').value || new Date().toISOString().slice(0, 10)}T00:00:00Z`) - off * 60000, nights = Math.max(0, Math.min(30, parseInt($('tripNights').value, 10) || 0));
@@ -8486,27 +8942,33 @@
         if (box.bottom < 160 || box.top > window.innerHeight - 160) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } finally { if (job === tripJob) $('btnTripMake').disabled = false; }
     }
-    function showTripBox(note) {
-      $('tripHeading').textContent = tripFile || note ? 'Your itinerary' : 'Draft a trip';
+    function showTripBox(note, paste) {
+      $('tripHeading').textContent = tripFile || note || paste ? 'Your itinerary' : 'Your trip';
       $('tripFileNote').textContent = note || '';
       $('tripFileNote').hidden = !note;
-      $('tripStatus').textContent = '';
-      $('tripStops').rows = Math.max(3, Math.min(9, splitStops($('tripStops').value).length + 1));
-      syncLegs();
-      tripBox.showModal();
-      if (!tripFile) $('tripStops').focus();
+      pasteMode(!!paste);
+      drawRows();
+      if (!tripBox.open) tripBox.showModal();
+      if (paste) $('tripStops').focus(); else if (!tripFile) focusRow(tripRows.findIndex((r) => !r.text.trim()));
     }
     if (tripBox && tripBox.showModal) {
-      document.querySelectorAll('[data-open-trip]').forEach((b) => b.addEventListener('click', () => {
+      const openTrip = (paste) => {
         if (state.exporting) return;
         if (state.isSample) clearTrips();
         if (!$('tripStart').value) { const d = new Date(); $('tripStart').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-        if (tripFile) { tripFile = ''; $('tripStops').value = ''; $('tripNights').value = '1'; tripLegs = []; }
-        showTripBox('');
-      }));
-      $('tripNights').addEventListener('input', () => { tripLegs.forEach((l) => { l.day = undefined; }); syncLegs(); }); // the same nights everywhere instead
-      $('tripStops').addEventListener('input', syncLegs);
-      $('tripMode').addEventListener('change', syncLegs);
+        // A new trip begins empty; one that was not finished is still there
+        if (tripFile || state.source === 'typed') { tripFile = ''; tripRows = []; $('tripStops').value = ''; $('tripNights').value = '1'; }
+        showTripBox('', paste);
+      };
+      document.querySelectorAll('[data-open-trip]').forEach((b) => b.addEventListener('click', () => openTrip(false)));
+      document.querySelectorAll('[data-open-plan]').forEach((b) => b.addEventListener('click', () => openTrip(true)));
+      $('btnEditTrip').addEventListener('click', () => { if (!state.exporting) showTripBox(''); });
+      $('btnStopAdd').addEventListener('click', addRow);
+      $('btnPasteOpen').addEventListener('click', () => { pasteMode(true); $('tripStops').focus(); });
+      $('btnPasteBack').addEventListener('click', () => { pasteMode(false); $('tripHeading').textContent = 'Your trip'; });
+      $('btnPasteRead').addEventListener('click', readPaste);
+      $('tripNights').addEventListener('input', () => { tripRows.forEach((r) => { r.day = undefined; }); drawRows(); }); // the same nights everywhere instead
+      $('tripMode').addEventListener('change', drawRows);
       $('btnTripMake').addEventListener('click', buildTypedTrip);
       $('btnTripClose').addEventListener('click', () => tripBox.close());
       tripBox.addEventListener('close', () => { tripJob++; $('btnTripMake').disabled = false; });
@@ -9066,32 +9528,54 @@
       return { stops, start: Number.isFinite(start) ? start : NaN, days: list.length ? list[list.length - 1].n - first + 1 : 0 };
     }
 
+    /* Words about a trip, and not a file of route points */
+    function isWrittenPlan(text) {
+      if (text.length > 400000 || /^\s*[{[<$]/.test(text) || /\d\.\d{3,}/.test(text) || /^B\d{6}/m.test(text)) return false;
+      try { return readItinerary(text).stops.length > 1; } catch (_) { return false; }
+    }
+    /* "Day 1: Delhi to Shimla" or dated lines: read like a document, then shown to be checked */
+    function planOf(text) {
+      let spots = text.search(LINKS) >= 0;
+      takeSpots(text, () => { spots = true; return ' '; });
+      if (spots) return null; // an itinerary is read by its words, which would lose these
+      if (!text.split('\n').some((l) => DAY_LINE.test(l.trim())) && datesIn(text).length < 2) return null;
+      const plan = readItinerary(text);
+      return plan.stops.length > 1 ? plan : null;
+    }
+
     let itineraryRun = 0;
     async function openItinerary(file) {
       if (state.exporting || !tripBox || !tripBox.showModal) return;
       const run = ++itineraryRun, pWrap = $('parseProgress');
+      const inside = tripBox.open; // messages go where they can be seen
       clearError();
       pWrap.classList.add('show');
       $('parseProgFill').style.width = '40%';
       $('parseProgText').textContent = 'Reading your itinerary...';
+      if (inside) $('tripStatus').textContent = 'Reading your itinerary...';
       let plan = null, words = '';
       try { words = await documentText(file); plan = readItinerary(words); } catch (err) {
-        if (run === itineraryRun) showError(/^This /.test(err.message) ? err.message : 'This document could not be read. Save it as a new PDF or DOCX and try again.');
+        const why = /^This /.test(err.message) ? err.message : 'This document could not be read. Save it as a new PDF or DOCX and try again.';
+        if (run === itineraryRun) { if (tripBox.open) $('tripStatus').textContent = why; else showError(why); }
         return;
       } finally { if (run === itineraryRun) pWrap.classList.remove('show'); }
-      if (run !== itineraryRun) return;
-      const stops = plan.stops.slice(0, MAX_STOPS), more = plan.stops.length - stops.length, name = file.name.length > 40 ? file.name.slice(0, 37) + '...' : file.name;
+      if (run !== itineraryRun || (inside && !tripBox.open)) return; // closed meanwhile
+      showPlan(plan, words, file.name.length > 40 ? file.name.slice(0, 37) + '...' : file.name, file.name);
+    }
+    /* Fills in the box. inBox: the words were typed there, so the transport and date chosen beside them stay */
+    function showPlan(plan, words, name, title, inBox) {
+      const stops = plan.stops.slice(0, MAX_STOPS), more = plan.stops.length - stops.length;
       const note = stops.length > 1 ? `Found ${stops.length} stops${plan.days > 1 ? ` over ${plan.days} days` : ''} in ${name}. Check the places and transport, then make the video.${more > 0 ? ` The last ${more} did not fit: ${MAX_STOPS} is the most.` : ''}`
         : (words.match(/\p{L}/gu) || []).length < 20 ? `${name} has no text to read; its pages may be pictures. Type the places here instead.`
         : `The stops in ${name} were not clear${stops.length ? `, only ${stops[0].name}` : ''}. Type the places here, in order.`;
       if (state.isSample) clearTrips();
-      $('tripStops').value = stops.map((s) => s.name).join('\n');
-      $('tripMode').value = stops.length === 2 ? stops[1].how : 'car';
-      tripLegs = stops.slice(1).map((s, i) => ({ from: stops[i].name, to: s.name, own: s.how === $('tripMode').value ? '' : s.how, day: s.day }));
+      $('tripStops').value = '';
+      if (!inBox) $('tripMode').value = stops.length === 2 ? stops[1].how : 'car';
+      tripRows = stops.map((s, i) => newRow(s.name, !i || s.how === (inBox ? 'car' : $('tripMode').value) ? '' : s.how, i ? s.day : undefined));
       const now = new Date();
-      $('tripStart').value = new Date(Number.isFinite(plan.start) ? plan.start : now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      if (!inBox || Number.isFinite(plan.start) || !$('tripStart').value) $('tripStart').value = new Date(Number.isFinite(plan.start) ? plan.start : now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       $('tripNights').value = plan.days && stops.length > 1 ? '' : '1';
-      tripFile = stops.length > 1 ? file.name : '';
+      tripFile = stops.length > 1 ? title : '';
       showTripBox(note);
     }
     if ($('itineraryInput')) $('itineraryInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openItinerary(f); });
