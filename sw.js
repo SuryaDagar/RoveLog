@@ -14,9 +14,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url), home = new URL('./', self.registration.scope);
   if (e.request.method !== 'GET' || url.origin !== home.origin) return;
   const page = url.pathname === home.pathname || url.pathname === home.pathname + 'index.html';
-  // A language file (lang/hi.js) is kept once it has been used
   const own = url.pathname.startsWith(home.pathname) ? url.pathname.slice(home.pathname.length) : '';
-  const kept = page ? home.href : FILES.slice(1).includes(own) || /^lang\/[a-z]{2}\.js$/.test(own) ? home.origin + url.pathname : '';
+  const kept = page ? home.href : FILES.slice(1).includes(own) ? home.origin + url.pathname : '';
   if (!kept) return;
   e.respondWith(fetch(e.request).then((answer) => {
     if (answer.ok) { const copy = answer.clone(); e.waitUntil(caches.open(KEEP).then((c) => c.put(kept, copy)).catch(() => {})); }

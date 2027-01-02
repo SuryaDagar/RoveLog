@@ -2,7 +2,7 @@
 
 **Turn any location input into shareable travel recap videos, exact-coordinate PDFs, and Google Maps navigation links—made in your browser and privacy-first.**
 
-[![Live Site](https://img.shields.io/badge/Live%20Site-RoveLog-2ea44f?style=for-the-badge)](https://suryadagar.github.io/RoveLog/)
+[![Live Site](https://img.shields.io/badge/Live%20Site-RoveLog-2ea44f?style=for-the-badge)](https://suryadagar.github.io/rovelog/)
 ![Privacy](https://img.shields.io/badge/Files-Stay%20On%20Your%20Device-blue?style=for-the-badge)
 ![OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white)
 
@@ -24,17 +24,18 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 
 * **Flexible Location Input:** Generate animated travel recaps from any location input—no platform lock-in required. Reads Google Timeline JSON, GPX, KML, KMZ, GeoJSON, TCX, FIT, NMEA, IGC, CSV and ZIP files.
 * **Itineraries and Typed Trips:** Upload a PDF, DOC or DOCX itinerary, or type the places, and see the trip on the map. Coordinates and links from Google Maps, OpenStreetMap, Apple Maps and other maps work too.
+* **Flights and Trains:** Add the flight number (the airline's name is filled in), or the train's number or name, with its times. They show in the video and the PDF, and are read from pasted itineraries.
 * **Recap:** One trip, a month or the whole year in one video: distance, cities, countries, the longest stretch and how you got around.
 * **Your Photos on the Route:** Photos appear in the video where they were taken, and can be added to the PDF.
 * **Share-Ready Video Exports:** Render smooth travel recap videos in **9:16** (vertical) or **16:9** (landscape) aspect ratios with live distance counters and trip summaries.
 * **Video Styles:** Classic, Vintage map, Night neon and Minimal. Each changes the map, route line, lettering and photo frames together.
 * **Your Own Title and Name:** Put "Our Ladakh Ride" and your names on the opening and closing screens.
-* **Music:** Four tunes made for RoveLog, or your own song, with arrivals and photos landing on the beat.
-* **Surprise Me:** One tap picks a style, length, camera and music.
+* **Your Own Music:** Add a song from your device, and arrivals and photos land on its beat. The song is not uploaded.
+* **Surprise Me:** One tap picks a style, length and camera.
 * **Poster to Print:** One A4 page with your route, dates and distance.
 * **My Trips:** Saved trips stay in your browser, on your device. Come back, edit them and make another video.
 * **Add to Home Screen:** Opens full screen from its own icon.
-* **26 Languages:** English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi, Spanish, French, German, Portuguese, Italian, Russian, Chinese (simplified), Japanese, Korean, Arabic, Indonesian, Turkish, Vietnamese and Thai. RoveLog opens in the language of your browser, and you can change it at the top of the page. The words are in the `lang` folder, one file for each language: corrections are welcome.
+* **26 Languages:** English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi, Spanish, French, German, Portuguese, Italian, Russian, Chinese (simplified), Japanese, Korean, Arabic, Indonesian, Turkish, Vietnamese and Thai. RoveLog opens in the language of your browser, and you can change it at the top of the page. The videos, the poster and the PDF use it too; place names stay as they are. The words are at the end of `index.html`: corrections are welcome.
 * **Shareable PDF Journals:** Export a clean, shareable PDF itinerary complete with **exact coordinates** for every stop.
 * **Trail Files:** Save the path as **GPX** and open it in apps such as Organic Maps or OsmAnd.
 * **Elevation Gain:** See how much you climbed, estimated from terrain heights when your file has none.
@@ -47,7 +48,7 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 
 ## 🚀 How to Use
 
-1. Visit **[RoveLog](https://suryadagar.github.io/RoveLog/)**.
+1. Visit **[RoveLog](https://suryadagar.github.io/rovelog/)**.
 2. Enter or upload your travel locations.
 3. Customize your view, theme (Light/Dark), and aspect ratio (`9:16` or `16:9`).
 4. Preview your animated route and export your **video**, **shareable PDF with exact coordinates**, or **Google Maps navigation link**.
@@ -71,5 +72,5 @@ RoveLog is a lightweight web tool built to make travel easier and help you turn 
 ## 👨‍💻 Author
 
 **Surya Dagar**
-* **Website:** [RoveLog](https://suryadagar.github.io/RoveLog/)
+* **Website:** [RoveLog](https://suryadagar.github.io/rovelog/)
 * **Instagram:** [@surya.dagar](https://instagram.com/surya.dagar)
