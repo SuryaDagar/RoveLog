@@ -32,8 +32,36 @@
     /* The welcome shows every time the page loads, also on a refresh, and the page starts at the top behind it */
     document.documentElement.classList.add('welcome-open');
     try { history.scrollRestoration = 'manual'; } catch (_) {}
+    /* Languages: the page is in English, and each other language is a small file in the lang folder. The visitor's
+       own choice, or else the language of the browser, starts loading here, so the page is ready in it at once. */
+    (function () {
+      var L = window.roveLang = { ids: 'hi bn mr te ta gu ur kn or ml pa es fr de pt it ru zh ja ko ar id tr vi th'.split(' '), words: {}, waiting: {}, first: 'en' };
+      L.load = function (id) {
+        return L.waiting[id] || (L.waiting[id] = new Promise(function (done, failed) {
+          var s = document.createElement('script');
+          s.src = 'lang/' + id + '.js';
+          s.onload = function () { if (L.words[id]) done(L.words[id]); else s.onerror(); };
+          s.onerror = function () { delete L.waiting[id]; s.remove(); failed(new Error('This language could not be loaded.')); };
+          document.head.appendChild(s);
+        }));
+      };
+      var wish = [];
+      try { wish.push(JSON.parse(localStorage.getItem('rovelog.settings') || '{}').lang); } catch (_) {}
+      wish = wish.concat(navigator.languages || navigator.language || []);
+      for (var i = 0; i < wish.length; i++) {
+        var id = String(wish[i] || '').toLowerCase();
+        if (/^zh-(tw|hk|mo|hant)/.test(id)) continue; // zh here is the simplified writing
+        id = id.split('-')[0];
+        if (id === 'en' || L.ids.indexOf(id) >= 0) { L.first = id; break; }
+      }
+      if (L.first !== 'en') L.load(L.first).catch(function () {});
+    })();
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230d1729'/%3E%3Cg transform='translate(-43 -28) scale(.42)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M198 304V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L310 304' stroke='%23fff' stroke-width='18'/%3E%3Cg fill='%230d1729' stroke='%2338bdf8' stroke-width='14'%3E%3Ccircle cx='198' cy='304' r='15'/%3E%3Ccircle cx='310' cy='304' r='15'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <meta name="theme-color" content="#070d18" />
+  <meta name="apple-mobile-web-app-title" content="RoveLog" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&amp;display=swap" media="print" onload="this.media='all'" />
@@ -187,7 +215,7 @@
     .guide::backdrop { background: rgba(7, 13, 24, 0.62); }
     .guide-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .guide-head h2 { margin: 0; font-size: 16px; }
-    .guide ol, .guide ul { margin: 14px 0 12px; padding-left: 22px; font-size: 13.5px; line-height: 1.55; }
+    .guide ol, .guide ul { margin: 14px 0 12px; padding-left: 0; padding-inline-start: 22px; font-size: 13.5px; line-height: 1.55; }
     .guide li { margin-bottom: 6px; }
     .guide p { margin: 0 0 10px; font-size: 12.5px; color: var(--text-2); }
     .guide a { color: var(--accent); }
@@ -210,7 +238,7 @@
     .guide .stop-rows { list-style: none; margin: 0 0 8px; padding: 0; font-size: 13px; }
     .guide .stop-rows li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 34px; gap: 4px 6px; align-items: center; margin: 0; padding: 3px 0; border-radius: 10px; }
     .stop-rows li.held { background: var(--accent-bg); }
-    .stop-by { grid-column: 2; display: flex; align-items: center; gap: 8px; padding-left: 12px; border-left: 3px solid var(--accent); color: var(--text-2); font-size: 12.5px; }
+    .stop-by { grid-column: 2; display: flex; align-items: center; gap: 8px; padding-inline-start: 12px; border-inline-start: 3px solid var(--accent); color: var(--text-2); font-size: 12.5px; }
     .stop-rows li:first-child .stop-by { display: none; }
     .stop-by .field-select { width: auto; min-width: 124px; }
     .stop-grip, .stop-del { display: grid; place-items: center; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 700 18px/1 var(--font); cursor: pointer; }
@@ -219,13 +247,13 @@
     .stop-rows li.bad .field-input { border-color: #f59e0b; }
     .stop-tips { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 5px; }
     .stop-tips:empty { display: none; }
-    .stop-tips small { margin-left: 5px; font-size: 11px; opacity: 0.75; }
-    .stop-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-left: 36px; }
+    .stop-tips small { margin-inline-start: 5px; font-size: 11px; opacity: 0.75; }
+    .stop-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-inline-start: 36px; }
     @media (pointer: coarse) { .stop-grip, .stop-del { height: 44px; } }
 
     /* The start: three ways in */
     .start-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
-    .start-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 11px; align-items: center; width: 100%; min-height: 62px; padding: 9px 13px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+    .start-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 11px; align-items: center; width: 100%; min-height: 62px; padding: 9px 13px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: inherit; text-align: start; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
     .start-card:hover, .file-btn-wrap:hover .start-card { border-color: var(--accent); background: var(--surface-3); }
     .start-card svg { grid-row: 1 / 3; width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .start-card strong { align-self: end; font-size: 14.5px; line-height: 1.25; font-weight: 700; }
@@ -237,6 +265,42 @@
     .start-foot .start-more[open] { flex: 1 1 100%; }
     .start-more .controls-row { margin: 4px 0 6px; }
     html:is([data-source="sample"], [data-source="empty"]) #btnKeepTrip, html:not([data-source="typed"]) #btnEditTrip { display: none; }
+
+    /* The look of the video */
+    .row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; margin-bottom: 5px; font-size: 12.5px; color: var(--text-2); }
+    .looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .look { display: grid; gap: 4px; padding: 4px 4px 6px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-2); color: var(--text); font: 600 12px/1.25 var(--font); text-align: center; cursor: pointer; }
+    .look svg { display: block; width: 100%; height: auto; border-radius: 6px; }
+    .look .way { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+    .look:hover { background: var(--surface-3); }
+    .look.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .look:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .two-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .two-btns .btn { flex: 1 1 140px; }
+    #surpriseNote:empty { display: none; }
+    #posterView { display: block; width: auto; max-width: 100%; height: auto; max-height: 52vh; margin: 0 auto 12px; border-radius: 4px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+    #posterView:not([src]) { display: none; }
+    .title-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .title-fields .pdf-field { margin: 0; }
+    .title-fields .field-input { width: 100%; min-width: 0; }
+
+    .music-row { display: flex; align-items: flex-end; gap: 8px; }
+    .music-row[hidden], .btn[hidden] { display: none; }
+    .music-row .pdf-field { flex: 1; margin: 0; min-width: 0; }
+    .music-row .field-input { width: 100%; }
+    .music-row > .btn { flex: none; min-width: 84px; }
+    #songRow { margin-top: 8px; }
+    .music-box .upload-hint:empty { display: none; }
+    .music-box .upload-hint { margin-top: 4px; }
+
+    /* My trips */
+    .shelf-list { display: grid; gap: 10px; max-height: 50vh; margin-bottom: 10px; overflow-y: auto; }
+    .shelf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 7px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .shelf-row .field-input { grid-column: 1; min-width: 0; width: 100%; font-weight: 600; }
+    .shelf-row span { grid-column: 1; grid-row: 2; font-size: 12px; color: var(--text-2); }
+    .shelf-row .btn { grid-row: 1; }
+    @media (max-width: 480px) { .shelf-row { grid-template-columns: minmax(0, 1fr) auto; } .shelf-row .field-input { grid-column: 1 / 3; } .shelf-row .btn { grid-row: 3; justify-self: start; } .shelf-row span { grid-column: 1 / 3; } }
+    html:is([data-source="sample"], [data-source="empty"]) #btnSaveTrip { display: none; }
 
     /* Settings that most people never need stay folded */
     summary { cursor: pointer; }
@@ -347,6 +411,21 @@
     .welcome-go .btn.welcome-watch { display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-width: 0; min-height: 40px; margin: 10px auto 0; padding: 6px 17px; border: 1px solid var(--border-strong); border-radius: 999px; background: none; color: var(--text); font-size: 14px; font-weight: 600; box-shadow: none; }
     .welcome-go .btn.welcome-watch:hover { border-color: var(--accent); color: var(--accent-2); }
     .welcome-watch svg { width: 11px; height: 12px; fill: var(--accent); }
+    .welcome-free { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--accent); text-wrap: balance; }
+    .lang-pick { position: relative; display: inline-flex; flex: 1 1 100px; max-width: 148px; align-items: center; min-width: 0; color: var(--text); }
+    .lang-pick svg { position: absolute; inset-inline-start: 11px; pointer-events: none; }
+    .lang-pick select { min-height: 40px; width: 100%; padding: 0 12px; padding-inline-start: 34px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-2); color: inherit; font: 600 13px/1.5 var(--font); cursor: pointer; text-overflow: ellipsis; }
+    .lang-pick select:hover { background: var(--surface-3); }
+    .lang-pick select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (pointer: coarse) { .lang-pick select { min-height: 44px; font-size: 16px; } }
+    .lang-pick option, .lang-pick optgroup { background: #132038; color: #ffffff; }
+    html[data-theme="light"] .lang-pick option, html[data-theme="light"] .lang-pick optgroup { background: #fffdf8; color: #06152a; }
+    #btnPrivacy { white-space: normal; } /* long in some languages */
+    /* Letters that join or stack (Hindi, Tamil, Arabic and others) are never spread apart or squeezed */
+    .joined-letters * { letter-spacing: normal !important; }
+    /* Arabic and Urdu read from right to left; the video, its controls and the drawn road keep their direction */
+    [dir="rtl"] .welcome-route, [dir="rtl"] #scrubber, [dir="rtl"] .scrubber-meta { direction: ltr; }
+    [dir="rtl"] .welcome-route strong, [dir="rtl"] .welcome-route li > span { direction: rtl; }
     .welcome-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); text-wrap: balance; }
     .welcome-go .btn { width: 100%; padding: 15px 26px; font-size: 16.5px; border-radius: 14px; }
     @media (min-width: 700px) {
@@ -438,7 +517,7 @@
     html[data-theme="light"] .ico-sun, html:not([data-theme="light"]) .ico-moon { display: none; }
     /* Above the video: the choices that change it */
     .stage-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; max-width: 500px; margin: 0 auto 7px; }
-    .stage-bar .upload-hint { width: 100%; margin: 0; text-align: right; }
+    .stage-bar .upload-hint { width: 100%; margin: 0; text-align: end; }
     html[data-ratio="16:9"] .stage-bar { max-width: none; }
 
     /* Compact Upload Bar (Zero Extra Gap) */
@@ -490,7 +569,7 @@
     .link-btn { padding: 3px 0; border: 0; background: none; color: var(--text-2); font: 600 12.5px/1.4 var(--font); cursor: pointer; }
     .link-btn:hover { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 860px) { .upload-main, .upload-links { justify-content: flex-start; } }
-    @media (max-width: 480px) { .header-toggles { width: 100%; } .header-toggles .icon-btn { margin-left: auto; } }
+    @media (max-width: 480px) { .header-toggles { width: 100%; } .header-toggles .icon-btn { margin-inline-start: auto; } }
     @media (max-width: 640px) {
       .upload-main { display: grid; grid-template-columns: 1fr 1fr; }
       .upload-full > .upload-main { flex: 1 1 100%; }
@@ -977,7 +1056,7 @@
     .trip-main { min-width: 0; flex: 1; }
     .trip-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .trip-meta { font-size: 12px; color: var(--muted); }
-    .trip-km { font-size: 13px; font-weight: 800; color: var(--accent-2); white-space: nowrap; text-align: right; }
+    .trip-km { font-size: 13px; font-weight: 800; color: var(--accent-2); white-space: nowrap; text-align: end; }
 
     :is(button, a, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     @media (pointer: coarse) {
@@ -1054,15 +1133,16 @@
         </p>
         <h2 id="welcomeHeading">Look back on where you've been.</h2>
         <p class="welcome-sub">Draft a trip, or build on one you've already taken.</p>
+        <p class="welcome-free"><strong>Nothing to install. No account. Your files stay with you.</strong></p>
       </div>
       <ol id="welcomeRoute" class="welcome-route">
-        <li><strong>Private to you</strong><span>Your files, photos and videos stay on this device.<i class="more"> You can hide your home in the video too.</i></span></li>
+        <li><strong>Private to you</strong><span>Nothing you add is uploaded.<i class="more"> You can hide your home in the video too.</i></span></li>
         <li><strong>Your route, retraced</strong><span>A short video that draws your trip on the map, with your photos<i class="more">, the distance and the climb along the way</i>.</span></li>
         <li><strong>A recap of any trip</strong><span>One trip, a month or the whole year: how far you went<i class="more">, the cities and countries,</i> and how you got around.</span></li>
         <li><strong>For family and friends</strong><span>A PDF with Google Maps links<i class="more"> to follow</i>, or a trail file for hikes<i class="more">, treks and <b style="font-weight: inherit; white-space: nowrap">off-road</b> drives</i>.</span></li>
         <li><strong>Easy to share</strong><span>Tall for Instagram, WhatsApp and Snapchat, or wide for a bigger screen.</span></li>
       </ol>
-      <div class="welcome-go"><button id="btnWelcome" type="button" class="btn btn-primary">Begin</button><button type="button" class="btn welcome-watch" data-open-example><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1.1v9.8a.7.7 0 0 0 1.05.6l8.2-4.9a.7.7 0 0 0 0-1.2L2.05.5A.7.7 0 0 0 1 1.1z"/></svg>Watch an example</button><p class="welcome-hint">Forgot to track a trip? Google Timeline may have it. No app, no account.</p></div>
+      <div class="welcome-go"><button id="btnWelcome" type="button" class="btn btn-primary">Begin</button><button type="button" class="btn welcome-watch" data-open-example><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1.1v9.8a.7.7 0 0 0 1.05.6l8.2-4.9a.7.7 0 0 0 0-1.2L2.05.5A.7.7 0 0 0 1 1.1z"/></svg>Watch an example</button><p class="welcome-hint">Forgot to track a trip? Google Timeline may have it.</p></div>
     </div>
   </div>
   <script>
@@ -1204,6 +1284,41 @@
           <button id="btnVideoRoute" type="button" class="seg-btn active" title="Your trips on the map">Route</button>
           <button id="btnVideoReview" type="button" class="seg-btn" title="One trip or the whole year in one video">Recap</button>
         </div>
+        <span class="lang-pick" data-no-tr>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/></svg>
+          <select id="langSelect" aria-label="Language" title="Language" autocomplete="off">
+            <option value="en" lang="en">English</option>
+            <optgroup label="India">
+              <option value="hi" lang="hi">हिन्दी</option>
+              <option value="bn" lang="bn">বাংলা</option>
+              <option value="mr" lang="mr">मराठी</option>
+              <option value="te" lang="te">తెలుగు</option>
+              <option value="ta" lang="ta">தமிழ்</option>
+              <option value="gu" lang="gu">ગુજરાતી</option>
+              <option value="ur" lang="ur">اردو</option>
+              <option value="kn" lang="kn">ಕನ್ನಡ</option>
+              <option value="or" lang="or">ଓଡ଼ିଆ</option>
+              <option value="ml" lang="ml">മലയാളം</option>
+              <option value="pa" lang="pa">ਪੰਜਾਬੀ</option>
+            </optgroup>
+            <optgroup label="World">
+              <option value="ar" lang="ar">العربية</option>
+              <option value="id" lang="id">Bahasa Indonesia</option>
+              <option value="de" lang="de">Deutsch</option>
+              <option value="es" lang="es">Español</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="it" lang="it">Italiano</option>
+              <option value="pt" lang="pt">Português</option>
+              <option value="ru" lang="ru">Русский</option>
+              <option value="vi" lang="vi">Tiếng Việt</option>
+              <option value="tr" lang="tr">Türkçe</option>
+              <option value="th" lang="th">ไทย</option>
+              <option value="ko" lang="ko">한국어</option>
+              <option value="ja" lang="ja">日本語</option>
+              <option value="zh" lang="zh-Hans">简体中文</option>
+            </optgroup>
+          </select>
+        </span>
         <button id="btnTheme" type="button" class="icon-btn" title="Switch to light" aria-label="Switch to light">
           <svg class="ico-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
           <svg class="ico-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
@@ -1218,7 +1333,8 @@
           <p id="uploadTitleText" class="upload-title">What do you have?</p>
           <p class="upload-hint">Pick one to start. Your files stay on this device.</p>
         </div>
-        <button id="btnKeepTrip" type="button" class="btn btn-sm">Keep this trip</button>
+        <button type="button" class="btn btn-sm" data-open-shelf hidden>My trips</button>
+        <button id="btnKeepTrip" type="button" class="btn btn-sm">Back to my video</button>
         <div class="start-cards">
           <button type="button" class="start-card" data-open-trip>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><path d="M6 7.5v9M12 5h8M12 19h8"/></svg>
@@ -1238,6 +1354,7 @@
         </div>
         <div class="start-foot">
           <button type="button" class="link-btn" data-open-guide>How to get my Google Timeline</button>
+          <button type="button" class="link-btn" data-install hidden>Add to Home Screen</button>
           <details class="fold start-more">
             <summary>More ways to start</summary>
             <div class="controls-row">
@@ -1254,6 +1371,7 @@
       <div class="upload-slim">
         <span id="uploadSlimText" class="tabular" style="font-size:12.5px;font-weight:600;"></span>
         <span class="upload-actions">
+          <button id="btnSaveTrip" type="button" class="btn btn-sm">Save trip</button>
           <button id="btnEditTrip" type="button" class="btn btn-sm">Edit stops</button>
           <button type="button" class="btn btn-sm" data-open-photos>Add Photos</button>
           <button id="btnChangeFile" type="button" class="btn btn-sm">New trip</button>
@@ -1324,6 +1442,48 @@
       </div>
       <p id="tripStatus" role="status" style="margin:10px 0 0;color:var(--text);"></p>
       <p style="margin:10px 0 0;">To find places and roads, the names in this list, and where those places are, can be sent to free OpenStreetMap search and routing services.</p>
+    </dialog>
+
+    <!-- One page to print -->
+    <dialog id="posterDialog" class="guide" aria-labelledby="posterHeading">
+      <div class="guide-head">
+        <h2 id="posterHeading">Poster to print</h2>
+        <button id="btnPosterClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <p>One A4 page with your route, dates and distance, in the style, title and name you chose.</p>
+      <img id="posterView" alt="Your poster" />
+      <p id="posterStatus" role="status" style="color:var(--text);"></p>
+      <div class="controls-row">
+        <button id="btnPosterPdf" type="button" class="btn btn-primary" disabled>Save PDF to print</button>
+        <button id="btnPosterJpg" type="button" class="btn" disabled>Save as a picture</button>
+        <button id="btnPosterShare" type="button" class="btn" hidden>Share</button>
+      </div>
+    </dialog>
+
+    <!-- iPhone and other browsers that add a page to the Home Screen from their own menu -->
+    <dialog id="installDialog" class="guide" aria-labelledby="installHeading">
+      <div class="guide-head">
+        <h2 id="installHeading">Add RoveLog to your Home Screen</h2>
+        <button id="btnInstallClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <p>It then opens full screen from its own icon, like an app. There is nothing to download from a store.</p>
+      <ol>
+        <li>Tap the <strong>Share</strong> button of your browser.</li>
+        <li>Choose <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong>.</li>
+      </ol>
+    </dialog>
+
+    <!-- Trips kept on this device -->
+    <dialog id="shelfDialog" class="guide" aria-labelledby="shelfHeading">
+      <div class="guide-head">
+        <h2 id="shelfHeading">My trips</h2>
+        <button id="btnShelfClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <p id="shelfNone">No saved trips yet.</p>
+      <div id="shelfList" class="shelf-list"></div>
+      <p id="shelfStatus" role="status" style="color:var(--text);"></p>
+      <p>These trips are kept in this browser, on this device, and are never uploaded. They go away if you clear your browser's data. Safari may also clear them after a week without a visit, unless RoveLog is on your Home Screen. On a shared device, delete what others should not see.</p>
     </dialog>
 
     <!-- Photos on the route -->
@@ -1406,6 +1566,7 @@
         <button id="btnPrivacyClose" type="button" class="btn btn-sm">Close</button>
       </div>
       <p><strong>Your files, photos and finished videos are never uploaded.</strong> They are read and made in this browser. There are no accounts, ads or visitor tracking in RoveLog.</p>
+      <p><strong>My trips</strong> are kept in this browser, on this device. Typed trips are kept as soon as you make them, and travel files only when you press “Save trip”. You can delete each one in My trips. Your own song is only used on this device and is not kept.</p>
       <p>Some things do come from other services. Like any website, they can see your internet address (IP), and:</p>
       <ul>
         <li><strong>Maps</strong> (OpenStreetMap) and <strong>heights</strong> (open terrain tiles on Amazon): which map squares are loaded, so roughly the areas you travelled in.</li>
@@ -1478,7 +1639,7 @@
             <label id="recapPick" class="recap-pick" hidden>Recap of <select id="recapSelect" class="field-select"></select></label>
           </div>
           <div class="canvas-stage">
-            <canvas id="mapCanvas"></canvas>
+            <canvas id="mapCanvas" dir="ltr"></canvas>
             <span class="sample-tag">Sample trip</span>
             <div id="mapZoom" class="map-zoom" role="group" aria-label="Map zoom">
               <button id="btnZoomIn" type="button" title="Zoom in (or pinch, or Ctrl + scroll)" aria-label="Zoom in">+</button>
@@ -1509,6 +1670,46 @@
             </div>
 
             <div>
+              <div class="row-head"><span>Style</span><button id="btnSurprise" type="button" class="btn btn-sm" title="Picks a style, a length, a camera and music for you">Surprise me</button></div>
+              <div class="looks" role="group" aria-label="Video style">
+                <button type="button" class="look active" data-style="classic" aria-pressed="true"><svg viewBox="0 0 64 36" aria-hidden="true"><path fill="#0f1b2d" d="M0 0h64v36H0z"/><path fill="#0d281c" d="M0 22q16-8 30 2t34-2v14H0z"/><path class="way" stroke="#38bdf8" d="M8 27C20 8 34 32 56 9"/></svg>Classic</button>
+                <button type="button" class="look" data-style="vintage" aria-pressed="false"><svg viewBox="0 0 64 36" aria-hidden="true"><path fill="#e7d3a8" d="M0 0h64v36H0z"/><path fill="#96b2a8" d="M0 24q16-8 30 2t34-4v14H0z"/><path fill="none" stroke="#7a4a22" d="M2.500 2.500h59v31h-59z"/><path class="way" stroke="#a33b20" d="M8 27C20 8 34 32 56 9"/></svg>Vintage map</button>
+                <button type="button" class="look" data-style="neon" aria-pressed="false"><svg viewBox="0 0 64 36" aria-hidden="true"><path fill="#140b27" d="M0 0h64v36H0z"/><path fill="#050828" d="M0 24q16-8 30 2t34-4v14H0z"/><path class="way" stroke="#ff2fd0" stroke-opacity=".4" style="stroke-width:7" d="M8 27C20 8 34 32 56 9"/><path class="way" stroke="#a5fbff" d="M8 27C20 8 34 32 56 9"/></svg>Night neon</button>
+                <button type="button" class="look" data-style="minimal" aria-pressed="false"><svg viewBox="0 0 64 36" aria-hidden="true"><path fill="#f4f4f5" d="M0 0h64v36H0z"/><path fill="#d9e0e6" d="M0 24q16-8 30 2t34-4v14H0z"/><path class="way" stroke="#e4572e" d="M8 27C20 8 34 32 56 9"/></svg>Minimal</button>
+              </div>
+            </div>
+
+            <div class="title-fields">
+              <label class="pdf-field">Your title <input id="ownTitle" type="text" class="field-input" maxlength="60" autocomplete="off" placeholder="Our Ladakh ride" /></label>
+              <label class="pdf-field">Made by <input id="madeBy" type="text" class="field-input" maxlength="40" autocomplete="off" placeholder="Your names (optional)" /></label>
+            </div>
+            <p id="surpriseNote" class="upload-hint" role="status"></p>
+
+            <div class="music-box">
+              <div class="music-row">
+                <label class="pdf-field">Music
+                  <select id="musicSelect" class="field-select">
+                    <option value="" selected>No music</option>
+                    <option value="road">Open road (bright)</option>
+                    <option value="golden">Golden hour (calm)</option>
+                    <option value="night">Night drive (electronic)</option>
+                    <option value="rain">Monsoon (flute and drums)</option>
+                    <option value="own">My own song</option>
+                  </select>
+                </label>
+                <button id="btnSound" type="button" class="btn" hidden>Mute</button>
+              </div>
+              <div id="songRow" class="music-row" hidden>
+                <div class="file-btn-wrap">
+                  <button type="button" class="btn" tabindex="-1">Choose a song</button>
+                  <input id="songInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" aria-label="Choose a song from this device" title="MP3, M4A, WAV and others" />
+                </div>
+                <label class="pdf-field">Start at second <input id="songStart" type="number" class="field-input" min="0" step="1" value="0" inputmode="numeric" /></label>
+              </div>
+              <p id="musicNote" class="upload-hint" role="status"></p>
+            </div>
+
+            <div>
               <div class="scrubber-meta tabular">
                 <span>Video length</span>
                 <strong id="durValLbl" style="color:var(--accent-2);">36s</strong>
@@ -1527,7 +1728,10 @@
               <button id="btnCancelExport" type="button" class="btn btn-sm" style="display:none;">Cancel</button>
             </div>
 
-            <button id="btnRoutePdf" type="button" class="btn">Get PDF or trail file</button>
+            <div class="two-btns">
+              <button id="btnRoutePdf" type="button" class="btn">Get PDF or trail file</button>
+              <button id="btnPoster" type="button" class="btn">Poster to print</button>
+            </div>
 
             <details class="fold">
               <summary>More video options</summary>
@@ -1778,8 +1982,8 @@
         <text x="261" y="388" text-anchor="middle" font-size="38" font-weight="600" letter-spacing="10">ROVELOG</text>
       </svg>
       Built by Surya Dagar <svg class="flag" viewBox="0 0 30 20" role="img" aria-label="India"><path fill="#ff671f" d="M0 0h30v6.67H0z"/><path fill="#fff" d="M0 6.67h30v6.66H0z"/><path fill="#046a38" d="M0 13.33h30V20H0z"/><g fill="none" stroke="#06038d"><circle cx="15" cy="10" r="2.7" stroke-width=".55"/><circle cx="15" cy="10" r="1.35" stroke-width="2.7" stroke-dasharray=".1 .2534"/></g></svg>
-      <div style="font-size:12px;font-weight:600;margin-top:6px;">Your files stay on your device</div>
-      <div style="margin-top:6px;"><button id="btnPrivacy" type="button" class="btn btn-sm">What leaves your device</button></div>
+      <div style="font-size:13.5px;font-weight:700;margin-top:8px;">Free. No account. Your files stay with you.</div>
+      <div style="margin-top:6px;"><button id="btnPrivacy" type="button" class="btn btn-sm">What leaves your device</button> <button type="button" class="btn btn-sm" data-install hidden>Add to Home Screen</button></div>
       <div class="footer-links">
         <a href="https://github.com/SuryaDagar/rovelog/issues/new?title=Problem%3A%20&amp;body=What%20happened%3F%0A%0A%0AWhat%20did%20you%20expect%3F%0A%0A%0AWhich%20phone%20or%20computer%2C%20and%20which%20browser%3F%0A%0A%0A%28This%20page%20is%20public.%20Please%20do%20not%20attach%20your%20Timeline%20file%2C%20or%20pictures%20that%20show%20your%20home.%29" target="_blank" rel="noopener">Report issue</a>
         <a href="https://github.com/SuryaDagar/rovelog" target="_blank" rel="noopener">See the code on GitHub</a>
@@ -2134,8 +2338,104 @@
       units: 'km',
       source: 'sample', // sample, file, typed, photos or empty
       review: false,
-      photoShow: []
+      photoShow: [],
+      style: 'classic', // a key of STYLES
+      ownTitle: '',     // instead of the title made from the route
+      madeBy: '',
+      music: '',        // '', a key of TRACKS, or 'own'
+      song: null        // the visitor's own: { name, buffer, start, beat }
     };
+
+    /* VIDEO STYLES. Each sets the map's colours (paint), the route line, the lettering and the photo frames together.
+       Classic follows the page's dark or light theme; the others look the same in both.
+       paint: stops = [brightness on the original map, red, green, blue], then the colours of its natural cover. */
+    const PAINTS = {
+      classic: {
+        base: [[0, 226, 236, 248], [90, 176, 192, 214], [140, 112, 126, 152], [185, 62, 70, 90], [215, 32, 46, 66], [238, 15, 27, 45], [248, 16, 28, 47], [255, 24, 39, 60]],
+        detail: [[0, 255, 255, 255], [90, 206, 220, 238], [140, 128, 146, 172], [185, 66, 78, 96], [208, 44, 53, 67], [223, 28, 41, 60], [240, 15, 27, 45], [250, 42, 57, 80], [255, 74, 93, 120]],
+        road: [0.45, 1], green: [13, 40, 28, 3, 30, 10], water: [7, 14, 26], sand: [42, 38, 18], way: [112, 134, 160]
+      },
+      vintage: {
+        base: [[0, 66, 40, 20], [90, 106, 72, 42], [140, 146, 110, 74], [185, 184, 150, 106], [215, 210, 182, 136], [238, 231, 211, 168], [248, 237, 219, 180], [255, 246, 233, 201]],
+        detail: [[0, 58, 34, 16], [90, 96, 64, 36], [140, 142, 106, 70], [185, 186, 154, 110], [208, 206, 178, 134], [223, 221, 197, 153], [240, 233, 214, 172], [250, 242, 227, 192], [255, 251, 242, 217]],
+        road: [0.7, 1], green: [196, 192, 130, -20, -12, -26], water: [150, 178, 168], sand: [229, 200, 138], way: [190, 124, 70]
+      },
+      neon: {
+        base: [[0, 246, 220, 255], [90, 200, 156, 232], [140, 124, 88, 168], [185, 72, 46, 110], [215, 42, 25, 70], [238, 20, 11, 39], [248, 21, 12, 42], [255, 32, 19, 60]],
+        detail: [[0, 255, 240, 255], [90, 216, 176, 244], [140, 138, 98, 184], [185, 82, 52, 124], [208, 50, 30, 82], [223, 34, 19, 60], [240, 20, 11, 39], [250, 54, 30, 92], [255, 98, 54, 150]],
+        road: [0.5, 1], green: [14, 28, 52, 0, 14, 12], water: [5, 8, 40], sand: [46, 20, 54], way: [186, 58, 170]
+      },
+      minimal: {
+        base: [[0, 116, 120, 128], [90, 146, 150, 157], [140, 176, 179, 185], [185, 205, 207, 212], [215, 226, 228, 231], [238, 244, 244, 245], [248, 247, 247, 248], [255, 253, 253, 253]],
+        detail: [[0, 104, 108, 116], [90, 138, 142, 149], [140, 172, 175, 181], [185, 206, 208, 213], [208, 222, 224, 227], [223, 233, 234, 236], [240, 243, 243, 244], [250, 251, 251, 251], [255, 255, 255, 255]],
+        road: [0.8, 0.8], green: [234, 238, 233, -6, -2, -6], water: [217, 224, 230], sand: [243, 242, 238], way: [221, 223, 228]
+      }
+    };
+    /* panelA, edgeA and lineW: the label at the top, the names of cities, the summary card */
+    const CLASSIC = {
+      dark: {
+        dark: true, ink: '#ffffff', brand: '#ffffff', accent: '#38bdf8', fill: '#0ea5e9', dot: '#0ea5e9', tint: '14, 165, 233', tintA: [0.26, 0.28], core: '#5ccbfb',
+        veil: '7, 13, 24', top: [0.78, 0.30], bot: [0.42, 0.86], outro: [0.62, 0.58], panel: '7, 13, 24', panelA: [0.78, 0.82, 0.86], edge: '255, 255, 255', edgeA: [0.20, 0.24, 0.20],
+        bar: 'rgba(255, 255, 255, 0.22)', bar2: 'rgba(255, 255, 255, 0.16)'
+      },
+      light: {
+        ink: '#06152a', brand: '#0272ab', accent: '#0272ab', fill: '#0ea5e9', dot: '#0ea5e9', tint: '14, 165, 233', tintA: [0.20, 0.20], core: '#0284c7',
+        veil: '250, 246, 236', top: [0.80, 0.32], bot: [0.42, 0.84], outro: [0.60, 0.58], panel: '255, 251, 241', panelA: [0.84, 0.86, 0.88], edge: '2, 132, 199', edgeA: [0.32, 0.38, 0.28], inner: true,
+        bar: 'rgba(15, 23, 42, 0.12)', bar2: 'rgba(15, 23, 42, 0.10)'
+      }
+    };
+    const PHOTO_FRAME = { paper: '#fffdf8', ink: '#06152a', round: 9, edge: 6, foot: 23 };
+    const STYLES = {
+      classic: { name: 'Classic' },
+      vintage: {
+        name: 'Vintage map', font: 'Georgia, "Noto Serif", "Times New Roman", serif',
+        look: {
+          ink: '#3b2413', brand: '#7a3b1d', accent: '#a33b20', fill: '#a33b20', dot: '#a33b20', tint: '150, 84, 38', tintA: [0.16, 0.16], line: '#a33b20', core: '#8c2f18', glow: 0.7,
+          veil: '240, 224, 190', top: [0.84, 0.36], bot: [0.46, 0.88], outro: [0.66, 0.62], panel: '248, 237, 210', panelA: [0.90, 0.92, 0.93], edge: '122, 74, 34', edgeA: [0.55, 0.55, 0.60],
+          bar: 'rgba(96, 58, 24, 0.20)', bar2: 'rgba(96, 58, 24, 0.16)', sea: '#96b2a8', cover: '#c6c088', credit: 'rgba(59, 36, 19, 0.85)', shade: '92, 54, 18', shadeA: 0.40, border: true,
+          photo: { paper: '#f6e9cd', ink: '#3b2413', round: 1.5, edge: 10, foot: 26, line: 'rgba(122, 74, 34, 0.55)' }
+        },
+        recap: { ink: '#fbf0d6', soft: 'rgba(251, 240, 214, 0.88)', many: ['#e9b44c', '#9fc4b4', '#d98b5f', '#c9c27a', '#e4572e', '#f0dcae'],
+          slides: [['#3c2413', '#80532b', '226, 180, 110', '120, 70, 30', '#f0c987', '#fff4d6'], ['#2f3a2a', '#66734a', '214, 206, 140', '80, 90, 50', '#e9dca0', '#ffffff'], ['#4a1f14', '#96472c', '240, 170, 110', '140, 60, 30', '#ffcf9e', '#fff4d6'], ['#22383a', '#4f7470', '190, 214, 196', '50, 90, 90', '#cfe3d2', '#f6e3b0']] }
+      },
+      neon: {
+        name: 'Night neon', caps: true,
+        look: {
+          dark: true, ink: '#ffffff', brand: '#ff8fe8', accent: '#ff4fd8', fill: '#22e6ff', dot: '#22e6ff', tint: '255, 79, 216', tintA: [0.22, 0.24], line: '#ff2fd0', core: '#a5fbff', glow: 2,
+          veil: '14, 6, 30', top: [0.80, 0.32], bot: [0.46, 0.88], outro: [0.66, 0.60], panel: '18, 8, 38', panelA: [0.80, 0.84, 0.86], edge: '255, 79, 216', edgeA: [0.60, 0.55, 0.60], lit: 'rgba(255, 79, 216, 0.85)',
+          bar: 'rgba(255, 255, 255, 0.20)', bar2: 'rgba(255, 255, 255, 0.16)', sea: '#050828', cover: '#0e2a3c', credit: 'rgba(232, 206, 255, 0.85)', shade: '6, 0, 20', shadeA: 0.55,
+          photo: { paper: '#150a2b', ink: '#ffffff', round: 4, edge: 4, foot: 23, line: '#ff4fd8', lit: true }
+        },
+        recap: { ink: '#ffffff', soft: 'rgba(245, 226, 255, 0.90)', many: ['#ff4fd8', '#22e6ff', '#b388ff', '#ffe45c', '#5cffb1', '#ff8a5c'],
+          slides: [['#1a0638', '#5b1a86', '255, 90, 220', '60, 60, 240', '#ff7ae5', '#8ff6ff'], ['#06123a', '#153a8c', '60, 230, 255', '130, 50, 220', '#7df4ff', '#ff9bec'], ['#2c0534', '#8a1670', '255, 130, 200', '70, 30, 180', '#ffb0ee', '#8ff6ff'], ['#0d0826', '#2c1a68', '150, 110, 255', '20, 140, 220', '#c6a6ff', '#7df4ff']] }
+      },
+      minimal: {
+        name: 'Minimal', font: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+        look: {
+          ink: '#111318', brand: '#111318', accent: '#e4572e', fill: '#e4572e', dot: '#111318', tint: '17, 19, 24', tintA: [0.05, 0.06], line: '#e4572e', core: '#e4572e', glow: 0,
+          veil: '250, 250, 250', top: [0.90, 0.42], bot: [0.52, 0.94], outro: [0.72, 0.70], panel: '255, 255, 255', panelA: [0.94, 0.94, 0.96], edge: '17, 19, 24', edgeA: [0.10, 0.12, 0.10],
+          bar: 'rgba(17, 19, 24, 0.12)', bar2: 'rgba(17, 19, 24, 0.10)', sea: '#d9e0e6', cover: '', credit: 'rgba(17, 19, 24, 0.72)',
+          photo: { paper: '#ffffff', ink: '#111318', round: 2, edge: 3, foot: 23 }
+        },
+        recap: { ink: '#ffffff', soft: 'rgba(255, 255, 255, 0.82)', many: ['#ff7a52', '#d6d9df', '#9aa3b2', '#ffc2ad', '#f4f4f5', '#6f7a8c'],
+          slides: [['#121419', '#2b2f38', '120, 130, 150', '60, 66, 80', '#ff7a52', '#ffffff'], ['#1c1f26', '#3b414d', '140, 150, 170', '70, 78, 92', '#ffffff', '#ff9a7a']] }
+      }
+    };
+    /* MUSIC. Written for RoveLog and played by this page's own code (see composeMusic), so there is no recording to license.
+       root: the lowest note (MIDI number); chords: one for each bar, in half steps above it. */
+    const TRACKS = {
+      road: { name: 'Open road', bpm: 112, root: 50, chords: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]] },
+      golden: { name: 'Golden hour', bpm: 84, root: 53, chords: [[0, 4, 7, 11], [4, 7, 11, 14], [9, 12, 16, 19], [5, 9, 12, 16]] },
+      night: { name: 'Night drive', bpm: 100, root: 45, chords: [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]] },
+      rain: { name: 'Monsoon', bpm: 92, root: 49, chords: [[0, 7, 12]] }
+    };
+    /* The beat of the chosen music: { len, at } in seconds, or null */
+    const beatNow = () => (!state.music ? null : state.music === 'own' ? state.song && state.song.beat : { len: 60 / TRACKS[state.music].bpm, at: 0 });
+    /* The moment nearest to t that falls on a beat */
+    const onBeat = (t) => { const b = beatNow(); return b ? b.at + Math.round((t - b.at) / b.len) * b.len : t; };
+
+    const lookNow = () => STYLES[state.style].look || CLASSIC[state.mapMode];
+    const lineOf = (trip) => lookNow().line || trip.color;
 
     /* Distances are kept in km everywhere; these only turn them into text in the chosen unit */
     const KM_PER_MILE = 1.609344;
@@ -2311,9 +2611,8 @@
     // Same recolouring as bakeDarkTile, run off the main thread.
     // hd: doubles a tile's pixels and sharpens it. OpenStreetMap has no larger tiles to offer.
     const BAKE_WORKER_SRC = () => `
+      const PAINTS = ${JSON.stringify(PAINTS)};
       ${recolorNatural}
-      ${recolorDarkPixels}
-      ${recolorDetailPixels}
       ${sharpenPixels}
       const surfaces = {};
       function surface(n) {
@@ -2324,7 +2623,7 @@
         return surfaces[n];
       }
       onmessage = async (e) => {
-        const { key, bmp, hd, dark, detail } = e.data;
+        const { key, bmp, hd, paint, detail } = e.data;
         try {
           const n = hd ? ${TILE_SIZE * 2} : ${TILE_SIZE};
           const g = surface(n), enlarged = bmp.width < n;
@@ -2333,7 +2632,7 @@
           bmp.close();
           const id = g.getImageData(0, 0, n, n);
           if (enlarged) sharpenPixels(id.data, n, n);
-          if (dark) (detail ? recolorDetailPixels : recolorDarkPixels)(id.data);
+          if (paint) recolorNatural(id.data, PAINTS[paint], detail);
           const out = await createImageBitmap(id);
           postMessage({ key, out }, [out]);
         } catch (_) {
@@ -2341,9 +2640,11 @@
         }
       };`;
 
-    /* Dark map: navy land with its natural cover kept in colour - green forests and parks,
-       near-black water, ochre sand. Brightness follows a smooth curve (stops), so lettering stays clean. */
-    function recolorNatural(d, stops, road) {
+    /* The map in a style's colours, with its natural cover kept: in Classic navy land, green forests and parks,
+       near-black water, ochre sand. Brightness follows a smooth curve (stops), so lettering stays clean.
+       detail: street level, with buildings, blocks and streets set further apart. */
+    function recolorNatural(d, paint, detail) {
+      const stops = detail ? paint.detail : paint.base, road = paint.road[detail ? 1 : 0], [gr, gg, gb, hr, hg, hb] = paint.green, W = paint.water, S = paint.sand, Y = paint.way;
       const lut = new Uint8Array(768);
       for (let i = 0, k = 0; i < 256; i++) {
         while (i > stops[k + 1][0]) k++;
@@ -2362,23 +2663,15 @@
           const way = road * unit((warm - 24) / 60) * (1 - sand) * (1 - green);
           // Dense forest is darker on the original map; here it becomes the richer green
           const deep = unit((235 - lum) / 45);
-          R += (13 + 3 * deep - R) * green; G += (40 + 30 * deep - G) * green; B += (28 + 10 * deep - B) * green;
-          R += (7 - R) * water; G += (14 - G) * water; B += (26 - B) * water;
-          R += (42 - R) * sand; G += (38 - G) * sand; B += (18 - B) * sand;
-          R += (112 - R) * way; G += (134 - G) * way; B += (160 - B) * way;
+          R += (gr + hr * deep - R) * green; G += (gg + hg * deep - G) * green; B += (gb + hb * deep - B) * green;
+          R += (W[0] - R) * water; G += (W[1] - G) * water; B += (W[2] - B) * water;
+          R += (S[0] - R) * sand; G += (S[1] - G) * sand; B += (S[2] - B) * sand;
+          R += (Y[0] - R) * way; G += (Y[1] - G) * way; B += (Y[2] - B) * way;
         }
         d[i] = R; d[i + 1] = G; d[i + 2] = B;
       }
     }
-    function recolorDarkPixels(d) {
-      recolorNatural(d, [[0, 226, 236, 248], [90, 176, 192, 214], [140, 112, 126, 152], [185, 62, 70, 90], [215, 32, 46, 66], [238, 15, 27, 45], [248, 16, 28, 47], [255, 24, 39, 60]], 0.45);
-    }
-
     const DETAIL_Z = 11;
-    /* Same colours at street level, with buildings, blocks and streets set further apart. */
-    function recolorDetailPixels(d) {
-      recolorNatural(d, [[0, 255, 255, 255], [90, 206, 220, 238], [140, 128, 146, 172], [185, 66, 78, 96], [208, 44, 53, 67], [223, 28, 41, 60], [240, 15, 27, 45], [250, 42, 57, 80], [255, 74, 93, 120]], 1);
-    }
 
     /* Light unsharp mask, used after a tile is enlarged so street names stay crisp. */
     function sharpenPixels(d, w, h) {
@@ -2439,10 +2732,15 @@
         const job = this.workerJobs.get(key);
         if (!job) return;
         this.workerJobs.delete(key);
+        if (!job.light && job.style !== state.style) { // the style changed while this tile was being coloured
+          if (baked && baked.close) baked.close();
+          if (painted()) this.bake(key, job.img, false).then(job.resolve); else job.resolve();
+          return;
+        }
         if (job.light) { job.resolve(baked || job.img); return; }
         if (!this.darkCache.has(key)) this.setCached(this.darkCache, key, baked || this.bakeDarkTile(job.img, isDetail(key)));
         // The light copy is not needed in dark mode; dropping it halves tile memory
-        if (state.mapMode === 'dark') {
+        if (painted()) {
           this.drop(this.lightCache, key);
           if (job.img.close) job.img.close();
         }
@@ -2456,11 +2754,11 @@
         if (this.worker) {
           const running = this.workerJobs.get(key);
           if (running) return running.promise;
-          const job = { img };
+          const job = { img, style: state.style };
           job.promise = new Promise((resolve) => { job.resolve = resolve; });
           this.workerJobs.set(key, job);
           createImageBitmap(img).then((bmp) => {
-            if (this.worker) this.worker.postMessage({ key, bmp, hd: wantsHd(key), dark: true, detail: isDetail(key) }, [bmp]);
+            if (this.worker) this.worker.postMessage({ key, bmp, hd: wantsHd(key), paint: job.style, detail: isDetail(key) }, [bmp]);
             else this.finishJob(key, null);
           }).catch(() => this.finishJob(key, null));
           return job.promise;
@@ -2479,7 +2777,7 @@
         job.promise = new Promise((resolve) => { job.resolve = resolve; });
         this.workerJobs.set(id, job);
         createImageBitmap(img).then((bmp) => {
-          if (this.worker) this.worker.postMessage({ key: id, bmp, hd: true, dark: false }, [bmp]);
+          if (this.worker) this.worker.postMessage({ key: id, bmp, hd: true, paint: '' }, [bmp]);
           else this.finishJob(id, null);
         }).catch(() => this.finishJob(id, null));
         return job.promise;
@@ -2503,6 +2801,14 @@
         }
       }
 
+      /* A new style: every coloured tile is made again from the plain one */
+      restyle() {
+        for (const old of this.darkCache.values()) if (old.close) old.close();
+        this.darkCache.clear();
+        this.darkCache.units = 0;
+        this.clearQueue();
+      }
+
       /* Street tiles kept from other modes are plain size; By City loads its own sharper ones. */
       dropPlainDetail() {
         for (const cache of [this.darkCache, this.lightCache]) {
@@ -2520,10 +2826,10 @@
         try {
           const id = this.bakeCtx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
           const d = id.data;
-          (detail ? recolorDetailPixels : recolorDarkPixels)(d);
+          recolorNatural(d, PAINTS[state.style], detail);
           g.putImageData(id, 0, 0);
         } catch (_) {
-          g.fillStyle = '#0d192b';
+          g.fillStyle = lookNow().sea || '#0d192b';
           g.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
         }
         return c;
@@ -2696,10 +3002,10 @@
             return false;
           }
           this.failures.delete(item.key);
-          if (state.mapMode !== 'dark') img = await this.sharpenLight(item.key, img);
+          if (!painted()) img = await this.sharpenLight(item.key, img);
           this.setCached(this.lightCache, item.key, img);
         }
-        if (state.mapMode === 'dark' || item.isDark) {
+        if (painted() || item.isDark) {
           const immediate = immediateBake || state.exporting;
           const done = this.bake(item.key, img, immediate);
           if (immediate) await done;
@@ -2733,6 +3039,8 @@
       }
     }
 
+    /* Is the map shown in other colours than OpenStreetMap's own? Only the light Classic style keeps those. */
+    const painted = () => state.style !== 'classic' || state.mapMode === 'dark';
     const tileMgr = new OSMTileManager();
 
     /* =========================================================================
@@ -3329,6 +3637,9 @@
     }
 
     let loadRun = 0;
+    /* What the trip on screen was read from, and its place in My trips. keep: the next load is the same trip, changed. */
+    let lastLoad = null;
+    const shelf = { db: null, id: 0, keep: false, timer: 0 };
     /* A phone short of memory closes the page while it reads a very large file. The size noted here is still there
        after such an end, but not after a normal one, so the page can say what happened. */
     const markReading = (mb) => { try { if (mb >= 1) sessionStorage.setItem('rovelog.reading', String(Math.round(mb))); else sessionStorage.removeItem('rovelog.reading'); } catch (_) {} };
@@ -3366,6 +3677,8 @@
         return;
       }
       if (run !== loadRun) return;
+      if (shelf.keep) shelf.keep = false; else { shelf.id = 0; setOwnTitle(''); } // another trip: its own title, its own place in My trips
+      lastLoad = isSample ? null : { files, made };
 
       state.detectedOffsets = out.offCounts;
       let bestOffLbl = null, bestOffCnt = -1;
@@ -3398,13 +3711,14 @@
       if ($('pasteBox')) $('pasteBox').classList.remove('open');
       if (pWrap) pWrap.classList.remove('show');
       clearError();
-      if (out.problems.length) showError(`Some files were skipped. ${out.problems.slice(0, 3).join(' ')}`, true);
+      if (out.problems.length) showError(`Some files were skipped. ${out.problems.slice(0, 3).map((p) => tr(p)).join(' ')}`, true);
       if (isSample && cutShort) {
         showError(`The page closed while it was reading your ${cutShort} MB file. The phone most likely ran out of memory. Close other apps and tabs and try again, or send the file to a computer and open RoveLog there.`);
         cutShort = 0;
       }
 
       rebuildTimeline(true);
+      showSaved();
       if (!isSample) markReading(0);
     }
 
@@ -3683,7 +3997,7 @@
     const getTitleSec = () => Math.min(2.4, state.durationSec * 0.08);
 
     function getOutroStart() {
-      return Math.max(4, state.durationSec - getOutroSec());
+      return Math.max(4, onBeat(state.durationSec - getOutroSec()));
     }
 
     function updateOutroMarker() {
@@ -3703,15 +4017,32 @@
       const lead = getTitleSec() * 0.7, plan = planPhotos(trips, animDur - lead);
       state.photoShow = [];
       if (!trips.length) { state.schedule = []; return; }
+      // With music, arrivals and photos wait for the nearest beat; very short trips follow each other without waiting
+      const beat = beatNow(), steady = beat && trips.length * beat.len * 1.5 < animDur;
+      if (beat && plan.each) plan.each = Math.max(1, Math.floor(plan.each / beat.len + 0.01)) * beat.len;
 
       const weights = trips.map(t => Math.max(0.45, Math.sqrt(Math.max(1, t.distanceKm))));
       const totalW = weights.reduce((a, b) => a + b, 0), moving = animDur - lead - plan.list.length * plan.each;
       const sched = [];
-      let cursor = lead, next = 0;
+      let cursor = lead, next = 0, due = lead;
       for (let i = 0; i < trips.length; i++) {
-        const move = (weights[i] / totalW) * moving, sc = { trip: trips[i], start: cursor, end: cursor + move, holds: [], held: 0 };
+        let move = (weights[i] / totalW) * moving;
+        if (steady) {
+          let n = 0;
+          while (next + n < plan.list.length && plan.list[next + n].spot.idx === i) n++;
+          due += move + n * plan.each;
+          const snug = onBeat(due) - cursor - n * plan.each, plain = due - cursor - n * plan.each;
+          move = snug > 0.3 ? snug : Math.max(0.1, plain);
+        }
+        const sc = { trip: trips[i], start: cursor, end: cursor + move, holds: [], held: 0 };
         for (; next < plan.list.length && plan.list[next].spot.idx === i; next++) {
-          const photo = plan.list[next], p = timeAtPos(sc, photo.spot.pos), t0 = cursor + p * move + sc.held;
+          const photo = plan.list[next], before = sc.holds.length ? sc.holds[sc.holds.length - 1].p : 0;
+          let p = timeAtPos(sc, photo.spot.pos);
+          if (beat) {
+            const t = cursor + p * move + sc.held, shift = (onBeat(t) - t) / move;
+            if (Math.abs(shift) < 0.35) p = Math.max(before, Math.min(1, p + shift));
+          }
+          const t0 = cursor + p * move + sc.held;
           sc.holds.push({ p, sec: plan.each });
           state.photoShow.push({ photo, no: next, t0, t1: t0 + plan.each });
           sc.held += plan.each;
@@ -3722,6 +4053,7 @@
       }
       sched[sched.length - 1].end = outroStart;
       state.schedule = sched;
+      musicChanged();
     }
 
     function rebuildTimeline(resetDates) {
@@ -3970,7 +4302,7 @@
     const modeSign = (i) => `<svg class="mode-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${VEHICLES[i].d}"/>${VEHICLES[i].rings ? `<path class="rings" d="${VEHICLES[i].rings}"/>` : ''}</svg>`;
     /* The filters only show when there is something to choose between, or when one of them is in use */
     function tidyFilters() {
-      const box = $('pickCard'), years = state.years.length > 1, many = state.rawLegs.length > 12;
+      const box = $('pickCard'), years = state.years.length > 1, many = state.rawLegs.length > (state.source === 'file' ? 3 : 12);
       if (!box) return;
       box.hidden = !state.hasData || !(years || many || state.groupMode !== 'trips' || state.modeFilter !== 'all' || state.minDistKm > 0);
       $('yearSelect').parentElement.hidden = !years;
@@ -3978,6 +4310,7 @@
     }
     function renderDashboardDOM() {
       tidyFilters();
+      $('ownTitle').placeholder = state.trips.length ? getTitle().auto : 'Our Ladakh ride';
       const s = state.summary;
       if ($('kpiDist')) $('kpiDist').textContent = distText(s.totalKm);
       if ($('kpiLegs')) $('kpiLegs').textContent = count(s.legCount, 'leg');
@@ -4053,7 +4386,8 @@
     ========================================================================= */
     const canvas = $('mapCanvas');
     const ctx = canvas.getContext('2d', { alpha: false });
-    const FONT_FAM = getComputedStyle(document.body).fontFamily || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const BASE_FONT = getComputedStyle(document.body).fontFamily || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    let FONT_FAM = BASE_FONT; // the style's lettering
 
     let MAP_BUF_PREVIEW = 2048;
     let MAP_BUF_EXPORT = 2048;
@@ -4062,7 +4396,7 @@
     mapBuf.width = mapBuf.height = 1; // sized by prepare3D()
     const mapCtx = mapBuf.getContext('2d', { alpha: false });
 
-    const gradCache = { key: '', topGrad: null, botGrad: null, outroVeil: null };
+    const gradCache = { key: '', topGrad: null, botGrad: null, outroVeil: null, shade: null };
     const textWidthCache = new Map();
     /* The map is drawn text by text, so redraw (and re-measure) once Google Sans has arrived.
        Without a connection the system font simply stays. */
@@ -4099,49 +4433,19 @@
       return w;
     }
 
-    function ensureFrameGradients(W, H, dark) {
-      const key = `${W}x${H}|${dark ? 'd' : 'l'}`;
+    function ensureFrameGradients(W, H) {
+      const K = lookNow(), key = `${W}x${H}|${state.style}|${K.dark ? 'd' : 'l'}`;
       if (gradCache.key === key) return gradCache;
       gradCache.key = key;
-
-      const topH = H * 0.18;
-      const topGrad = ctx.createLinearGradient(0, 0, 0, topH);
-      if (dark) {
-        topGrad.addColorStop(0, 'rgba(7, 13, 24, 0.78)');
-        topGrad.addColorStop(0.55, 'rgba(7, 13, 24, 0.30)');
-        topGrad.addColorStop(1, 'rgba(7, 13, 24, 0)');
-      } else {
-        topGrad.addColorStop(0, 'rgba(250, 246, 236, 0.80)');
-        topGrad.addColorStop(0.55, 'rgba(250, 246, 236, 0.32)');
-        topGrad.addColorStop(1, 'rgba(250, 246, 236, 0)');
-      }
-      gradCache.topGrad = topGrad;
-
-      const botH = H * 0.22;
-      const botGrad = ctx.createLinearGradient(0, H - botH, 0, H);
-      if (dark) {
-        botGrad.addColorStop(0, 'rgba(7, 13, 24, 0)');
-        botGrad.addColorStop(0.5, 'rgba(7, 13, 24, 0.42)');
-        botGrad.addColorStop(1, 'rgba(7, 13, 24, 0.86)');
-      } else {
-        botGrad.addColorStop(0, 'rgba(250, 246, 236, 0)');
-        botGrad.addColorStop(0.5, 'rgba(250, 246, 236, 0.42)');
-        botGrad.addColorStop(1, 'rgba(250, 246, 236, 0.84)');
-      }
-      gradCache.botGrad = botGrad;
-
-      if (dark) {
-        const vGrad = ctx.createLinearGradient(0, 0, W, H);
-        vGrad.addColorStop(0, 'rgba(7, 13, 24, 0.62)');
-        vGrad.addColorStop(0.5, 'rgba(7, 13, 24, 0.58)');
-        vGrad.addColorStop(1, 'rgba(7, 13, 24, 0.62)');
-        gradCache.outroVeil = vGrad;
-      } else {
-        const vGrad = ctx.createLinearGradient(0, 0, W, H);
-        vGrad.addColorStop(0, 'rgba(250, 246, 236, 0.60)');
-        vGrad.addColorStop(0.5, 'rgba(250, 246, 236, 0.58)');
-        vGrad.addColorStop(1, 'rgba(250, 246, 236, 0.60)');
-        gradCache.outroVeil = vGrad;
+      const tone = (g, steps) => { for (const [at, a] of steps) g.addColorStop(at, `rgba(${K.veil}, ${a})`); return g; };
+      gradCache.topGrad = tone(ctx.createLinearGradient(0, 0, 0, H * 0.18), [[0, K.top[0]], [0.55, K.top[1]], [1, 0]]);
+      gradCache.botGrad = tone(ctx.createLinearGradient(0, H - H * 0.22, 0, H), [[0, 0], [0.5, K.bot[0]], [1, K.bot[1]]]);
+      gradCache.outroVeil = tone(ctx.createLinearGradient(0, 0, W, H), [[0, K.outro[0]], [0.5, K.outro[1]], [1, K.outro[0]]]);
+      gradCache.shade = null;
+      if (K.shade) { // edges that darken like an old print, or like a night
+        const g = gradCache.shade = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.hypot(W, H) * 0.56);
+        g.addColorStop(0, `rgba(${K.shade}, 0)`);
+        g.addColorStop(1, `rgba(${K.shade}, ${K.shadeA})`);
       }
       return gradCache;
     }
@@ -4315,8 +4619,7 @@
 
     function render3DGroundPlane(W, H) {
       const { tiltRad, tanAlpha } = get3DParams(W, H);
-      const dark = state.mapMode === 'dark';
-      const bgRgb = dark ? [7 / 255, 13 / 255, 24 / 255] : [250 / 255, 246 / 255, 236 / 255];
+      const bgRgb = lookNow().veil.split(',').map((v) => v / 255);
       let usedWebGL = false;
 
       if (gl && glReady && !gl.isContextLost()) {
@@ -4366,7 +4669,7 @@
       }
 
       if (!usedWebGL) {
-        ctx.fillStyle = dark ? '#0b1016' : '#faf6ec';
+        ctx.fillStyle = `rgb(${lookNow().veil})`;
         ctx.fillRect(0, 0, W, H);
         const strips = 120;
         const sh = H / strips;
@@ -4457,7 +4760,7 @@
       return Math.abs(zoom - lastZ) > 0.68 ? Math.round(zoom) : lastZ;
     }
     /* The recap uses the dark map in both themes */
-    const darkMap = () => state.mapMode === 'dark' || (state.review && state.hasData && state.schedule.length > 0);
+    const darkMap = () => painted() || (state.review && state.hasData && state.schedule.length > 0);
     const clampZ = (z) => Math.max(2, Math.min(16, z));
     /* By City shows tiles larger than one tile pixel per screen pixel, so street names are
        readable on dense screens and in video. In zoom levels; the same framing at any size. */
@@ -4468,8 +4771,9 @@
     const greenCover = {
       size: window.innerWidth <= 768 ? 2048 : 4096, canvas: null, ctx: null, theme: null,
       asked: new Set(), queue: [], active: 0, vis: [], waiters: [],
-      TINT: { dark: '#14462c', light: '#c4dfae' },
+      tint() { const K = STYLES[state.style].look; return K ? K.cover : darkMap() ? '#14462c' : '#c4dfae'; },
       want(W, H, cam, view3D, orbit) {
+        if (!this.tint()) return;
         listVisibleTiles(this.vis, W, H, cam, 5, view3D, orbit);
         if (this.vis.length > 600) return; // more than 300 tiles: too far out to be worth fetching
         for (let i = 0; i < this.vis.length; i += 2) {
@@ -4503,11 +4807,11 @@
           this.part = document.createElement('canvas');
           this.part.width = this.part.height = n;
           this.partCtx = this.part.getContext('2d', { willReadFrequently: true });
-          this.theme = darkMap() ? 'dark' : 'light';
+          this.theme = this.tint() || '#14462c';
         }
         this.partCtx.drawImage(img, 0, 0, n, n);
         const id = this.partCtx.getImageData(0, 0, n, n), d = id.data;
-        const rgb = parseInt(this.TINT[this.theme].slice(1), 16);
+        const rgb = parseInt(this.theme.slice(1), 16);
         for (let i = 0; i < d.length; i += 4) {
           const a = Math.max(0, Math.min(1, (Math.min(d[i + 1] - d[i], d[i + 1] - d[i + 2]) - 1) / 16));
           d[i] = rgb >> 16; d[i + 1] = (rgb >> 8) & 255; d[i + 2] = rgb & 255; d[i + 3] = a * 255;
@@ -4517,12 +4821,12 @@
         return true;
       },
       draw(targetCtx, W, H, cam) {
-        if (!this.canvas) return;
-        const dark = darkMap(), theme = dark ? 'dark' : 'light';
+        const theme = this.tint(), K = STYLES[state.style].look, dark = K ? K.dark : darkMap();
+        if (!this.canvas || !theme) return;
         if (this.theme !== theme) {
           this.theme = theme;
           this.ctx.globalCompositeOperation = 'source-in';
-          this.ctx.fillStyle = this.TINT[this.theme];
+          this.ctx.fillStyle = this.theme;
           this.ctx.fillRect(0, 0, this.size, this.size);
           this.ctx.globalCompositeOperation = 'source-over';
         }
@@ -4541,7 +4845,7 @@
     function drawOSMTilesTo(targetCtx, W, H, cam, view3D) {
       const dark = darkMap();
       targetCtx.setTransform(1, 0, 0, 1, 0, 0);
-      targetCtx.fillStyle = dark ? '#070e1a' : '#aad3df';
+      targetCtx.fillStyle = lookNow().sea || (dark ? '#070e1a' : '#aad3df');
       targetCtx.fillRect(0, 0, W, H);
 
       if (!view3D) state.lastTileZ = pickTileZ(cam.zoom - tileBoost(W, H), state.lastTileZ);
@@ -4648,10 +4952,11 @@
       for (let i = 1; i < count; i++) targetCtx.lineTo(_strokePtsX[i], _strokePtsY[i]);
 
       // Fine line in a soft glow: wide faint strokes under a narrow core (far cheaper than a blur)
-      targetCtx.strokeStyle = trip.color;
+      const K = lookNow(), color = lineOf(trip), glow = K.glow === undefined ? 1 : K.glow;
+      targetCtx.strokeStyle = color;
       if (isActive) {
-        for (const [width, strength] of [[11, 0.09], [7.4, 0.15], [4.4, 0.28]]) {
-          targetCtx.globalAlpha = alpha * strength;
+        for (const [width, strength] of glow ? [[11, 0.09], [7.4, 0.15], [4.4, 0.28]] : []) {
+          targetCtx.globalAlpha = Math.min(1, alpha * strength * glow);
           targetCtx.lineWidth = width * s;
           targetCtx.stroke();
         }
@@ -4660,9 +4965,9 @@
         targetCtx.lineWidth = 5 * s;
         targetCtx.stroke();
       }
-      targetCtx.strokeStyle = !isActive ? trip.color : state.mapMode === 'dark' ? '#5ccbfb' : '#0284c7';
+      targetCtx.strokeStyle = !isActive ? color : K.core;
       targetCtx.globalAlpha = alpha * (isActive ? 1 : 0.85);
-      targetCtx.lineWidth = (isActive ? 1.9 : 1.5) * s;
+      targetCtx.lineWidth = (isActive ? (glow ? 1.9 : 2.6) : 1.5) * s;
       targetCtx.stroke();
 
       if (isActive) {
@@ -4670,7 +4975,7 @@
         targetCtx.globalAlpha = 1;
         targetCtx.beginPath();
         targetCtx.arc(_strokePtsX[count - 1], _strokePtsY[count - 1], r, 0, Math.PI * 2);
-        targetCtx.fillStyle = trip.color;
+        targetCtx.fillStyle = color;
         targetCtx.fill();
         targetCtx.strokeStyle = '#ffffff';
         targetCtx.lineWidth = r * 0.42;
@@ -4779,7 +5084,7 @@
           if (m > 0 && j < t.n - 1 && Math.abs(x - px[m - 1]) + Math.abs(y - py[m - 1]) < minStep) continue;
           px[m] = x; py[m] = y; m++;
         }
-        const rgb = parseInt(t.color.slice(1), 16);
+        const rgb = parseInt(lineOf(t).slice(1), 16);
         for (let kind = 0; kind < 2; kind++) {
           for (let j = 1; j < m; j++) {
             const o = k * 7;
@@ -4888,6 +5193,7 @@
     }
 
     function draw3hCityGroundRings(targetCtx, seen3hKeys, cam, W, H, s) {
+      const K = lookNow();
       targetCtx.save();
       const scale = Math.pow(2, cam.zoom) * TILE_SIZE;
       const halfW = W * 0.5, halfH = H * 0.5;
@@ -4899,12 +5205,12 @@
         const py = (cm.my - cmy) * scale + halfH;
         if (px < -30 || px > W + 30 || py < -30 || py > H + 30) continue;
 
-        targetCtx.fillStyle = 'rgba(14, 165, 233, 0.16)';
+        targetCtx.fillStyle = `rgba(${K.tint}, 0.16)`;
         targetCtx.beginPath();
         targetCtx.arc(px, py, 6.4 * s, 0, Math.PI * 2);
         targetCtx.fill();
 
-        targetCtx.fillStyle = '#0ea5e9';
+        targetCtx.fillStyle = K.dot;
         targetCtx.beginPath();
         targetCtx.arc(px, py, 3.6 * s, 0, Math.PI * 2);
         targetCtx.fill();
@@ -4927,7 +5233,20 @@
       c.closePath();
     }
 
-    const GLASS_TINTS = ['14, 165, 233'];
+    /* A label or card in the style's own colours. kind: 0 the label at the top, 1 a city's name, 2 the summary */
+    function drawPanel(kind, x, y, w, h, r, s, g = ctx) {
+      const K = lookNow(), line = [1, 1.1, 1.3][kind] * s;
+      rRect(g, x, y, w, h, r);
+      g.fillStyle = `rgba(${K.panel}, ${K.panelA[kind]})`;
+      g.fill();
+      g.strokeStyle = `rgba(${K.edge}, ${K.edgeA[kind]})`;
+      g.lineWidth = line;
+      if (K.lit) { g.save(); g.shadowColor = K.lit; g.shadowBlur = 9 * s; g.stroke(); g.restore(); } else g.stroke();
+      if (!kind || kind === 2) {
+        const second = K.inner ? 'rgba(255, 255, 255, 0.92)' : K.border && kind === 2 ? `rgba(${K.edge}, 0.45)` : '', gap = K.inner ? line : 4 * s;
+        if (second) { rRect(g, x + gap, y + gap, w - gap * 2, h - gap * 2, Math.max(0, r - gap)); g.strokeStyle = second; g.lineWidth = K.inner ? line : 0.8 * s; g.stroke(); }
+      }
+    }
     /* First place green, second cyan blue, then yellow through orange to red for the last */
     function rankColor(i, n) {
       if (i === 0) return '#22c55e';
@@ -4939,7 +5258,7 @@
 
     function draw3hCityLabels(seen3hKeys, cam, W, H, s, is3D, P, labelAlpha) {
       if (labelAlpha <= 0.01) return;
-      const dark = state.mapMode === 'dark';
+      const K = lookNow();
       _placedLabels.length = 0;
       const fontStr = `700 ${Math.round(11 * s)}px ${FONT_FAM}`;
       const scale = Math.pow(2, cam.zoom) * TILE_SIZE;
@@ -4984,23 +5303,8 @@
 
         const px = sx - tw * 0.5;
         const py = sy - th * 0.5 - 14 * s;
-        if (dark) {
-          ctx.fillStyle = 'rgba(7, 13, 24, 0.82)';
-          rRect(ctx, px, py, tw, th, 10.5 * s);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-          ctx.lineWidth = 1.1 * s;
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-        } else {
-          ctx.fillStyle = 'rgba(255, 251, 241, 0.86)';
-          rRect(ctx, px, py, tw, th, 10.5 * s);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(2, 132, 199, 0.38)';
-          ctx.lineWidth = 1.1 * s;
-          ctx.stroke();
-          ctx.fillStyle = '#06152a';
-        }
+        drawPanel(1, px, py, tw, th, 10.5 * s, s);
+        ctx.fillStyle = K.ink;
         ctx.fillText(lbl, sx, sy - 14 * s);
       }
       ctx.restore();
@@ -5213,8 +5517,8 @@
 
     function drawHUD(W, H, s, activeTrip, activeTs, activeModeIdx, liveKm, liveGain, seen3hCount, landCount, tSec, hudAlpha, driftPx) {
       if (hudAlpha <= 0.01) return;
-      const dark = state.mapMode === 'dark';
-      const grads = ensureFrameGradients(W, H, dark);
+      const K = lookNow();
+      const grads = ensureFrameGradients(W, H);
 
       ctx.save();
       ctx.globalAlpha = hudAlpha;
@@ -5228,7 +5532,7 @@
       const topOff = -driftPx * s;
       ctx.textAlign = 'center';
       ctx.font = `800 ${10.5 * s}px ${FONT_FAM}`;
-      ctx.fillStyle = dark ? '#ffffff' : '#0272ab';
+      ctx.fillStyle = K.brand;
       const yrLbl = state.selectedYear === 'all' && state.source === 'file' ? 'ALL YEARS' : yearText();
       ctx.fillText(`ROVELOG · ${yrLbl}`, W * 0.5, 25 * s + topOff);
 
@@ -5245,49 +5549,32 @@
       const pillX = (W - pillW) * 0.5;
       const pillY = 34 * s + topOff;
 
-      rRect(ctx, pillX, pillY, pillW, pillH, 14 * s);
-      if (dark) {
-        ctx.fillStyle = 'rgba(7, 13, 24, 0.78)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
-        ctx.lineWidth = 1 * s;
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = 'rgba(255, 251, 241, 0.84)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(2, 132, 199, 0.32)';
-        ctx.lineWidth = 1.1 * s;
-        ctx.stroke();
-        rRect(ctx, pillX + 1.1 * s, pillY + 1.1 * s, pillW - 2.2 * s, pillH - 2.2 * s, 13 * s);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.lineWidth = 1.1 * s;
-        ctx.stroke();
-      }
+      drawPanel(0, pillX, pillY, pillW, pillH, 14 * s, s);
 
-      ctx.fillStyle = activeTrip.color;
+      ctx.fillStyle = lineOf(activeTrip);
       ctx.beginPath();
       ctx.arc(pillX + 13 * s, pillY + pillH * 0.5, 4 * s, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+      ctx.fillStyle = K.ink;
       ctx.fillText(pillText, pillX + 23 * s, pillY + 18 * s, pillW - 30 * s);
 
       const botOff = driftPx * s;
       const live = inUnit(liveKm), numStr = live >= 100 ? numFmt.format(Math.round(live)) : live.toFixed(1);
       ctx.textAlign = 'left';
       ctx.font = `800 ${34 * s}px ${FONT_FAM}`;
-      ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+      ctx.fillStyle = K.ink;
       const bx = 20 * s, by = H - 46 * s + botOff;
       ctx.fillText(numStr, bx, by);
       const nw = ctx.measureText(numStr).width;
       ctx.font = `700 ${16 * s}px ${FONT_FAM}`;
-      ctx.fillStyle = dark ? '#38bdf8' : '#0272ab';
+      ctx.fillStyle = K.accent;
       ctx.fillText(` ${state.units}`, bx + nw, by - 2 * s);
       if (hasClimb()) {
         ctx.textAlign = 'right';
         ctx.font = `800 ${16 * s}px ${FONT_FAM}`;
-        ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+        ctx.fillStyle = K.ink;
         ctx.fillText(`▲ ${heightText(liveGain)}`, W - bx, by - 2 * s);
         ctx.font = `700 ${7.5 * s}px ${FONT_FAM}`;
         ctx.fillText('ELEVATION GAIN', W - bx, by - 19 * s);
@@ -5297,13 +5584,13 @@
       const outroStart = getOutroStart();
       const prog = Math.max(0, Math.min(1, tSec / Math.max(1, outroStart)));
       const barY = H - 32 * s + botOff, barW = W - 40 * s;
-      ctx.fillStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.12)';
+      ctx.fillStyle = K.bar;
       rRect(ctx, bx, barY, barW, 3.2 * s, 2 * s); ctx.fill();
-      ctx.fillStyle = activeTrip.color;
+      ctx.fillStyle = lineOf(activeTrip);
       rRect(ctx, bx, barY, Math.max(4 * s, barW * prog), 3.2 * s, 2 * s); ctx.fill();
 
       ctx.font = `700 ${9.5 * s}px ${FONT_FAM}`;
-      ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+      ctx.fillStyle = K.ink;
       const metaLeft = `${seen3hCount} ${seen3hCount === 1 ? 'CITY' : 'CITIES'} (3H+) · ${landCount} ${landCount === 1 ? 'COUNTRY' : 'COUNTRIES'} · ${activeTrip.title.toUpperCase()}`;
       ctx.fillText(metaLeft, bx, H - 14 * s + botOff, W - 40 * s);
       ctx.restore();
@@ -5381,9 +5668,10 @@
         const file = state.pts;
         let hold = 2; // nothing to draw yet: look again at once
         const themed = state.mapMode, stale = () => state.mapMode !== themed;
-        if (backdrop.scenes.length && !document.hidden && !state.exporting && !(backdrop.rest && backdrop.shown)) {
+        // The page itself stays navy or cream, so it only gets new pictures in the Classic style
+        if (backdrop.scenes.length && state.style === 'classic' && !document.hidden && !state.exporting && !(backdrop.rest && backdrop.shown)) {
           const cv = layers[0].classList.contains('on') ? layers[1] : layers[0];
-          const ok = await drawBackdrop(cv, backdrop.scenes[backdrop.next % backdrop.scenes.length], themed === 'dark', stale);
+          const ok = await drawBackdrop(cv, backdrop.scenes[backdrop.next % backdrop.scenes.length], themed === 'dark', () => stale() || state.style !== 'classic');
           hold = ok ? 140 : 15; // some tiles did not arrive: try the same picture again soon
           if (ok) {
             backdrop.next++;
@@ -5400,8 +5688,9 @@
       }
     }
 
-    /* RoveLog logo, r = half its height. Same colours as the page logo in each theme */
+    /* RoveLog logo, r = half its height. Same colours as the page logo in each theme, or a style's { ink, accent } */
     function drawLogoEmblem(cx, cy, r, dark, g = ctx) {
+      const own = typeof dark === 'object' ? dark : { ink: dark ? '#ffffff' : '#06152a', accent: dark ? '#38bdf8' : '#0272ab' };
       const k = r / 99;
       g.save();
       g.translate(cx, cy);
@@ -5409,10 +5698,10 @@
       g.translate(-254, -225);
       g.lineCap = g.lineJoin = 'round';
       g.lineWidth = 16;
-      g.strokeStyle = dark ? '#ffffff' : '#06152a';
+      g.strokeStyle = own.ink;
       g.stroke(new Path2D('M198 284V152Q198 134 216 134H272A49 49 0 0 1 272 232H258Q244 232 254 242L296.6 289.2'));
       g.lineWidth = 12;
-      g.strokeStyle = dark ? '#38bdf8' : '#0272ab';
+      g.strokeStyle = own.accent;
       for (const x of [198, 310]) {
         g.beginPath();
         g.arc(x, 304, 14, 0, Math.PI * 2);
@@ -5421,15 +5710,16 @@
       g.restore();
     }
 
-    /* What the video is about: the chosen city or country, the one trip, or the countries. Then its dates. */
+    /* What the video is about: the visitor's own title, or the chosen city or country, the one trip, or the countries.
+       Then its dates, and who made it. auto: the title without the visitor's own words. */
     function getTitle() {
-      const legs = state.shownLegs, key = `${state.tzChoice}|${state.selectedCityKey}|${state.selectedCountry}`;
+      const legs = state.shownLegs, key = `${state.tzChoice}|${state.selectedCityKey}|${state.selectedCountry}|${state.ownTitle}|${state.madeBy}|${lang}`;
       if (titleCache && titleCache.legs === legs && titleCache.trips === state.trips && titleCache.key === key) return titleCache;
       const T = state.trips, lands = Array.from(new Set(T.flatMap((t) => t.countries))).filter((c) => c !== 'International'); // in the order they were reached
       const city = state.groupMode === 'city' && state.cityMetaMap.get(state.selectedCityKey);
       const place = city ? city.city : state.groupMode === 'country' && state.selectedCountry ? state.selectedCountry
-        : T.length === 1 && !/\d{4}$/.test(T[0].title) ? T[0].title.replace(' → ', ' to ')
-        : lands.length > 3 ? `${lands.length} countries` : lands.length > 1 ? `${lands.slice(0, -1).join(', ')} and ${lands[lands.length - 1]}`
+        : T.length === 1 && !/\d{4}$/.test(T[0].title) ? (lang === 'en' ? T[0].title.replace(' → ', ' to ') : T[0].title)
+        : lands.length > 3 ? `${lands.length} countries` : lands.length > 1 ? `${lands.slice(0, -1).join(', ')}${tr(' and ')}${lands[lands.length - 1]}`
         : lands[0] || T[0].title;
       let dates = '';
       if (!state.untimed && T.length) {
@@ -5437,16 +5727,20 @@
         const [from, y1] = a.split(', '), [to, y2] = b.split(', ');
         dates = a === b ? a : y1 && y1 === y2 ? `${from} – ${to}, ${y2}` : `${a} – ${b}`;
       }
-      return (titleCache = { legs, trips: state.trips, key, place, dates });
+      return (titleCache = { legs, trips: state.trips, key, place: state.ownTitle || place, auto: place, dates, by: state.madeBy ? `by ${state.madeBy}` : '' });
     }
     let titleCache = null;
     function drawOpening(W, H, s, tSec, shown) {
-      const dark = state.mapMode === 'dark', ink = dark ? '#ffffff' : '#06152a', { place, dates } = getTitle(), wide = W > H;
-      const maxW = W - (wide ? 120 : 48) * s, words = place.split(' ');
+      const K = lookNow(), ink = K.ink, { place: title, dates, by } = getTitle(), wide = W > H, place = STYLES[state.style].caps ? title.toUpperCase() : title;
+      const maxW = W - (wide ? 120 : 64) * s, words = place.split(' ');
       ctx.save();
       ctx.globalAlpha = shown * 0.92;
-      ctx.fillStyle = ensureFrameGradients(W, H, dark).outroVeil;
+      ctx.fillStyle = ensureFrameGradients(W, H).outroVeil;
       ctx.fillRect(0, 0, W, H);
+      if (K.border) { // the double frame of an old map
+        ctx.strokeStyle = `rgba(${K.edge}, 0.8)`;
+        for (const [gap, line] of [[14, 2], [19, 0.8]]) { ctx.lineWidth = line * s; ctx.strokeRect(gap * s, gap * s, W - gap * 2 * s, H - gap * 2 * s); }
+      }
       // One line, or the most even two
       let size = 38 * s, lines = [place];
       ctx.font = `800 ${size}px ${FONT_FAM}`;
@@ -5460,25 +5754,29 @@
       }
       size *= Math.min(1, maxW / Math.max(...lines.map(wid)));
       const gap = size * 1.14, rise = (1 - shown) * 12 * s;
-      let y = H * 0.5 - (lines.length - 1) * gap * 0.5 - (dates ? 8 * s : 0) + size * 0.32 - rise;
+      let y = H * 0.5 - (lines.length - 1) * gap * 0.5 - (dates ? 8 * s : 0) - (by ? 10 * s : 0) + size * 0.32 - rise;
       ctx.globalAlpha = shown;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = ink;
       ctx.font = `800 ${size}px ${FONT_FAM}`;
+      if (K.lit) { ctx.shadowColor = K.lit; ctx.shadowBlur = 16 * s; }
       for (const line of lines) { ctx.fillText(line, W / 2, y); y += gap; }
+      ctx.shadowColor = 'transparent';
       y -= gap;
       const ul = 84 * s * easeOutCubic(clamp01(tSec / 0.7));
-      ctx.fillStyle = dark ? '#38bdf8' : '#0272ab';
+      ctx.fillStyle = K.accent;
       if (ul > 1) { rRect(ctx, W / 2 - ul / 2, y + 14 * s, ul, 3 * s, Math.min(1.5 * s, ul / 2)); ctx.fill(); }
-      if (dates) { ctx.fillStyle = ink; fitText(dates, W / 2, y + 42 * s, maxW, 14.5 * s, 600); }
+      ctx.fillStyle = ink;
+      if (dates) fitText(dates, W / 2, y + 42 * s, maxW, 14.5 * s, 600);
+      if (by) fitText(by, W / 2, y + (dates ? 64 : 42) * s, maxW, 13 * s, 600);
       ctx.restore();
     }
 
     function drawBlendedSummaryOutro(W, H, s, outroElapsed) {
-      const dark = state.mapMode === 'dark';
+      const K = lookNow();
       const sum = state.summary;
-      const grads = ensureFrameGradients(W, H, dark);
+      const grads = ensureFrameGradients(W, H), { by, dates } = getTitle(), own = state.ownTitle;
 
       const veilP = easeOutCubic(Math.min(1, outroElapsed / 0.75));
       const cardP = easeOutCubic(Math.max(0, Math.min(1, (outroElapsed - 0.12) / 0.72)));
@@ -5511,54 +5809,39 @@
         rowW += chipGap + tw;
       }
       const listH = (rows.length ? rows.length * 24 : 22) + 15 + topModes.length * 29; // cities and ways of travelling
-      const ch = wide ? Math.min(H - 36 * s, 262 * s) : Math.min(H - 64 * s, (200 + listH) * s);
+      const more = by ? 16 : 0;
+      const ch = wide ? Math.min(H - 36 * s, 262 * s) : Math.min(H - 64 * s, (200 + more + listH) * s);
       const cx = (W - cw) * 0.5;
       const slideY = (1 - cardP) * 22 * s;
       const cy = (H - ch) * 0.5 + slideY;
 
       ctx.globalAlpha = cardP;
-      rRect(ctx, cx, cy, cw, ch, 20 * s);
-      if (dark) {
-        ctx.fillStyle = 'rgba(7, 13, 24, 0.86)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
-        ctx.lineWidth = 1.3 * s;
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = 'rgba(255, 252, 244, 0.88)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(2, 132, 199, 0.28)';
-        ctx.lineWidth = 1.3 * s;
-        ctx.stroke();
-        rRect(ctx, cx + 1.4 * s, cy + 1.4 * s, cw - 2.8 * s, ch - 2.8 * s, 19 * s);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
-        ctx.lineWidth = 1.2 * s;
-        ctx.stroke();
-      }
+      drawPanel(2, cx, cy, cw, ch, (K.border ? 3 : 20) * s, s);
 
       const colX = cx + colW * 0.5; // centre of the current column
-      let y = cy + (wide ? 72 : 30) * s;
-      drawLogoEmblem(colX, y - 5 * s, 16 * s, dark);
+      let y = cy + (wide ? 72 - more / 2 : 30) * s;
+      drawLogoEmblem(colX, y - 5 * s, 16 * s, K);
 
       y += 26 * s;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
       ctx.font = `800 ${10.5 * s}px ${FONT_FAM}`;
-      ctx.fillStyle = dark ? '#ffffff' : '#0272ab';
+      ctx.fillStyle = K.brand;
       const yrLbl = state.selectedYear === 'all' && state.source === 'file' ? 'ALL YEARS' : yearText();
-      ctx.fillText(`ROVELOG · ${yrLbl}`, colX, y);
+      if (own) fitText(own, colX, y + s, colW - 36 * s, 15 * s, 800); else ctx.fillText(`ROVELOG · ${yrLbl}`, colX, y);
+      if (by) { y += more * s; ctx.fillStyle = K.ink; fitText(own && dates ? `${by} · ${dates}` : by, colX, y, colW - 36 * s, 10.5 * s, 600); }
 
       const st1 = easeOutCubic(Math.max(0, Math.min(1, (outroElapsed - 0.25) / 0.60)));
       ctx.globalAlpha = cardP * st1;
       y += 38 * s;
       ctx.font = `800 ${34 * s}px ${FONT_FAM}`;
-      ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+      ctx.fillStyle = K.ink;
       const kmTxt = distText(sum.totalKm);
       ctx.fillText(kmTxt, colX, y);
 
       const ulW = 84 * s * st1;
       rRect(ctx, colX - ulW * 0.5, y + 7 * s, Math.max(4 * s, ulW), 3 * s, 1.5 * s);
-      ctx.fillStyle = dark ? '#38bdf8' : '#0272ab';
+      ctx.fillStyle = K.accent;
       ctx.fill();
 
       const st2 = easeOutCubic(Math.max(0, Math.min(1, (outroElapsed - 0.40) / 0.60)));
@@ -5576,18 +5859,18 @@
       for (let i = 0; i < stats.length; i++) {
         const tx = cx + 18 * s + i * (tileW + tileGap);
         rRect(ctx, tx, y, tileW, tileH, 11 * s);
-        ctx.fillStyle = `rgba(${GLASS_TINTS[0]}, ${dark ? 0.26 : 0.20})`;
+        ctx.fillStyle = `rgba(${K.tint}, ${K.tintA[0]})`;
         ctx.fill();
-        ctx.strokeStyle = `rgba(${GLASS_TINTS[0]}, 0.42)`;
+        ctx.strokeStyle = `rgba(${K.tint}, ${K.tintA[0] < 0.1 ? 0.12 : 0.42})`;
         ctx.lineWidth = 1 * s;
         ctx.stroke();
 
         ctx.textAlign = 'center';
         ctx.font = `800 ${16.5 * s}px ${FONT_FAM}`;
-        ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+        ctx.fillStyle = K.ink;
         fitText(stats[i].val, tx + tileW * 0.5, y + 22 * s, tileW - 8 * s, 16.5 * s, 800);
         ctx.font = `700 ${8.2 * s}px ${FONT_FAM}`;
-        ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+        ctx.fillStyle = K.ink;
         ctx.fillText(stats[i].lbl, tx + tileW * 0.5, y + 36 * s, tileW - 6 * s);
       }
 
@@ -5598,19 +5881,17 @@
         ctx.font = chipFont;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        let chipNo = 0;
         for (const row of rows) {
           const totalRW = row.reduce((acc, it) => acc + it.w, 0) + Math.max(0, row.length - 1) * chipGap;
           let rx = rMid - totalRW * 0.5;
           for (const it of row) {
             rRect(ctx, rx, y, it.w, chipH, 9.5 * s);
-            const tint = GLASS_TINTS[chipNo++ % GLASS_TINTS.length];
-            ctx.fillStyle = `rgba(${tint}, ${dark ? 0.28 : 0.20})`;
+            ctx.fillStyle = `rgba(${K.tint}, ${K.tintA[1]})`;
             ctx.fill();
-            ctx.strokeStyle = `rgba(${tint}, 0.45)`;
+            ctx.strokeStyle = `rgba(${K.tint}, ${K.tintA[1] < 0.1 ? 0.12 : 0.45})`;
             ctx.lineWidth = 0.9 * s;
             ctx.stroke();
-            ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+            ctx.fillStyle = K.ink;
             ctx.fillText(it.label, rx + it.w * 0.5, y + chipH * 0.5);
             rx += it.w + chipGap;
           }
@@ -5620,7 +5901,7 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         ctx.font = `700 ${10 * s}px ${FONT_FAM}`;
-        ctx.fillStyle = dark ? '#ffffff' : '#0272ab';
+        ctx.fillStyle = K.brand;
         ctx.fillText(sum.countries.slice(0, 4).join(' · ') || '—', rMid, y + 12 * s, colW - 36 * s);
         y += 22 * s;
       }
@@ -5631,24 +5912,24 @@
       y += 14 * s;
       ctx.textAlign = 'left';
       ctx.font = `800 ${9 * s}px ${FONT_FAM}`;
-      ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+      ctx.fillStyle = K.ink;
       ctx.fillText('HOW YOU TRAVELLED', rx0 + 18 * s, y);
       y += 10 * s;
 
       for (const m of topModes) {
         if (y + 24 * s > cy + ch - 6 * s) break;
         ctx.font = `600 ${10.5 * s}px ${FONT_FAM}`;
-        ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+        ctx.fillStyle = K.ink;
         ctx.textAlign = 'left';
         ctx.fillText(`${m.name}`, rx0 + 18 * s, y + 10 * s);
         ctx.textAlign = 'right';
-        ctx.fillStyle = dark ? '#ffffff' : '#06152a';
+        ctx.fillStyle = K.ink;
         ctx.fillText(`${distRound(m.km)} (${m.pct.toFixed(0)}%)`, rx0 + colW - 18 * s, y + 10 * s);
 
         const bw = colW - 36 * s;
-        ctx.fillStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.10)';
+        ctx.fillStyle = K.bar2;
         rRect(ctx, rx0 + 18 * s, y + 15 * s, bw, 5.2 * s, 2.6 * s); ctx.fill();
-        ctx.fillStyle = '#0ea5e9';
+        ctx.fillStyle = K.fill;
         rRect(ctx, rx0 + 18 * s, y + 15 * s, Math.max(6 * s, bw * (m.pct / 100) * st3), 5.2 * s, 2.6 * s); ctx.fill();
         y += 29 * s;
       }
@@ -5657,12 +5938,12 @@
     }
 
     function drawCredit(W, H) {
-      const s = Math.min(W, H) / 360, dark = darkMap();
+      const s = Math.min(W, H) / 360, own = STYLES[state.style].look;
       ctx.save();
-      ctx.font = `600 ${7.5 * s}px ${FONT_FAM}`;
+      ctx.font = `600 ${7.5 * s}px ${BASE_FONT}`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = dark ? 'rgba(182, 203, 230, 0.85)' : 'rgba(30, 41, 59, 0.85)';
+      ctx.fillStyle = own && state.review ? 'rgba(255, 255, 255, 0.80)' : own ? own.credit : darkMap() ? 'rgba(182, 203, 230, 0.85)' : 'rgba(30, 41, 59, 0.85)';
       ctx.fillText('© OpenStreetMap contributors', W - 8 * s, H - 4 * s);
       ctx.restore();
     }
@@ -5685,10 +5966,10 @@
         drawOSMTilesTo(ctx, W, H, state.cam, null);
         if (state.source === 'empty') {
           ctx.save();
-          ctx.fillStyle = ensureFrameGradients(W, H, state.mapMode === 'dark').outroVeil;
+          ctx.fillStyle = ensureFrameGradients(W, H).outroVeil;
           ctx.fillRect(0, 0, W, H);
           ctx.textAlign = 'center';
-          ctx.fillStyle = state.mapMode === 'dark' ? '#ffffff' : '#06152a';
+          ctx.fillStyle = lookNow().ink;
           fitText('Your trip will play here', W / 2, H / 2, W - 40 * s, 20 * s, 800);
           fitText('Draft a trip or choose your travel file', W / 2, H / 2 + 24 * s, W - 40 * s, 12.5 * s, 600);
           ctx.restore();
@@ -5779,8 +6060,10 @@
         photoFrom = { x: (head.mx - state.cam.mx) * px + W / 2, y: (head.my - state.cam.my) * px + H / 2 };
       }
 
+      const shade = ensureFrameGradients(W, H).shade;
+      if (shade) { ctx.save(); ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H); ctx.restore(); }
       drawHUD(W, H, s, activeTrip, head.ts, head.modeIdx, liveKm, reached.gain + (activeTrip.gainM || 0) * activeProg, seen3hCities.size, landsReached(reached.lands, activeTrip, activeProg), tSec, hudAlpha, hudDriftPx);
-      if (state.photoShow.length) drawRoutePhotos(W, H, s, tSec, photoFrom, hudAlpha);
+      if (state.photoShow.length) drawRoutePhotos(W, H, s, tSec, photoFrom, hudAlpha * (1 - opening) ** 3); // a first photo waits for the title to go
       if (opening > 0.004 && !welcoming) drawOpening(W, H, s, tSec, opening);
       if (isOutro) drawBlendedSummaryOutro(W, H, s, outroElapsed);
     }
@@ -6109,6 +6392,7 @@
       requestAnimationFrame(tick);
       trackVsync(now - prevRafTs);
       prevRafTs = now;
+      soundSync();
       if (document.hidden) { lastRafTs = now; return; }
       tileMgr.processBakeQueue(2);
       if (state.exporting) { lastRafTs = now; renderPending = camSettling = false; return; }
@@ -6161,6 +6445,7 @@
         this.timescale = 90000;
         this.samples = [];
         this.avcC = null;
+        this.sound = null; // { frames, asc } from encodeSound, or silence
       }
       addChunk(data, isKey, timestampUs, durationUs, avcC) {
         if (avcC && !this.avcC) this.avcC = new Uint8Array(avcC);
@@ -6199,8 +6484,11 @@
         for (let i = 0; i < this.samples.length; i += perSec) vChunks.push(this.samples.slice(i, i + perSec).map((q) => q.data));
         for (let k = 0, at = 0; k < vChunks.length; k++) { const to = k === vChunks.length - 1 ? soundCount : Math.min(soundCount, Math.round((k + 1) * 44100 / 1024)); aChunks.push(to - at); at = to; }
         // A silent AAC-LC stereo frame
-        const HUSH = [0x21, 0x00, 0x49, 0x90, 0x02, 0x19, 0x00, 0x23, 0x80], sound = (n) => { const o = new Uint8Array(n * HUSH.length); for (let i = 0; i < o.length; i++) o[i] = HUSH[i % HUSH.length]; return o; };
-        const body = vChunks.flatMap((c, k) => [...c, sound(aChunks[k])]), bodyLen = body.reduce((n, d) => n + d.length, 0);
+        const HUSH = new Uint8Array([0x21, 0x00, 0x49, 0x90, 0x02, 0x19, 0x00, 0x23, 0x80]), music = this.sound;
+        const aFrames = Array.from({ length: soundCount }, (_, i) => (music && music.frames[i]) || HUSH), aBytes = [];
+        let atFrame = 0;
+        for (const n of aChunks) { aBytes.push(M.concat(aFrames.slice(atFrame, atFrame + n))); atFrame += n; }
+        const body = vChunks.flatMap((c, k) => [...c, aBytes[k]]), bodyLen = body.reduce((n, d) => n + d.length, 0);
         const mdatHead = M.concat([M.u32(8 + bodyLen), M.str('mdat')]);
         const chunkMap = (counts) => { const e = []; counts.forEach((n, i) => { if (!i || n !== counts[i - 1]) e.push(M.u32(i + 1), M.u32(n), M.u32(1)); }); return M.fullBox('stsc', 0, 0, M.u32(e.length / 3), ...e); };
 
@@ -6246,12 +6534,13 @@
         const stsc = chunkMap(vChunks.map((c) => c.length));
         const stsz = M.fullBox('stsz', 0, 0, M.u32(0), M.u32(this.samples.length), ...this.samples.map(s => M.u32(s.data.length)));
         const soundDur = soundCount * 1024;
-        const esds = M.fullBox('esds', 0, 0, new Uint8Array([0x03, 25, 0, 2, 0, 0x04, 17, 0x40, 0x15, 0, 0, 0, 0, 0, 0x7d, 0, 0, 0, 0x7d, 0, 0x05, 2, 0x12, 0x10, 0x06, 1, 2]));
+        const asc = music ? Array.from(music.asc) : [0x12, 0x10], rate = music ? [0, 3, 0xe8, 0, 0, 2, 0xee, 0] : [0, 0, 0x7d, 0, 0, 0, 0x7d, 0];
+        const esds = M.fullBox('esds', 0, 0, new Uint8Array([0x03, 23 + asc.length, 0, 2, 0, 0x04, 15 + asc.length, 0x40, 0x15, 0, 0, 0, ...rate, 0x05, asc.length, ...asc, 0x06, 1, 2]));
         const mp4a = M.box('mp4a', new Uint8Array(6), M.u16(1), new Uint8Array(8), M.u16(2), M.u16(16), M.u32(0), M.u32(44100 * 65536), esds);
         const moovAt = (start) => { // 'start' is where the first picture lies in the file
           const vAt = [], aAt = [];
           let o = start;
-          vChunks.forEach((c, k) => { vAt.push(M.u32(o)); o += c.reduce((n, d) => n + d.length, 0); aAt.push(M.u32(o)); o += aChunks[k] * HUSH.length; });
+          vChunks.forEach((c, k) => { vAt.push(M.u32(o)); o += c.reduce((n, d) => n + d.length, 0); aAt.push(M.u32(o)); o += aBytes[k].length; });
           const video = M.box('trak', tkhd, M.box('mdia', mdhd, hdlr, M.box('minf', vmhd, dinf, M.box('stbl', stsd, stts, stss, stsc, stsz, M.fullBox('stco', 0, 0, M.u32(vAt.length), ...vAt)))));
           const audio = M.box('trak',
             M.fullBox('tkhd', 0, 3, M.u32(0), M.u32(0), M.u32(2), M.u32(0), M.u32(Math.round(soundDur / 44100 * this.timescale)), new Uint8Array(8), M.u16(0), M.u16(1), M.u16(0x0100), M.u16(0),
@@ -6263,7 +6552,7 @@
                 M.fullBox('stsd', 0, 0, M.u32(1), mp4a),
                 M.fullBox('stts', 0, 0, M.u32(1), M.u32(soundCount), M.u32(1024)),
                 chunkMap(aChunks),
-                M.fullBox('stsz', 0, 0, M.u32(HUSH.length), M.u32(soundCount)),
+                music ? M.fullBox('stsz', 0, 0, M.u32(0), M.u32(soundCount), ...aFrames.map((f) => M.u32(f.length))) : M.fullBox('stsz', 0, 0, M.u32(HUSH.length), M.u32(soundCount)),
                 M.fullBox('stco', 0, 0, M.u32(aAt.length), ...aAt)))));
           return M.box('moov', mvhd, video, audio);
         };
@@ -6272,7 +6561,7 @@
       }
     }
 
-    function deliverMp4Blob(blob, width, height, encoderLabel) {
+    function deliverMp4Blob(blob, width, height, encoderLabel, heard) {
       if (state.lastMp4Url) {
         try { URL.revokeObjectURL(state.lastMp4Url); } catch (_) {}
       }
@@ -6281,7 +6570,7 @@
       state.lastMp4Blob = blob;
 
       const mb = (blob.size / (1024 * 1024)).toFixed(2);
-      if ($('mp4MetaText')) $('mp4MetaText').textContent = `${mb} MB · ${state.durationSec}s · ${width}×${height} · ${encoderLabel}`;
+      if ($('mp4MetaText')) $('mp4MetaText').textContent = `${mb} MB · ${state.durationSec}s · ${width}×${height} · ${encoderLabel}${heard ? ' · with music' : ''}`;
       if ($('btnDownloadMp4')) {
         $('btnDownloadMp4').href = url;
         $('btnDownloadMp4').download = 'rovelog.mp4';
@@ -6289,6 +6578,7 @@
       const vid = $('mp4PreviewVideo');
       if (vid) {
         vid.src = url;
+        vid.muted = !heard;
         vid.classList.remove('show');
       }
       if ($('btnPreviewMp4')) $('btnPreviewMp4').textContent = 'Preview Video';
@@ -6347,9 +6637,10 @@
 
     /* Large videos are drawn and encoded one frame at a time, however long each takes, so no frame
        is ever dropped and every frame has its full map. */
-    async function encodeLargeVideo(config, W, H) {
+    async function encodeLargeVideo(config, W, H, sound) {
       const fps = config.framerate, total = Math.round(state.durationSec * fps);
       const muxer = new SimpleMP4Muxer(W, H, fps);
+      muxer.sound = sound;
       const label = Math.min(W, H) >= 2160 ? '4K' : Math.min(W, H) >= 1440 ? '2K' : 'Full HD';
       let encErr = null, waitLeft = 90000, shownAt = 0;
       const encoder = new VideoEncoder({
@@ -6451,6 +6742,16 @@
         await Promise.race([greenCover.idle(), new Promise((r) => setTimeout(r, 15000))]);
         if (state.exportAbort) throw new Error('Export cancelled.');
 
+        // The music, ready to go into the video. Some browsers can only add it while recording.
+        let tune = null, sound = null, heard = false;
+        if (state.music) {
+          if ($('exportProgText')) $('exportProgText').textContent = 'Adding the music...';
+          try { tune = await getSoundtrack(); } catch (_) {}
+          try { if (tune) sound = await encodeSound(tune); } catch (_) {}
+        }
+        const recordTune = tune && !sound && !large && typeof MediaRecorder === 'function' && typeof canvas.captureStream === 'function' && RECORD_WITH_SOUND.some((m) => MediaRecorder.isTypeSupported(m));
+        if (state.exportAbort) throw new Error('Export cancelled.');
+
         canvas.width = W;
         canvas.height = H;
         glTexSize = 0;
@@ -6461,10 +6762,11 @@
         let mp4Blob = null;
         let encoderLabel = '';
 
-        if (largeEnc) {
+        if (largeEnc && !recordTune) {
           try {
-            const out = await encodeLargeVideo(largeEnc, W, H);
+            const out = await encodeLargeVideo(largeEnc, W, H, sound);
             mp4Blob = out.blob;
+            heard = !!sound;
             encoderLabel = out.label;
           } catch (err) {
             // Full HD has two more ways to be made, below
@@ -6474,18 +6776,21 @@
 
         // Stage 1: Native MediaRecorder MP4
         if (!mp4Blob && typeof MediaRecorder === 'function' && typeof canvas.captureStream === 'function') {
-          const mimes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1.640028', 'video/mp4;codecs=h264', 'video/mp4'];
+          const mimes = [...(tune ? RECORD_WITH_SOUND : []), 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1.640028', 'video/mp4;codecs=h264', 'video/mp4'];
           const mime = mimes.find(m => MediaRecorder.isTypeSupported(m));
           if (mime) {
             if ($('exportProgText')) $('exportProgText').textContent = 'Recording native MP4 stream...';
             const stream = canvas.captureStream(fps);
             const track = stream.getVideoTracks()[0];
+            const withTune = tune && RECORD_WITH_SOUND.includes(mime), voice = withTune ? tuneStream(tune) : null;
+            if (voice) stream.addTrack(voice.track);
             const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: most || 12_000_000 });
             const chunks = [];
             rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
             const stopped = new Promise(res => { rec.onstop = res; });
             try {
             rec.start(250);
+            if (voice) voice.start();
 
             const startWall = performance.now();
             let lastWall = startWall;
@@ -6508,10 +6813,12 @@
             } finally {
               if (rec.state !== 'inactive') rec.stop();
               stream.getTracks().forEach((t) => t.stop());
+              if (voice) voice.stop();
             }
             const blob = new Blob(chunks, { type: 'video/mp4' });
             if (blob.size > 256) {
               mp4Blob = blob;
+              heard = !!voice;
               encoderLabel = 'MediaRecorder MP4';
             }
           }
@@ -6530,6 +6837,8 @@
           }
           if (chosenCodec) {
             const muxer = new SimpleMP4Muxer(W, H, fps);
+            muxer.sound = sound;
+            heard = !!sound;
             let encErr = null;
             const encoder = new VideoEncoder({
               output: (chunk, meta) => {
@@ -6577,7 +6886,8 @@
         if (mp4Blob) {
           if ($('exportProgFill')) $('exportProgFill').style.width = '100%';
           if ($('exportProgText')) $('exportProgText').textContent = 'MP4 export complete!';
-          deliverMp4Blob(mp4Blob, W, H, encoderLabel);
+          deliverMp4Blob(mp4Blob, W, H, encoderLabel, heard);
+          if (state.music && !heard) showError('The video has no sound, because this browser cannot add music to a video. Chrome or Edge on a computer or an Android phone can.');
           sharedLook = look;
           sharedTrips = trips;
           savedBlob = state.shareNext ? null : mp4Blob;
@@ -6744,8 +7054,41 @@
     function loadWorldTiles() {
       const list = [];
       for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) list.push({ z: 2, x, y });
-      tileMgr.preloadList(list, state.mapMode === 'dark').catch(() => {});
+      tileMgr.preloadList(list, painted()).catch(() => {});
     }
+    /* One of STYLES: map, route line, lettering and photo frames change together */
+    function setStyle(id) {
+      if (state.exporting || !STYLES[id]) return;
+      state.style = id;
+      FONT_FAM = STYLES[id].font || BASE_FONT;
+      textWidthCache.clear();
+      tileMgr.restyle();
+      pastLayer.sched = routeGL.sched = null;
+      document.querySelectorAll('[data-style]').forEach((b) => { const on = b.dataset.style === id; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      requestRender(false);
+      if (!state.hasData) return;
+      loadWorldTiles();
+      autoPreloadActiveMap(false);
+    }
+    document.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.style !== state.style) { setStyle(b.dataset.style); saveSetting('style', state.style); tripTouched(); } }));
+    /* The visitor's own title and name. While they are typed, the video waits on the opening, where they show. */
+    for (const [id, key, most] of [['ownTitle', 'ownTitle', 60], ['madeBy', 'madeBy', 40]]) {
+      $(id).addEventListener('input', () => {
+        state[key] = $(id).value.replace(/\s+/g, ' ').trim().slice(0, most);
+        if (key === 'madeBy') { state.madeBy = state.madeBy.replace(/^by\s+/i, ''); saveSetting('madeBy', state.madeBy); }
+        showOpening();
+        tripTouched();
+      });
+    }
+    function showOpening() {
+      if (!state.hasData || state.exporting) return;
+      state.playing = false;
+      state.curSec = state.review ? Math.min(2, getReview().scenes[0].sec * 0.7) : getTitleSec() * 0.5;
+      plannedTo = 0;
+      updateScrubberDOM();
+      requestRender(true);
+    }
+    function setOwnTitle(text) { state.ownTitle = text || ''; $('ownTitle').value = state.ownTitle; }
     function setTheme(mode) {
       state.mapMode = mode;
       document.documentElement.setAttribute('data-theme', mode);
@@ -6824,6 +7167,7 @@
         if (!state.hasData) return;
         if (state.curSec >= state.durationSec) state.curSec = 0;
         state.playing = !state.playing;
+        if (state.playing && !player.muted) wakeSound();
         $('btnPlayPause').textContent = state.playing ? 'Pause' : 'Play';
       });
     }
@@ -6834,6 +7178,7 @@
         releaseMap();
         state.camInit = false;
         state.playing = true;
+        if (!player.muted) wakeSound();
         if ($('btnPlayPause')) $('btnPlayPause').textContent = 'Pause';
         updateScrubberDOM();
         renderFrame(0, 0);
@@ -6901,6 +7246,7 @@
         saveSetting('seconds', state.durationSec);
         rebuildSchedule();
         photoStatus();
+        tripTouched();
         state.curSec = Math.min(state.curSec, state.durationSec);
         updateScrubberDOM();
         requestRender(true);
@@ -6942,7 +7288,7 @@
     const shareBox = $('shareDialog');
     let sharedLook = '', sharedTrips = null, savedBlob = null;
     const videoLook = () => [state.ratio, state.units, state.mapMode, state.viewMode, state.camMode, state.durationSec, state.targetFps,
-      state.tiltDeg, state.autoOrbit, state.selectedYear, state.modeFilter, state.review, photoRev, state.summary.gainM, $('resSelect') ? $('resSelect').value : ''].join('|');
+      state.tiltDeg, state.autoOrbit, state.selectedYear, state.modeFilter, state.review, photoRev, state.summary.gainM, state.style, state.ownTitle, state.madeBy, lang, state.music, state.music === 'own' && state.song ? `${state.song.name}@${state.song.start}` : '', $('resSelect') ? $('resSelect').value : ''].join('|');
     const SHARE_LIMIT = 48 * 1024 * 1024; // browsers refuse to share files over 50 MB
     const onPhone = () => matchMedia('(pointer: coarse)').matches;
     function shareFile() {
@@ -7911,7 +8257,7 @@
         pdfStops = all.map((s) => ({ ...s, on: chosen.has(s) }));
         const towns = [];
         for (const s of pdfStops.filter((s) => s.on)) { const t = s.label.split(',')[0]; if (!s.home && !/^\d+ (km|mi) from/.test(t) && !towns.includes(t)) towns.push(t); }
-        $('pdfTitle').value = towns.length > 1 ? `${towns[0]} to ${towns[towns.length - 1]}` : towns[0] ? `Trip to ${towns[0]}` : 'My travel route';
+        $('pdfTitle').value = state.ownTitle ? state.ownTitle : towns.length > 1 ? `${towns[0]} to ${towns[towns.length - 1]}` : towns[0] ? `Trip to ${towns[0]}` : 'My travel route';
         const list = $('pdfStopList');
         list.textContent = '';
         pdfStops.forEach((s) => {
@@ -8210,28 +8556,29 @@
       return Math.max(0, Math.min(1, (tSec - sc.start - gone) / move));
     }
     function photoCard(p, cx, cy, maxW, maxH, s, scale, turn, alpha, caption) {
-      const edge = 6 * s, foot = caption ? 23 * s : edge, k = Math.min((maxW - edge * 2) / p.img.width, (maxH - edge - foot) / p.img.height);
+      const F = lookNow().photo || PHOTO_FRAME, edge = F.edge * s, foot = caption ? F.foot * s : edge, k = Math.min((maxW - edge * 2) / p.img.width, (maxH - edge - foot) / p.img.height);
       const w = p.img.width * k, h = p.img.height * k, cw = w + edge * 2, ch = h + edge + foot;
       ctx.save();
       ctx.globalAlpha *= alpha;
       ctx.translate(cx, cy);
       ctx.rotate(turn);
       ctx.scale(scale, scale);
-      ctx.shadowColor = 'rgba(3, 8, 18, 0.55)';
+      ctx.shadowColor = F.lit ? F.line : 'rgba(3, 8, 18, 0.55)';
       ctx.shadowBlur = 20 * s;
-      ctx.shadowOffsetY = 6 * s;
-      ctx.fillStyle = '#fffdf8';
-      rRect(ctx, -cw / 2, -ch / 2, cw, ch, 9 * s);
+      ctx.shadowOffsetY = F.lit ? 0 : 6 * s;
+      ctx.fillStyle = F.paper;
+      rRect(ctx, -cw / 2, -ch / 2, cw, ch, F.round * s);
       ctx.fill();
       ctx.shadowColor = 'transparent';
+      if (F.line) { ctx.strokeStyle = F.line; ctx.lineWidth = 1.3 * s; ctx.stroke(); }
       ctx.save();
-      rRect(ctx, -w / 2, -ch / 2 + edge, w, h, 5 * s);
+      rRect(ctx, -w / 2, -ch / 2 + edge, w, h, F.round * 0.55 * s);
       ctx.clip();
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(p.img, -w / 2, -ch / 2 + edge, w, h);
       ctx.restore();
       if (caption) {
-        ctx.fillStyle = '#06152a';
+        ctx.fillStyle = F.ink;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = `700 ${10.5 * s}px ${FONT_FAM}`;
@@ -8245,7 +8592,7 @@
         const rise = easeOutCubic((tSec - h.t0) / 0.42), fall = easeOutCubic((h.t1 - tSec) / 0.28), a = Math.min(rise, fall) * alpha;
         const top = 72 * s, bottom = H - 88 * s, cx = W / 2, cy = (top + bottom) / 2, x = from ? from.x : cx, y = from ? from.y : cy;
         ctx.save();
-        ctx.fillStyle = state.mapMode === 'dark' ? `rgba(7, 13, 24, ${0.34 * a})` : `rgba(250, 246, 236, ${0.38 * a})`;
+        ctx.fillStyle = `rgba(${lookNow().veil}, ${(lookNow().dark ? 0.34 : 0.38) * a})`;
         ctx.fillRect(0, 0, W, H);
         const day = Number.isFinite(h.photo.local) ? formatDateTimeInActiveTz(photoTime(h.photo), true) : '';
         photoCard(h.photo, x + (cx - x) * rise, y + (cy - y) * rise, W * 0.8, bottom - top, s, 0.12 + 0.88 * rise, (h.no % 2 ? 1 : -1) * 0.035 * rise, a, [h.photo.spot.label, day].filter(Boolean).join(' · '));
@@ -8296,6 +8643,7 @@
     function photosChanged(note) {
       photoRev++;
       rebuildSchedule();
+      tripTouched();
       state.curSec = Math.min(state.curSec, state.durationSec);
       renderPhotoList();
       if (note) photoStatus(note);
@@ -8685,7 +9033,8 @@
     let tripJob = 0;
     /* One row for each stop. own: the transport to it, when it is not the one chosen for the whole trip. Rows from
        an itinerary also know their day; tripFile is its name */
-    let tripRows = [], tripFile = '';
+    let tripRows = [], tripFile = '', tripIsEdit = false;
+    const planNow = () => ({ rows: rowsFilled().map((r) => ({ text: r.text, own: r.own, day: r.day })), file: tripFile, mode: $('tripMode').value, start: $('tripStart').value, nights: $('tripNights').value });
     const newRow = (text, own, day) => ({ text: text || '', own: own || '', day });
     const rowsFilled = () => tripRows.filter((r) => r.text.trim());
     /* Suggestions come from the list in this page, so nothing is sent while typing */
@@ -8933,9 +9282,12 @@
         state.groupMode = 'trips';
         if ($('groupSelect')) $('groupSelect').value = 'trips';
         updateSubModeUI();
+        shelf.keep = tripIsEdit && state.source === 'typed';
         await loadTravelFiles([{ name: tripFile || stops.map((p) => p.name).join(' → '), text: JSON.stringify({ semanticSegments: segs }) }], false,
           { kind: 'typed', extra, note: [lost ? 'some roads were not found, so distances are estimated' : guess ? `${hows.every((h) => !h[3]) ? '' : 'some '}distances are estimated` : '', gone.length ? `not found and left out: ${gone.join(', ')}` : ''].filter(Boolean).join(' · ') });
         if (job !== tripJob || state.source !== 'typed') { say('This trip could not be made. Please check the places.'); return; }
+        if (lastLoad) lastLoad.plan = planNow();
+        saveTrip(true);
         say('');
         tripBox.close();
         const box = canvas.getBoundingClientRect();
@@ -8955,6 +9307,7 @@
       const openTrip = (paste) => {
         if (state.exporting) return;
         if (state.isSample) clearTrips();
+        tripIsEdit = false;
         if (!$('tripStart').value) { const d = new Date(); $('tripStart').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
         // A new trip begins empty; one that was not finished is still there
         if (tripFile || state.source === 'typed') { tripFile = ''; tripRows = []; $('tripStops').value = ''; $('tripNights').value = '1'; }
@@ -8962,7 +9315,7 @@
       };
       document.querySelectorAll('[data-open-trip]').forEach((b) => b.addEventListener('click', () => openTrip(false)));
       document.querySelectorAll('[data-open-plan]').forEach((b) => b.addEventListener('click', () => openTrip(true)));
-      $('btnEditTrip').addEventListener('click', () => { if (!state.exporting) showTripBox(''); });
+      $('btnEditTrip').addEventListener('click', () => { if (state.exporting) return; tripIsEdit = true; showTripBox(''); });
       $('btnStopAdd').addEventListener('click', addRow);
       $('btnPasteOpen').addEventListener('click', () => { pasteMode(true); $('tripStops').focus(); });
       $('btnPasteBack').addEventListener('click', () => { pasteMode(false); $('tripHeading').textContent = 'Your trip'; });
@@ -9413,7 +9766,7 @@
       if (!/\p{Ll}/u.test(t) && t.length > 3) t = t.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, x, c) => x + c.toUpperCase());
       if (knownCity(t)) return t.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
       const words = t.split(' ');
-      if (sight || t.length < 3 || words.length > 4 || FILL_ALL.test(t) || NOT_PLACE.test(t) || REGIONS.test(t) || isCountry(t)) return '';
+      if (sight || t.length < (/^\p{Lo}/u.test(t) ? 2 : 3) || words.length > 4 || FILL_ALL.test(t) || NOT_PLACE.test(t) || REGIONS.test(t) || isCountry(t)) return '';
       return /^[\p{Lu}\p{Lo}]/u.test(t) && words.every((w) => PLACE_WORD.test(w)) ? t : '';
     }
     const tidyLine = (s) => withoutDates(s.replace(/https?:\S+|www\.\S+|\S+@\S+/g, ' ')).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\b(St|Mt|Ft)\.\s*/g, '$1 ')
@@ -9452,9 +9805,17 @@
     const placeKey = (t) => { const k = knownCity(t); return (k ? k.name : t).toLowerCase(); };
     const NUMBERS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
     const DAY_LINE = new RegExp(`^(?:[^|]{0,25}\\|)?[\\s|•●▪*#>–-]*(?:days?|d(?=[\\s-]?\\d))[\\s:.#–-]*(?:no\\.?\\s*)?0?(\\d{1,3}|${NUMBERS.slice(1).reverse().join('|')})\\b(?:\\s*(?:-|–|to|&|and|\\/)\\s*(?:day\\s*)?0?(\\d{1,3})\\b(?!\\s*(?:st|nd|rd|th|of|${MONTHS.join('|')}|kms?|hrs?|[/.:-]\\s*\\d)\\b)(?![/.:-]\\d))?(?!\\s*(?:nights?|days?)\\b)[\\s:.)|,–-]*(.*)$`, 'i');
+    /* "दिन 1: दिल्ली से शिमला", "Jour 1 : Paris à Lyon", "第1天：北京到上海": the day, and the word between two places, in the other languages of the page */
+    const OTHER_DAY = new RegExp('^[\\s|•●▪*#>–-]*(?:(?:d[ií]a|jour|tag|giorno|день|hari(?: ke)?|ngày|วันที่|اليوم|يوم|दिन|दिवस|দিন|రోజు|நாள்|દિવસ|دن|ದಿನ|ଦିନ|ദിവസം|ਦਿਨ|第)[\\s.:#-]*(\\d{1,3})(?:\\s*[天日])?|(\\d{1,3})(?:\\s*(?:日目|天|일차|일째)|\\.?\\s*(?:gün|tag|день)(?!\\p{L})))(?!\\d)[\\s:：.)|,，、–—-]*(.*)$', 'iu');
+    const OTHER_FROM = /^(?:(?:da|de|du|von|desde|dari|từ|من|из)\s+|(?:从|從|จาก)\s*)/iu;
+    const OTHER_TO = /\s+(?:a|à|para|até|hasta|nach|ke|đến|إلى|الى|से|ते|থেকে|నుంచి|నుండి|முதல்|سے|ਤੋਂ|മുതൽ|ಇಂದ|ರಿಂದ)\s+|\s*(?:થી|ରୁ)\s+|\s*(?:から|에서|到(?!达)|至|ถึง)\s*/giu;
+    function plainDay(l) {
+      const m = OTHER_DAY.exec(l.replace(/\p{Nd}/gu, (c) => { const n = c.codePointAt(0); return (n & 15) - (n >= 0x900 && n < 0xe00 ? 6 : 0); })); // ১ and १ are 1
+      return m ? `Day ${m[1] || m[2]}: ${m[3].replace(OTHER_FROM, '').replace(OTHER_TO, ' → ')}` : l;
+    }
     const AFTER_DAYS = /^\W*(?:(?:package|tour|trip|cost|price)\s+)?(?:inclusions?|exclusions?|includes?|excludes?|included|not included|terms|conditions|cost|price|pricing|cancellation|payment|hotels? (?:used|details|list)|important|things to (?:carry|pack)|what to (?:pack|carry|bring)|packing|about us|contact|faqs?|notes?)\b/i;
     function readItinerary(text) {
-      const lines = text.replace(/[\ufb00-\ufb06]/g, (c) => c.normalize('NFKC')).normalize('NFC').replace(/[\u00a0\u2000-\u200a\t]/g, ' ').replace(/[\u200b-\u200d\ufeff\u00ad]/g, '').replace(/[\u2010\u2011\u2212]/g, '-').split(/\n+/).map((l) => l.replace(/\s+/g, ' ').replace(/^[\s|]+|[\s|]+$/g, '')).filter(Boolean);
+      const lines = text.replace(/[\ufb00-\ufb06]/g, (c) => c.normalize('NFKC')).normalize('NFC').replace(/[\u00a0\u2000-\u200a\t]/g, ' ').replace(/[\u200b-\u200d\ufeff\u00ad]/g, '').replace(/[\u2010\u2011\u2212]/g, '-').split(/\n+/).map((l) => plainDay(l.replace(/\s+/g, ' ').replace(/^[\s|]+|[\s|]+$/g, ''))).filter(Boolean);
       yearHint = +(/\b20[2-4]\d\b/.exec(text) || [0])[0];
       const days = new Map(), open = (n) => { if (!days.has(n)) days.set(n, { n, heads: [], body: [] }); return days.get(n); };
       const fill = (marks) => { // marks: line number → { n, head }
@@ -9538,7 +9899,7 @@
       let spots = text.search(LINKS) >= 0;
       takeSpots(text, () => { spots = true; return ' '; });
       if (spots) return null; // an itinerary is read by its words, which would lose these
-      if (!text.split('\n').some((l) => DAY_LINE.test(l.trim())) && datesIn(text).length < 2) return null;
+      if (!text.split('\n').some((l) => DAY_LINE.test(plainDay(l.trim()))) && datesIn(text).length < 2) return null;
       const plan = readItinerary(text);
       return plan.stops.length > 1 ? plan : null;
     }
@@ -9564,6 +9925,7 @@
     }
     /* Fills in the box. inBox: the words were typed there, so the transport and date chosen beside them stay */
     function showPlan(plan, words, name, title, inBox) {
+      if (!inBox) tripIsEdit = false;
       const stops = plan.stops.slice(0, MAX_STOPS), more = plan.stops.length - stops.length;
       const note = stops.length > 1 ? `Found ${stops.length} stops${plan.days > 1 ? ` over ${plan.days} days` : ''} in ${name}. Check the places and transport, then make the video.${more > 0 ? ` The last ${more} did not fit: ${MAX_STOPS} is the most.` : ''}`
         : (words.match(/\p{L}/gu) || []).length < 20 ? `${name} has no text to read; its pages may be pictures. Type the places here instead.`
@@ -9579,6 +9941,945 @@
       showTripBox(note);
     }
     if ($('itineraryInput')) $('itineraryInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openItinerary(f); });
+
+    /* =========================================================================
+       17A. LANGUAGES
+       The page is written in English. Each other language is a file in the lang folder that gives the same text in that
+       language: whole texts (capitals do not matter), texts with $1 and $2 for a number or a name, and words after a
+       number, such as #day, with their forms for one and many split by |. To add a language, copy one of those files and
+       translate it, then add it to #langSelect and to the list at the top of the page. What has no translation stays in
+       English, and so do place names and the route PDF.
+    ========================================================================= */
+    const MONTH_RE = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+    const DATE_TEXT = new RegExp(`^(?=.*\\b${MONTH_RE}\\b)(?:\\b(?:${MONTH_RE}|am|pm)\\b|[\\d\\s,:–→·-])+$`, 'i');
+    const ONE_DATE = new RegExp(`\\b(?:(${MONTH_RE}) (\\d{1,2})(?!\\d)(?:, (\\d{4}))?|(\\d{1,2}) (${MONTH_RE})(?:,? (\\d{4}))?|(${MONTH_RE})(?: (\\d{4}))?)\\b`, 'gi');
+    /* Texts with a number or a name in them: how to find them, their English form, and which parts are translated too */
+    const LINES = [
+      [/^by (.+)$/i, 'by $1'], [/^Day (\d+)$/i, 'Day $1'],
+      [/^Loaded “(.+)”: (.+)$/, 'Loaded “$1”: $2', [1, 2]], [/^All of (.+)$/i, 'All of $1'], [/^Loading map (.+)$/, 'Loading map $1'], [/^Loading (\d+)%$/, 'Loading $1%'],
+      [/^in (\d+) countries$/i, 'in $1 countries'], [/^in ([A-Z][\w .'-]{2,30})$/, 'in $1'], [/^and ([\d,]+) more$/, 'and $1 more'],
+      [/^([\d.]+) times around the Earth$/, '$1 times around the Earth'], [/^(\d+)% of the way around the Earth$/, '$1% of the way around the Earth'], [/^on ([\d,]+ days?) on the move$/, 'on $1 on the move', [1]],
+      [/^([\d.]+) times the height of Everest$/, '$1 times the height of Everest'], [/^(\d+)% of the height of Everest$/, '$1% of the height of Everest'],
+      [/^(.+) there over (\d+) visits$/, '$1 there over $2 visits', [1]], [/^([\d.dh ]+) there$/, '$1 there', [1]], [/^([\d,]+) photos? from ([\d,]+) places$/, '$1 photos from $2 places'], [/^My (.+) in travel$/, 'My $1 in travel', [1]],
+      [/^Making (.+) video: (.+)$/, 'Making $1 video: $2', [2]], [/^about (\d+) min left$/, 'about $1 min left'], [/^about (\d+)s left$/, 'about $1s left'], [/^Making it\.\.\. (.+)$/, 'Making it... $1'], [/^Preloading map tiles \((.+)\)\.\.\.$/, 'Preloading map tiles ($1)...'], [/^Recording MP4: (.+)\.\.\.$/, 'Recording MP4: $1...'], [/^Encoding frame (\d+) \/ (\d+).*$/, 'Encoding frame $1 / $2 (H.264 MP4)...'], [/^Export failed: (.+)$/, 'Export failed: $1', [1]], [/^(\d+ × \d+.*) - not supported here$/, '$1 - not supported here'],
+      [/^(\d+) of (\d+) places will be shared\.$/, '$1 of $2 places will be shared.'], [/^(\d+) of (\d+) places will be shared \((\d+) at most\)\.$/, '$1 of $2 places will be shared ($3 at most).'], [/^PDF ready \((.+)\)\. It is in your downloads\.$/, 'PDF ready ($1). It is in your downloads.'],
+      [/^Add my photos \((\d+)\)$/, 'Add my photos ($1)'], [/^(\d+) of (\d+) photos will show in the video\.$/, '$1 of $2 photos will show in the video.'], [/^Reading photo (\d+) of (\d+)\.\.\.$/, 'Reading photo $1 of $2...'],
+      [/^Looking for (.+)\.\.\.$/, 'Looking for $1...'], [/^Looking up (.+)\.\.\.$/, 'Looking up $1...'], [/^Finding the road from (.+) to (.+)\.\.\.$/, 'Finding the road from $1 to $2...'],
+      [/^(.+) was not found\. Check the spelling, or add the country: (.+)$/, '$1 was not found. Check the spelling, or add the country: $2'], [/^(.+) and (.+) are the same place\. Remove one of them\.$/, '$1 and $2 are the same place. Remove one of them.'], [/^(\d+) places at most, please\.$/, '$1 places at most, please.'], [/^The place search did not answer, so (.+) could not be found\. Check your connection and try again\.$/, 'The place search did not answer, so $1 could not be found. Check your connection and try again.'],
+      [/^(.+) · (\d+) beats a minute\. .+$/, "$1 · $2 beats a minute. Use a song you may share: apps can mute or block other people's music."], [/^(.+) · no clear beat found\. .+$/, "$1 · no clear beat found. Use a song you may share: apps can mute or block other people's music."],
+      [/^This file is (\d+) MB\. My trips can keep up to (\d+) MB for each trip\.$/, 'This file is $1 MB. My trips can keep up to $2 MB for each trip.'], [/^(.+), (\d+) stops$/, '$1, $2 stops'],
+      [/^Left out: at least (.+) around the home and work marked in your file\. City names still show\.$/, 'Left out: at least $1 around the home and work marked in your file. City names still show.', [1]], [/^Your file does not mark a home, so at least (.+) around where your trips usually start and end is left out\. Check the video before you post it\.$/, 'Your file does not mark a home, so at least $1 around where your trips usually start and end is left out. Check the video before you post it.', [1]],
+      [/^Found (\d+) stops in ((?:(?!\. ).)+)\.$/, 'Found $1 stops in $2.', [2]], [/^Found (\d+) stops over (\d+) days in ((?:(?!\. ).)+)\.$/, 'Found $1 stops over $2 days in $3.', [3]], [/^The last (\d+) did not fit: (\d+) is the most\.$/, 'The last $1 did not fit: $2 is the most.'],
+      [/^((?:(?!\. ).)+) has no text to read; its pages may be pictures\.$/, '$1 has no text to read; its pages may be pictures.', [1]], [/^The stops in ((?:(?!\. ).)+?) were not clear(?:, only (?:(?!\. ).)+)?\.$/, 'The stops in $1 were not clear.', [1]],
+      [/^Reading file (\d+) \/ (\d+)\.\.\.$/, 'Reading file $1 of $2...'], [/^The page closed while it was reading your .+$/, 'The phone ran out of memory while reading this file. Close other apps and try again, or open RoveLog on a computer.'],
+      [/^(.+) is not a place\. Write coordinates as .+$/, '$1 is not a place. Write coordinates as latitude, longitude, for example: 27.1751, 78.0421'], [/^(.+) is a short link, which .+$/, "$1 is a short link, which does not say where the place is. Open it in a browser, copy the long address from there and paste that. Or type the place's name instead."], [/^No place could be read from (.+)\. Type the .+$/, "No place could be read from $1. Type the place's name or its coordinates instead."],
+      [/^The (?:PDF|poster|picture) could not be (?:made|saved): (.+)$/, 'This could not be made: $1', [1]], [/^Trail file ready \((.+), ([\d.,]+) points\)\.$/, 'Trail file ready ($1, $2 points).', [1]], [/^The whole path is within .+$/, 'The whole path is near your home or a place you unticked, so there is nothing left to share.'],
+      [/^((?:(?!\. ).)+) could not be opened here\.$/, '$1 could not be opened here.'], [/^(\d+) photos at most, so (\d+) were left out\.$/, '$1 photos at most, so $2 were left out.'], [/^The video is now (\d+) seconds long to fit them\.$/, 'The video is now $1 seconds long to fit them.'],
+      [/^Stop (\d+)$/, 'Stop $1'], [/^Home or work, (.+)$/, 'Home or work, $1'], [/^([\d.,]+ (?:km|mi)) from (.+)$/, '$1 from $2', [1]], [/^Where to show (.+)$/, 'Where to show $1'], [/^Move (.+)\. Use the up and down arrow keys$/, 'Move $1. Use the up and down arrow keys', [1]]
+    ];
+    // Texts that mean the same as another one
+    const NOT_READ = 'this file could not be read. please choose it again.', NOT_WORD = 'this document could not be read. save it as a new pdf or docx and try again.', NO_TRIPS = 'no trips were found in this file. upload the timeline.json exported from google maps, or a gpx or kml file.';
+    const SAME_TEXT = {
+      'this zip file is damaged or incomplete.': NOT_READ, 'this fit file is damaged.': NOT_READ, 'this fit file has no gps positions in it.': NO_TRIPS, 'no trips were found in this file.': NO_TRIPS, "this doesn't look like a timeline file. upload the timeline.json exported from google maps. gpx, kml and other route files work too.": NO_TRIPS,
+      'this word file could not be read. save it as docx or pdf and try again.': NOT_WORD, 'this is not a word document that can be read. save it as docx or pdf and try again.': NOT_WORD, 'the app list could not be opened here. open a site below instead.': 'the app list could not be opened. save the video, then add it from inside the app.',
+      'too many trips to estimate': 'too much to estimate', 'too large an area to estimate': 'too much to estimate', 'pasted itinerary': 'pasted text', 'random trip': 'sample trip',
+      'no cities': 'nothing to show', 'no countries': 'nothing to show', 'no months': 'nothing to show', 'no countries detected.': 'nothing to show', 'no transport data.': 'nothing to show', 'type the places here, in order.': 'type the places here instead.',
+      moto: 'bike', plane: 'airplane', 'recording native mp4 stream...': 'recording the video...', 'initializing h.264 webcodecs encoder...': 'preparing export...', 'mp3, m4a, wav and others': 'choose a song from this device' };
+    let lang = 'en', langWords = null, langDates = null;
+    /* Dates are written the way the language writes them, always with the digits 0 to 9 */
+    function trDate(t) {
+      if (/^(zh|ja|ko)$/.test(lang)) t = t.replace(new RegExp(`^(${MONTH_RE} \\d{1,2}) – (${MONTH_RE} \\d{1,2}), (\\d{4})$`, 'i'), '$1, $3 – $2, $3');
+      return t.replace(ONE_DATE, (_, m1, d1, y1, d2, m2, y2, m3, y3) => {
+        const name = m1 || m2 || m3, day = d1 || d2, year = y1 || y2 || y3, n = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(name.slice(0, 3).toLowerCase()) / 3;
+        const own = langWords.get('#months');
+        if (own) return [day, own.split('|')[n], year].filter(Boolean).join(' ');
+        const long = !day && name.length > 3, key = `${day ? 'd' : ''}${year ? 'y' : ''}${long ? 'l' : ''}`;
+        const how = langDates[key] = langDates[key] || new Intl.DateTimeFormat({ pt: 'pt-BR', zh: 'zh-CN', ur: 'ur-PK', es: 'es-ES', ar: 'ar-EG' }[lang] || lang, { calendar: 'gregory', numberingSystem: 'latn', month: long ? 'long' : 'short', day: day ? 'numeric' : undefined, year: year ? 'numeric' : undefined });
+        return how.format(new Date(Number(year) || 2024, n, Number(day) || 1));
+      });
+    }
+    /* A word after a number, in the form that goes with the number */
+    function trUnit(name, number) {
+      const forms = langWords.get('#' + name.toLowerCase().replace(/ies\b/, 'y').replace(/s(?= \(|$)/, ''));
+      if (!forms) return;
+      const all = forms.split('|');
+      if (all.length < 2) return forms;
+      const kind = new Intl.PluralRules(lang).select(Number(String(number).replace(/[^\d.]/g, '')));
+      return all[kind === 'one' ? 0 : all.length > 2 && /^(two|few)$/.test(kind) ? 1 : all.length - 1];
+    }
+    const trGap = () => (/^(zh|ja|ko)$/.test(lang) ? '' : ' ');
+    /* Invisible marks for Arabic and Urdu, so that an English name or a number with a sign does not mix up the words around it */
+    const trApart = (t, sign) => (!rightToLeft() || !(sign ? /^\D/ : /[A-Za-z]|\d/).test(t) ? t : sign ? `\u2066${t}\u2069` : `\u2068${t}\u2069`);
+    const trKept = new Map();
+    function trWord(t) {
+      const small = t.toLowerCase();
+      let out = langWords.get(SAME_TEXT[small] || small), m;
+      if (out === undefined && DATE_TEXT.test(t)) out = trDate(t);
+      if (out === undefined && (m = /^([+>▲]? ?[\d.,]+) ([a-z/]+(?: [a-z]+)?(?: \(3h\+\))?)$/i.exec(t))) { const unit = trUnit(m[2], m[1]); if (unit) out = trApart(m[1], true) + trGap() + unit; }
+      if (out === undefined && /^(?:km|mi|m|ft)$/.test(t)) out = trUnit(t, 2);
+      if (out === undefined && (m = /^([\d.,]+ (?:km|mi)) \(([\d.]+%)\)$/.exec(t))) out = `${trWord(m[1])} (${m[2]})`;
+      if (out === undefined && t && (m = /^(?:([\d.]+)d)? ?(?:([\d.]+)h)?$/.exec(t))) out = [m[1] && m[1] + trGap() + trUnit('d', m[1]), m[2] && m[2] + trGap() + trUnit('h', m[2])].filter(Boolean).join(' ');
+      if (out === undefined && (m = /^(.{2,40}) \((\d+)\)$/.exec(t)) && m[1] !== 'Add my photos') out = `${trWord(m[1])} (${m[2]})`;
+      if (out === undefined) for (const [re, key, deep] of LINES) {
+        const to = langWords.get(key.toLowerCase());
+        if (to === undefined || !(m = re.exec(t))) continue;
+        out = to.replace(/\$(\d)/g, (_, n) => trApart(deep && deep.includes(+n) ? trWord(m[n]) : m[n] || ''));
+        break;
+      }
+      if (out === undefined && (m = /^((?:(?!\. ).){1,80}\.\w{2,5}): (.+)$/.exec(t))) out = `${m[1]}: ${trWord(m[2])}`; // a file and what is wrong with it
+      if (out === undefined) {
+        if (t.includes(' · ')) return t.split(' · ').map((p) => trApart(trWord(p))).join(' · ');
+        const parts = /[.!?]$/.test(t) ? t.match(/\S.*?[.!?](?= |$)/g) : []; // several sentences, one by one
+        return parts.length > 1 ? parts.map(trWord).join(' ').replace(/([。！？]) /g, '$1') : t;
+      }
+      // What the page or the video writes in capitals stays in capitals
+      return out !== t && /[A-Z]{3}/.test(t) && t === t.toUpperCase() ? out.toLocaleUpperCase(lang) : out;
+    }
+    /* One text in the chosen language */
+    function tr(s) {
+      if (lang === 'en' || typeof s !== 'string' || !(/[A-Za-z]/.test(s) || s.trim() === '.')) return s;
+      let out = trKept.get(s);
+      if (out === undefined) {
+        const core = s.trim().replace(/\s+/g, ' '), word = trWord(core), before = /^\s*/.exec(s)[0], after = /\s*$/.exec(s)[0];
+        out = word ? before + word + after : before && after ? ' ' : ''; // some languages need no word here
+        if (trKept.size > 800) trKept.clear();
+        trKept.set(s, out);
+      }
+      return out;
+    }
+    /* On a picture, a mixed text in Arabic or Urdu is marked to run from right to left */
+    const trSide = (t) => (rightToLeft() && /[\u0600-\u06ff]/.test(t) ? String(t).replace(/^(\s*)(.*?)(\s*)$/, '$1\u2067$2\u2069$3') : t);
+    /* The words on the video go through the same list */
+    for (const name of ['fillText', 'measureText']) {
+      const plain = CanvasRenderingContext2D.prototype[name];
+      ctx[name] = function (text, ...rest) {
+        if (lang !== 'en') text = trSide(tr(text));
+        return plain.call(this, text, ...rest);
+      };
+    }
+    const trFrom = new WeakMap(), TR_ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
+    function trText(node) {
+      const was = trFrom.get(node), now = node.data, en = was && was.out === now ? was.en : now, out = tr(en);
+      if (out === now) return;
+      trFrom.set(node, { en, out });
+      node.data = out;
+    }
+    function trAttrs(el) {
+      for (const a of TR_ATTRS) {
+        const now = el.getAttribute(a);
+        if (!now) continue;
+        const all = trFrom.get(el) || {}, was = all[a], en = was && was.out === now ? was.en : now, out = tr(en);
+        if (out === now) continue;
+        all[a] = { en, out };
+        trFrom.set(el, all);
+        el.setAttribute(a, out);
+      }
+    }
+    function trTree(top) {
+      if (top.nodeType === 3) { if (top.parentElement && !top.parentElement.closest('script, style, textarea, [data-no-tr]')) trText(top); return; }
+      if (top.nodeType !== 1 || top.closest('[data-no-tr]')) return;
+      const walk = document.createTreeWalker(top, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 1 && (/^(SCRIPT|STYLE)$/.test(n.nodeName) || n.hasAttribute('data-no-tr')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+      for (let n = top; n; n = walk.nextNode()) { if (n.nodeType === 3) { if (n.parentNode.nodeName !== 'TEXTAREA') trText(n); } else trAttrs(n); }
+    }
+    const trWatch = new MutationObserver((list) => {
+      for (const m of list) {
+        if (m.type === 'childList') m.addedNodes.forEach(trTree);
+        else if (m.type === 'characterData') trTree(m.target);
+        else if (!m.target.closest('[data-no-tr]')) trAttrs(m.target);
+      }
+    });
+    const rightToLeft = () => lang === 'ar' || lang === 'ur';
+    function setLang(id) {
+      if (id !== 'en' && !roveLang.words[id]) return;
+      trWatch.disconnect();
+      lang = id;
+      langWords = id === 'en' ? null : new Map(Object.entries(roveLang.words[id]).map(([k, v]) => [k.toLowerCase(), v]));
+      langDates = {};
+      trKept.clear();
+      textWidthCache.clear();
+      document.documentElement.lang = id === 'zh' ? 'zh-Hans' : id;
+      document.body.dir = rightToLeft() ? 'rtl' : 'ltr'; // on the body only, so that pictures drawn off the page keep their direction
+      document.body.classList.toggle('joined-letters', /^(hi|bn|mr|te|ta|gu|ur|kn|or|ml|pa|ar|th)$/.test(id));
+      trTree(document.body);
+      if (id !== 'en') trWatch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
+      $('langSelect').value = id;
+      requestRender(true);
+    }
+    $('langSelect').addEventListener('change', async () => {
+      const box = $('langSelect'), id = box.value;
+      if (state.exporting) { box.value = lang; return; }
+      try {
+        if (id !== 'en') await roveLang.load(id);
+        if (box.value !== id) return; // another one was picked meanwhile
+        if (state.exporting) { box.value = lang; return; }
+        setLang(id);
+        saveSetting('lang', id);
+      } catch (_) {
+        if (box.value === id) box.value = lang;
+        showError('This language could not be loaded. Check your connection and try again.');
+      }
+    });
+
+    /* =========================================================================
+       17B. POSTER, SURPRISE ME AND HOME SCREEN
+    ========================================================================= */
+    /* One A4 page at 300 dots an inch: the map in the video's style, then the title, dates and figures */
+    async function drawPoster() {
+      const W = 2480, H = 3508, u = W / 100, K = lookNow(), T = getTitle(), S = state.summary, trips = state.trips, c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d'), paper = `rgb(${K.veil})`, mx = 6 * u, my = 6 * u, mw = W - 12 * u, mh = 98 * u;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const t of trips) for (let i = 0; i < t.n; i++) { const x = t.mxArr[i], y = t.myArr[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const zoom = Math.max(1.6, Math.min(15, Math.log2(Math.min((mw - 24 * u) / Math.max(1e-7, x1 - x0), (mh - 26 * u) / Math.max(1e-7, y1 - y0)) / TILE_SIZE)));
+      const world = Math.pow(2, zoom) * TILE_SIZE, ox = mx + mw / 2 - (x0 + x1) / 2 * world, oy = world <= mh ? my + (mh - world) / 2 : Math.max(my + mh - world, Math.min(my, my + mh / 2 - (y0 + y1) / 2 * world));
+      g.fillStyle = paper;
+      g.fillRect(0, 0, W, H);
+      g.save();
+      rRect(g, mx, my, mw, mh, K.border ? 0 : 1.6 * u);
+      g.clip();
+      g.fillStyle = K.sea || (painted() ? '#070e1a' : '#aad3df');
+      g.fillRect(mx, my, mw, mh);
+
+      // Tiles about twice their usual size, so the names on the map can still be read on paper
+      const refused = await tileMgr.isRefused(), z = Math.max(1, Math.min(16, Math.round(zoom - 1))), n = 1 << z, size = world / n, jobs = [], done = [];
+      if (!refused) for (let ty = Math.max(0, Math.floor((my - oy) / size)); ty < n && ty * size + oy < my + mh; ty++) for (let tx = Math.floor((mx - ox) / size); tx * size + ox < mx + mw; tx++) jobs.push([tx, ty]);
+      let missing = refused ? 1 : 0;
+      await Promise.race([Promise.all(Array.from({ length: 6 }, async () => {
+        while (jobs.length) {
+          const [tx, ty] = jobs.shift(), img = await tileMgr.loadTile(`https://tile.openstreetmap.org/${z}/${((tx % n) + n) % n}/${ty}.png`);
+          if (img) done.push([img, tx, ty]); else missing++;
+        }
+      })), new Promise((r) => setTimeout(() => { missing += jobs.length ? 1 : 0; jobs.length = 0; r(); }, 20000))]);
+      if (missing) { // built-in coastlines stand in wherever the map could not load
+        g.save();
+        for (let wrap = -1; wrap <= 2; wrap++) {
+          g.setTransform(world / 65536, 0, 0, world / 65536, ox + wrap * world, oy);
+          g.fillStyle = K.dark ? '#1b2a40' : '#f2ead8';
+          for (const shape of getLand()) g.fill(shape.path, 'evenodd');
+        }
+        g.restore();
+      }
+      const t = document.createElement('canvas'), tg = t.getContext('2d', { willReadFrequently: true });
+      t.width = t.height = TILE_SIZE;
+      g.imageSmoothingQuality = 'high';
+      for (const [img, tx, ty] of done) {
+        let pic = img;
+        if (painted()) {
+          tg.drawImage(img, 0, 0, TILE_SIZE, TILE_SIZE);
+          const id = tg.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+          recolorNatural(id.data, PAINTS[state.style], z >= DETAIL_Z);
+          tg.putImageData(id, 0, 0);
+          pic = t;
+        }
+        g.drawImage(pic, tx * size + ox, ty * size + oy, size + 0.8, size + 0.8);
+      }
+
+      // The route, then a dot and a name for each city
+      g.lineCap = g.lineJoin = 'round';
+      const path = new Path2D(), color = lineOf(trips[0]), glow = K.glow === undefined ? 1 : K.glow;
+      for (const q of trips) {
+        let px = 1e9, py = 1e9;
+        for (let i = 0; i < q.n; i++) {
+          const x = q.mxArr[i] * world + ox, y = q.myArr[i] * world + oy;
+          if (i && i < q.n - 1 && Math.abs(x - px) + Math.abs(y - py) < 1.5) continue;
+          if (i) path.lineTo(x, y); else path.moveTo(x, y);
+          px = x; py = y;
+        }
+      }
+      g.strokeStyle = color;
+      if (glow) for (const [w, a] of [[2.9, 0.10], [1.9, 0.18], [1.15, 0.34]]) { g.globalAlpha = Math.min(1, a * glow); g.lineWidth = w * u; g.stroke(path); }
+      g.globalAlpha = 1;
+      g.strokeStyle = K.core;
+      g.lineWidth = 0.62 * u;
+      g.stroke(path);
+      const s = u * 0.15, all = Array.from(state.cityMetaMap.values()), kept = all.filter((q) => q.isHighlighted3h), set = [];
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      for (const q of kept.length ? kept : all) {
+        const x = q.mx * world + ox, y = q.my * world + oy;
+        g.font = `700 ${11.5 * s}px ${FONT_FAM}`;
+        const w = g.measureText(q.city).width + 20 * s, h = 22 * s, cy = y - 20 * s;
+        if (x < mx + 2 * u || x > mx + mw - 2 * u || y < my + 2 * u || y > my + mh - 2 * u) continue;
+        g.beginPath(); g.arc(x, y, 5.2 * s, 0, Math.PI * 2);
+        g.fillStyle = K.dot; g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 2 * s; g.stroke();
+        const cx = Math.max(mx + w / 2 + u, Math.min(mx + mw - w / 2 - u, x));
+        if (set.length > 25 || set.some((b) => Math.abs(b.x - cx) < (b.w + w) * 0.52 && Math.abs(b.y - cy) < h * 1.25)) continue;
+        set.push({ x: cx, y: cy, w });
+        drawPanel(1, cx - w / 2, cy - h / 2, w, h, 11 * s, s, g);
+        g.fillStyle = K.ink;
+        g.fillText(q.city, cx, cy);
+      }
+      g.restore();
+      if (K.border) { g.strokeStyle = `rgba(${K.edge}, 0.9)`; for (const [gap, line] of [[2.2, 0.35], [3.1, 0.12]]) { g.lineWidth = line * u; g.strokeRect(gap * u, gap * u, W - gap * 2 * u, H - gap * 2 * u); } }
+      g.strokeStyle = `rgba(${K.edge}, ${K.dark ? 0.35 : 0.6})`;
+      g.lineWidth = 0.14 * u;
+      rRect(g, mx, my, mw, mh, K.border ? 0 : 1.6 * u);
+      g.stroke();
+
+      // Words
+      g.textAlign = 'center';
+      g.textBaseline = 'alphabetic';
+      const write = (text, x, y, most, px, weight, ink) => {
+        let q = px;
+        text = trSide(text);
+        const font = () => { g.font = `${weight} ${q * u}px ${FONT_FAM}`; return g.measureText(text).width; };
+        while (font() > most && q > px * 0.35) q *= 0.96;
+        g.fillStyle = ink;
+        g.fillText(text, x, y, most);
+      };
+      const title = STYLES[state.style].caps ? T.place.toUpperCase() : T.place, wide = mw - 4 * u;
+      if (K.lit) { g.shadowColor = K.lit; g.shadowBlur = 2 * u; }
+      write(title, W / 2, 113 * u, wide, 7, 800, K.ink);
+      g.shadowColor = 'transparent';
+      g.fillStyle = K.accent;
+      g.fillRect(W / 2 - 6 * u, 115 * u, 12 * u, 0.4 * u);
+      write([T.dates, T.by].filter(Boolean).map(tr).join('  ·  '), W / 2, 119.4 * u, wide, 2.3, 600, K.ink);
+      const figures = [[distRound(S.totalKm), tr('Distance')]];
+      if (!state.untimed && S.daysCount) figures.push([numFmt.format(S.daysCount), tr(S.daysCount === 1 ? 'Day' : 'Days')]);
+      const cities = (kept.length ? kept : all).length;
+      if (cities) figures.push([numFmt.format(cities), tr(cities === 1 ? 'City' : 'Cities')]);
+      if (S.countries.length > 1) figures.push([numFmt.format(S.countries.length), tr('Countries')]);
+      else if (S.gainM > 30) figures.push([heightText(S.gainM), tr('Climbed')]);
+      figures.forEach(([big, small], i) => {
+        const x = W / 2 + (i - (figures.length - 1) / 2) * 21 * u;
+        write(tr(big), x, 127.4 * u, 19 * u, 4, 800, K.ink);
+        write(small, x, 130.3 * u, 19 * u, 1.8, 600, K.brand);
+      });
+      drawLogoEmblem(mx + 2 * u, 135.2 * u, 1.7 * u, K, g);
+      g.textAlign = 'left';
+      write('ROVELOG', mx + 4.6 * u, 135.9 * u, 20 * u, 1.6, 700, K.ink);
+      g.textAlign = 'right';
+      write('Map data © OpenStreetMap contributors', mx + mw, 135.9 * u, 50 * u, 1.35, 500, K.ink);
+      return { canvas: c, missing };
+    }
+    /* A PDF of one A4 page that is one picture */
+    async function picturePdf(jpeg, w, h) {
+      const enc = new TextEncoder(), parts = [], at = [], pic = new Uint8Array(await jpeg.arrayBuffer());
+      let size = 0;
+      const put = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); size += b.length; };
+      const obj = (body) => { at.push(size); put(`${at.length} 0 obj\n${body}\nendobj\n`); };
+      const draw = 'q 595.28 0 0 841.89 0 0 cm /P Do Q';
+      put('%PDF-1.4\n');
+      obj('<< /Type /Catalog /Pages 2 0 R >>');
+      obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 4 0 R /Resources << /XObject << /P 5 0 R >> >> >>');
+      obj(`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
+      at.push(size);
+      put(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pic.length} >>\nstream\n`);
+      put(pic);
+      put('\nendstream\nendobj\n');
+      const xref = size;
+      put(`xref\n0 6\n0000000000 65535 f \n${at.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+    const posterBox = $('posterDialog');
+    if (posterBox && posterBox.showModal) {
+      let jpeg = null, run = 0;
+      const save = (blob, name) => {
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        $('posterStatus').textContent = 'Saved. It is in your downloads.';
+      };
+      $('btnPoster').addEventListener('click', async () => {
+        if (state.exporting) return;
+        if (!state.hasData || !state.trips.length) { showError('There are no trips to share. Change the filters or load a file first.'); return; }
+        const mine = ++run, view = $('posterView');
+        if (view.src) { URL.revokeObjectURL(view.src); view.removeAttribute('src'); }
+        jpeg = null;
+        $('btnPosterPdf').disabled = $('btnPosterJpg').disabled = true;
+        $('btnPosterShare').hidden = true;
+        $('posterStatus').textContent = 'Drawing the map...';
+        posterBox.showModal();
+        try {
+          const { canvas: c, missing } = await drawPoster(), blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+          c.width = c.height = 1;
+          if (mine !== run) return;
+          if (!blob) throw new Error('This device is out of memory.');
+          jpeg = blob;
+          view.src = URL.createObjectURL(blob);
+          $('btnPosterPdf').disabled = $('btnPosterJpg').disabled = false;
+          const file = new File([blob], 'rovelog-poster.jpg', { type: 'image/jpeg' });
+          $('btnPosterShare').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+          $('posterStatus').textContent = missing ? 'Parts of the map could not load. Check your connection, then open the poster again.' : '';
+        } catch (err) {
+          if (mine === run) $('posterStatus').textContent = 'The poster could not be made: ' + (err.message || err);
+        }
+      });
+      $('btnPosterJpg').addEventListener('click', () => { if (jpeg) save(jpeg, 'rovelog-poster.jpg'); });
+      $('btnPosterPdf').addEventListener('click', async () => { if (jpeg) save(await picturePdf(jpeg, 2480, 3508), 'rovelog-poster.pdf'); });
+      $('btnPosterShare').addEventListener('click', () => { if (jpeg) navigator.share({ files: [new File([jpeg], 'rovelog-poster.jpg', { type: 'image/jpeg' })] }).catch(() => {}); });
+      $('btnPosterClose').addEventListener('click', () => posterBox.close());
+      posterBox.addEventListener('click', (e) => { if (e.target === posterBox) posterBox.close(); });
+      posterBox.addEventListener('close', () => { run++; });
+    }
+
+    /* Surprise me: a style, music, length and camera that suit the trip, never the same look twice in a row */
+    $('btnSurprise').addEventListener('click', () => {
+      if (state.exporting || !state.hasData || !state.trips.length) return;
+      const any = (list) => list[Math.floor(Math.random() * list.length)], other = (all, now) => any(all.filter((q) => q !== now));
+      const style = other(Object.keys(STYLES), state.style), fit = { classic: ['road', 'golden', 'rain'], vintage: ['golden', 'rain'], neon: ['night', 'road'], minimal: ['road', 'golden'] }[style];
+      const music = state.music === 'own' && state.song ? 'own' : other(fit, state.music);
+      let x0 = 1, x1 = 0;
+      for (const t of state.trips) for (let i = 0; i < t.n; i += Math.max(1, t.n >> 5)) { x0 = Math.min(x0, t.mxArr[i]); x1 = Math.max(x1, t.mxArr[i]); }
+      const camera = x1 - x0 > 0.06 ? any(['ultrawide', 'wide', 'wide']) : any(['wide', 'balanced', 'close']);
+      const shown = photos.filter((p) => p.spot).length, seconds = Math.max(15, Math.min(60, Math.round((17 + Math.min(20, state.trips.length * 2.5) + shown * 2 + Math.random() * 8) / 5) * 5));
+      state.camMode = $('camViewSelect').value = camera;
+      releaseMap();
+      setDuration(seconds);
+      setStyle(style);
+      setMusic(music);
+      for (const [k, v] of [['style', style], ['camera', camera], ['seconds', seconds], ['music', music === 'own' ? '' : music]]) saveSetting(k, v);
+      tripTouched();
+      player.muted = false;
+      setText('btnSound', 'Mute');
+      wakeSound();
+      state.camInit = false;
+      state.curSec = 0;
+      plannedTo = 0;
+      state.playing = true;
+      updateScrubberDOM();
+      $('surpriseNote').textContent = [STYLES[style].name, music === 'own' ? 'My own song' : TRACKS[music].name, `${seconds} seconds`, { ultrawide: 'Ultra-Wide camera', wide: 'Wide camera', balanced: 'Balanced camera', close: 'Close camera' }[camera]].map(tr).join(' · ');
+    });
+
+    /* Home Screen: Chrome and Edge ask by themselves; iPhones are shown how. Also opens without internet, except the map. */
+    (function () {
+      const web = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname), buttons = document.querySelectorAll('[data-install]');
+      const inside = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      let ask = null;
+      const offer = (on) => buttons.forEach((b) => { b.hidden = !on; });
+      if (web && 'serviceWorker' in navigator) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000));
+      if (inside || !web) return;
+      addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; offer(true); });
+      addEventListener('appinstalled', () => { ask = null; offer(false); });
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) offer(true);
+      buttons.forEach((b) => b.addEventListener('click', async () => {
+        if (!ask) { $('installDialog').showModal(); return; }
+        const q = ask;
+        ask = null;
+        q.prompt();
+        offer(false); // the browser offers it again when it is ready
+      }));
+      $('btnInstallClose').addEventListener('click', () => $('installDialog').close());
+    })();
+
+    /* =========================================================================
+       17C. MUSIC
+       Four tunes played by the code below, or the visitor's own song. Arrivals, photos and slides wait for the beat
+       (see onBeat), and the built-in tunes ring a bell at each of them.
+    ========================================================================= */
+    const SOUND_HZ = 44100, RECORD_WITH_SOUND = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.640028,mp4a.40.2'];
+    const offlineSound = (sec) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, Math.ceil(sec * SOUND_HZ), SOUND_HZ);
+    const renderSound = (c) => new Promise((resolve, reject) => { c.oncomplete = (e) => resolve(e.renderedBuffer); const p = c.startRendering(); if (p && p.catch) p.catch(reject); });
+    /* Moments of the video worth a bell: arrivals and photos, or the slides of a Recap */
+    function musicMarks() {
+      const all = state.review && state.trips.length ? getReview().scenes.slice(1).map((q) => q.t0) : [...state.schedule.slice(0, -1).map((q) => q.end), ...state.photoShow.map((q) => q.t0)].sort((a, b) => a - b), out = [];
+      for (const t of all) if (!out.length || t - out[out.length - 1] > 1.2) out.push(Math.round(t * 100) / 100);
+      return out;
+    }
+    /* stale: says when another tune was chosen meanwhile */
+    async function composeMusic(id, sec, marks, endAt, stale) {
+      const { bpm, root, chords } = TRACKS[id], last = offlineSound(sec), beat = 60 / bpm, bar = beat * 4, hz = (n) => 440 * 2 ** ((n - 69) / 12);
+      let seed = 7;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      const noise = last.createBuffer(1, SOUND_HZ, SOUND_HZ), nd = noise.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = rnd() * 2 - 1;
+      // The instruments below play into c, which holds one bar at a time: a browser works through every note of a piece for its whole length, so short pieces are many times faster
+      let c = null, dry = null, wet = null;
+      const tail = last.createBuffer(2, SOUND_HZ * 2, SOUND_HZ);
+      for (let ch = 0; ch < 2; ch++) { const d = tail.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (rnd() * 2 - 1) * (1 - i / d.length) ** 3.2; }
+      const score = [], written = (play, at) => (...a) => { score.push({ t: a[at], play, at, a }); };
+      const voice = (t, len, peak, { attack = 0.006, to = 0, cut = 0, type = 'lowpass', pan = 0, ring = 0.5, hold = 0 } = {}) => {
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(peak, t + attack);
+        if (hold) g.gain.setValueAtTime(peak, t + Math.max(attack, hold));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        let last = g;
+        if (cut) { const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(cut, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + len); g.connect(f); last = f; }
+        if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; last.connect(p); last = p; }
+        last.connect(dry);
+        if (ring) { const r = c.createGain(); r.gain.value = ring; last.connect(r); r.connect(wet); }
+        return g;
+      };
+      const osc = (type, f, t, len, into, detune = 0) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune; o.connect(into); o.start(t); o.stop(t + len); return o; };
+      const hiss = (t, len, into) => { const n = c.createBufferSource(); n.buffer = noise; n.connect(into); n.start(t, rnd() * 0.5, len); };
+      const pluck = written((n, t, peak, pan = 0, len = 0.9) => { const g = voice(t, len, peak, { cut: 4200, to: 900, pan, ring: 0.7 }); osc('triangle', hz(n), t, len, g); osc('sine', hz(n + 12), t, len, g, 4); }, 1);
+      const keys = written((n, t, peak, pan = 0, len = 1.9) => { const g = voice(t, len, peak, { cut: 2600, to: 700, pan, ring: 0.9 }); osc('sine', hz(n), t, len, g); osc('triangle', hz(n), t, len, g, 3); }, 1);
+      const pad = written((notes, t, len, peak, cut = 1100) => { for (const [i, n] of notes.entries()) { const g = voice(t, len, peak, { attack: Math.min(0.5, len * 0.3), hold: len * 0.62, cut, pan: (i % 2 ? 1 : -1) * 0.35, ring: 0.8 }); osc('sawtooth', hz(n), t, len, g, -7); osc('sawtooth', hz(n), t, len, g, 7); } }, 1);
+      const bass = written((n, t, len, peak) => { const g = voice(t, len, peak, { attack: 0.012, hold: len * 0.5, cut: 520, ring: 0 }); osc('triangle', hz(n), t, len, g); osc('sine', hz(n), t, len, g); }, 1);
+      const kick = written((t, peak) => { const g = voice(t, 0.3, peak, { attack: 0.003, ring: 0 }), o = osc('sine', 125, t, 0.3, g); o.frequency.exponentialRampToValueAtTime(46, t + 0.11); }, 0);
+      const clap = written((t, peak) => hiss(t, 0.2, voice(t, 0.19, peak, { attack: 0.002, cut: 1900, type: 'bandpass', ring: 0.8 })), 0);
+      const hat = written((t, peak, len = 0.05) => hiss(t, len + 0.02, voice(t, len, peak, { attack: 0.002, cut: 7800, type: 'highpass', pan: 0.25, ring: 0.1 })), 0);
+      const bell = written((n, t, peak) => { const g = voice(t, 2.2, peak, { ring: 1 }); osc('sine', hz(n), t, 2.2, g); const h = voice(t, 1.1, peak * 0.35, { ring: 1 }); osc('sine', hz(n) * 2.76, t, 1.1, h); }, 1);
+      const saw = written((n, t, len, cut) => { const g = voice(t, len, 0.20, { cut, to: 200, ring: 0 }); osc('sawtooth', hz(n), t, len, g); osc('sine', hz(n - (n > root ? 12 : 0)), t, len, g); }, 1);
+      const arp = written((n, t, peak, cut, pan) => { const g = voice(t, 0.22, peak, { cut, to: 500, pan, ring: 0.9 }); osc('square', hz(n), t, 0.22, g); }, 1);
+      const drum = written((f, t, peak, len = 0.2) => { const g = voice(t, len, peak, { attack: 0.002, ring: 0.35 }), o = osc('sine', f * 1.35, t, len, g); o.frequency.exponentialRampToValueAtTime(f, t + 0.03); hiss(t, 0.02, voice(t, 0.02, peak * 0.25, { attack: 0.001, cut: 2400, type: 'bandpass', ring: 0 })); }, 1);
+      const flute = written((n, t, len, peak) => {
+        const g = voice(t, len, peak, { attack: 0.07, hold: len * 0.7, cut: 3000, ring: 1 }), o = osc('sine', hz(n), t, len, g), sway = c.createOscillator(), depth = c.createGain();
+        osc('triangle', hz(n), t, len, g, 2);
+        sway.frequency.value = 5.2; depth.gain.setValueAtTime(0, t); depth.gain.linearRampToValueAtTime(hz(n) * 0.008, t + Math.min(0.4, len * 0.6));
+        sway.connect(depth); depth.connect(o.frequency); sway.start(t); sway.stop(t + len);
+        hiss(t, Math.min(0.9, len), voice(t, len, peak * 0.05, { attack: 0.05, cut: 2600, type: 'bandpass' }));
+      }, 1);
+      const until = (t) => t < endAt - 0.02, bars = Math.ceil(endAt / bar);
+      for (let b = 0; b < bars; b++) {
+        const t = b * bar, ch = chords[b % chords.length], low = root + ch[0] - (ch[0] > 7 ? 12 : 0), full = b > 1, late = b >= bars / 2, len = Math.min(bar, endAt - t);
+        const at = (beats, play) => { if (until(t + beats * beat)) play(t + beats * beat); };
+        if (id === 'road') {
+          [0, 2, 1, 2, 0, 2, 1, 2].forEach((k, i) => at(i / 2, (q) => pluck(root + 12 + ch[k] + (i === 4 ? 12 : 0), q, i % 4 ? 0.13 : 0.17, i % 2 ? 0.4 : -0.4)));
+          pad(ch.map((n) => root + 12 + n), t, len + 0.1, 0.018, 1300);
+          for (const [x, n] of [[0, 1.3], [1.5, 0.45], [2.5, 1.3]]) at(x, (q) => bass(low - 12, q, n * beat, b ? 0.26 : 0.16));
+          if (full) for (let i = 0; i < 4; i++) { at(i, (q) => kick(q, 0.42)); at(i + 0.5, (q) => hat(q, 0.07)); if (i % 2) at(i, (q) => clap(q, 0.20)); }
+          if (late) [[[0, 7], [1, 9], [2, 12], [3, 9]], [[0, 11], [1.5, 9], [2, 7]], [[0, 9], [1, 12], [2, 16], [3.5, 14]], [[0, 12], [2, 9], [3, 7]]][b % 4].forEach(([x, n]) => at(x, (q) => keys(root + 24 + n, q, 0.13, 0.15, 1.2)));
+        } else if (id === 'golden') {
+          pad(ch.map((n) => root + n), t, len + 0.3, 0.026, 900);
+          [0, 1, 2, 3, 2, 1].forEach((k, i) => at(i * 0.5 + (i > 3 ? 0.5 : 0), (q) => keys(root + 12 + ch[k], q, 0.16, i % 2 ? 0.3 : -0.3)));
+          at(0, (q) => bass(low - 12, q, beat * 2.6, 0.24)); at(3, (q) => bass(low - 12, q, beat * 0.9, 0.17));
+          if (full) { at(0, (q) => kick(q, 0.30)); at(2.5, (q) => kick(q, 0.22)); at(1, (q) => clap(q, 0.07)); at(3, (q) => clap(q, 0.08)); for (let i = 0; i < 8; i++) at(i / 2, (q) => hat(q, i % 2 ? 0.045 : 0.025)); }
+          if (late) [[[0, 16], [1.5, 14], [2.5, 11]], [[0, 14], [2, 11]], [[0, 12], [1, 16], [2.5, 19]], [[0, 16], [2, 12], [3, 9]]][b % 4].forEach(([x, n]) => at(x, (q) => bell(root + 12 + n, q, 0.07)));
+        } else if (id === 'night') {
+          pad(ch.map((n) => root + 12 + n), t, len + 0.1, 0.03, 1500);
+          for (let i = 0; i < 8; i++) at(i / 2, (q) => saw(low - 12 + (i === 7 ? 12 : 0), q, beat * 0.42, b < 2 ? 420 : 900));
+          if (b) for (let i = 0; i < 16; i++) at(i / 4, (q) => arp(root + 24 + ch[[0, 1, 2, 1][i % 4]] + (i % 8 > 5 ? 12 : 0), q, i % 4 ? 0.032 : 0.05, late ? 3600 : 2000, i % 2 ? 0.5 : -0.5));
+          if (full) for (let i = 0; i < 4; i++) { at(i, (q) => kick(q, 0.46)); at(i + 0.5, (q) => hat(q, 0.06)); if (i % 2) at(i, (q) => clap(q, 0.30)); }
+          if (late) [[[0, 12], [1.5, 15], [2.5, 19]], [[0, 20], [2, 19]], [[0, 15], [1, 19], [2, 22]], [[0, 22], [2, 17], [3, 14]]][b % 4].forEach(([x, n]) => at(x, (q) => keys(root + 24 + n, q, 0.09, -0.2, 1.1)));
+        } else {
+          pad([root, root + 7], t, len + 0.5, 0.030, 520);
+          [[0, 7], [1, 12], [2, 12], [3, 0]].forEach(([x, n]) => at(x, (q) => keys(root + n, q, 0.13, x % 2 ? 0.35 : -0.35, 2.6))); // the four strings of a tanpura
+          if (full) [[0, 92, 0.34], [0.5, 330, 0.12], [0.75, 330, 0.08], [1, 330, 0.17], [1.5, 110, 0.20], [2, 92, 0.30], [2.5, 330, 0.12], [3, 330, 0.17], [3.25, 330, 0.07], [3.5, 260, 0.13]].forEach(([x, f, v]) => at(x, (q) => drum(f, q, v, f < 200 ? 0.34 : 0.16)));
+          if (b) [[[0, 7, 1.4], [1.5, 9, 0.5], [2, 12, 1.9]], [[0, 9, 0.9], [1, 7, 0.9], [2, 4, 1.9]], [[0, 4, 0.5], [0.5, 7, 0.5], [1, 9, 1.4], [2.5, 7, 1.4]], [[0, 2, 1.4], [1.5, 4, 0.4], [2, 0, 1.9]], [[0, 12, 1.9], [2, 14, 0.9], [3, 12, 0.9]], [[0, 9, 1.4], [1.5, 7, 0.4], [2, 4, 0.9], [3, 2, 0.9]], [[0, 0, 0.9], [1, 2, 0.5], [1.5, 4, 0.5], [2, 7, 1.9]], [[1, 4, 0.9], [2, 0, 1.9]]][(b - 1) % 8].forEach(([x, n, v]) => at(x, (q) => flute(root + 24 + n, q, Math.min(v * beat, endAt - q + 0.3), 0.15)));
+        }
+      }
+      for (const t of marks) if (until(t)) bell(root + 36 + (id === 'rain' ? 0 : chords[Math.floor(t / bar + 0.01) % chords.length][2]), t, 0.10);
+      // The summary: home to the first chord, which fades with the video
+      const rest = Math.max(1.5, sec - endAt), home = chords[0];
+      const soft = id === 'night' || id === 'rain' ? 0.55 : 0.8;
+      pad(home.map((n) => root + 12 + n), endAt, rest, 0.03 * soft, 1000);
+      bass(root - 12, endAt, rest * 0.9, 0.22 * soft);
+      kick(endAt, 0.36);
+      home.forEach((n, i) => { keys(root + 12 + n, endAt + i * beat / 2, 0.16 * soft, 0, 2.4); bell(root + 24 + n, endAt + (4 + i) * beat / 2, 0.06); });
+
+      // Bar by bar: channels 0 and 1 are the notes, 2 and 3 the part of them that rings in the room
+      const mix = [0, 1].map(() => last.createBuffer(2, last.length, SOUND_HZ));
+      for (let b = 0; b <= bars; b++) {
+        const from = b === bars ? endAt : b * bar, notes = score.filter((n) => (b === bars ? n.t >= endAt - 0.02 : n.t < endAt - 0.02 && n.t >= from - 0.001 && n.t < from + bar - 0.001));
+        const size = Math.min(last.length - Math.round(from * SOUND_HZ), Math.ceil((b === bars ? sec : bar + 2.8) * SOUND_HZ));
+        if (!notes.length || size < 200) continue;
+        c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(4, size, SOUND_HZ);
+        const all = c.createChannelMerger(4);
+        c.destination.channelInterpretation = 'discrete';
+        [dry, wet] = [0, 1].map((k) => {
+          const g = c.createGain(), two = c.createChannelSplitter(2);
+          g.channelCount = 2; g.channelCountMode = 'explicit';
+          g.connect(two); two.connect(all, 0, k * 2); two.connect(all, 1, k * 2 + 1);
+          return g;
+        });
+        all.connect(c.destination);
+        for (const { play, at, a, t } of notes) { const now = a.slice(); now[at] = Math.max(0, t - from); play(...now); }
+        const part = await renderSound(c);
+        if (stale()) throw new Error('stale');
+        for (let k = 0; k < 4; k++) { const d = part.getChannelData(k), to = mix[k >> 1].getChannelData(k & 1), i0 = Math.round(from * SOUND_HZ); for (let i = 0; i < size; i++) to[i0 + i] += d[i]; }
+      }
+      // All of it through the room and a gentle limiter
+      const out = last.createDynamicsCompressor(), room = last.createConvolver(), ring = last.createGain();
+      out.threshold.value = -14; out.ratio.value = 3;
+      ring.gain.value = 0.16;
+      room.buffer = tail;
+      mix.forEach((m, k) => { const n = last.createBufferSource(); n.buffer = m; n.connect(k ? ring : out); n.start(0); });
+      ring.connect(room); room.connect(out); out.connect(last.destination);
+      return renderSound(last);
+    }
+    /* The visitor's song from the chosen second, over again when it is shorter than the video */
+    async function cutSong(song, sec) {
+      const c = offlineSound(sec), from = Math.min(song.start, Math.max(0, song.buffer.duration - 1));
+      for (let t = 0, at = from; t < sec; t += song.buffer.duration - at, at = 0) { const n = c.createBufferSource(); n.buffer = song.buffer; n.connect(c.destination); n.start(t, at); }
+      return renderSound(c);
+    }
+    /* Even loudness, no clicks at the start and a soft end */
+    function finishSound(buffer) {
+      const chs = [0, 1].map((i) => buffer.getChannelData(Math.min(i, buffer.numberOfChannels - 1))), n = buffer.length, out = Math.min(n, SOUND_HZ * 2.2), into = SOUND_HZ * 0.02;
+      let peak = 0.01, sum = 1e-6;
+      for (const d of chs) for (let i = 0; i < n; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; sum += v * v; }
+      const gain = Math.min(0.17 / Math.sqrt(sum / (n * 2)), 2.2 * 0.86 / peak);
+      for (const d of chs) {
+        for (let i = 0; i < n; i++) {
+          let v = d[i] * gain;
+          const a = Math.abs(v);
+          if (a > 0.66) v = Math.sign(v) * (0.66 + 0.26 * Math.tanh((a - 0.66) / 0.26)); // loud moments bend instead of breaking
+          d[i] = v * (i < into ? i / into : 1) * (i > n - out ? ((n - i) / out) ** 1.5 : 1);
+        }
+      }
+      return buffer;
+    }
+    /* Tempo and first beat of a song from the sudden rises in its loudness, or null when it has no clear beat */
+    function findBeat(buffer, start) {
+      const HOP = 512, rate = buffer.sampleRate / HOP, d = buffer.getChannelData(0), from = Math.floor(start * buffer.sampleRate), n = Math.min(Math.floor((buffer.length - from) / HOP), Math.floor(rate * 60));
+      if (n < rate * 8) return null;
+      const rise = new Float32Array(n);
+      let was = 0, low = 0;
+      for (let i = 0; i < n; i++) {
+        let sum = 0;
+        for (let k = from + i * HOP, e = k + HOP; k < e; k++) { low += 0.02 * (d[k] - low); sum += low * low * 6 + d[k] * d[k]; }
+        const loud = Math.log(1e-5 + sum / HOP);
+        rise[i] = Math.max(0, loud - was);
+        was = loud;
+      }
+      rise[0] = 0;
+      const mean = rise.reduce((a, b) => a + b, 0) / n;
+      for (let i = 0; i < n; i++) rise[i] -= mean;
+      const match = (lag) => { let v = 0; const a = Math.floor(lag), f = lag - a; for (let i = 0; i + a + 1 < n; i++) v += rise[i] * (rise[i + a] * (1 - f) + rise[i + a + 1] * f); return v / (n - lag); };
+      const all = match(0) || 1;
+      let best = 0, top = -Infinity;
+      for (let bpm = 70; bpm <= 170; bpm += 0.5) { const lag = 60 / bpm * rate, v = (match(lag) + 0.5 * match(lag * 2)) * Math.exp(-0.5 * (Math.log2(bpm / 112) / 0.9) ** 2); if (v > top) { top = v; best = bpm; } }
+      if (match(60 / best * rate) / all < 0.06) return null;
+      // Finer: the tempo and start whose beats gather the most rises over the whole minute
+      let pick = null;
+      for (let bpm = best - 0.6; bpm <= best + 0.6; bpm += 0.05) {
+        const lag = 60 / bpm * rate;
+        for (let p = 0; p < lag; p++) { let v = 0; for (let x = p; x < n; x += lag) { const i = Math.round(x); v += Math.max(rise[i] || 0, rise[i + 1] || 0); } v /= n / lag; if (!pick || v > pick.v) pick = { v, len: lag / rate, at: p / rate }; }
+      }
+      return { len: pick.len, at: pick.at };
+    }
+    /* The finished music for the video on screen, made once for each choice */
+    let soundtrack = { key: '', buffer: null, job: null };
+    function soundKey() {
+      const own = state.music === 'own';
+      return !state.music || own && !state.song || !state.trips.length ? '' : JSON.stringify([state.music, state.durationSec, own ? [state.song.name, state.song.start] : [getSoundEnd(), musicMarks()]]);
+    }
+    const getSoundEnd = () => (state.review && state.trips.length ? getReview().scenes.slice(-1)[0].t0 : getOutroStart());
+    function getSoundtrack() {
+      const key = soundKey();
+      if (!key) return Promise.resolve(null);
+      if (soundtrack.key !== key) {
+        const mine = soundtrack = { key, buffer: null, job: null };
+        mine.job = (state.music === 'own' ? cutSong(state.song, state.durationSec) : composeMusic(state.music, state.durationSec, musicMarks(), getSoundEnd(), () => soundtrack !== mine)).then((b) => (mine.buffer = finishSound(b)));
+        mine.job.catch(() => { if (soundtrack === mine) soundtrack = { key: '', buffer: null, job: null }; });
+      }
+      return soundtrack.job;
+    }
+    let musicTimer = 0;
+    function musicChanged() {
+      clearTimeout(musicTimer);
+      if (state.music) musicTimer = setTimeout(() => { if (!state.exporting && player.ctx) getSoundtrack().catch(() => {}); }, 350);
+    }
+    /* Music in the preview. It starts only after a tap, and follows the playhead. */
+    const player = { ctx: null, node: null, buffer: null, t0: 0, muted: false };
+    function wakeSound() {
+      if (!state.music) return;
+      try {
+        player.ctx = player.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (player.ctx.state !== 'running') player.ctx.resume().catch(() => {});
+        if (!player.muted) setText('btnSound', 'Mute');
+        musicChanged();
+      } catch (_) {}
+    }
+    function hushSound() {
+      if (!player.node) return;
+      const { node, gain, ctx: c } = player;
+      player.node = null;
+      try { gain.gain.setTargetAtTime(0, c.currentTime, 0.02); node.stop(c.currentTime + 0.12); } catch (_) {}
+    }
+    function soundSync() {
+      const c = player.ctx;
+      if (!c) return;
+      const buffer = soundtrack.buffer;
+      if (!buffer || !state.music || player.muted || !state.playing || state.exporting || welcoming || document.hidden || state.curSec >= state.durationSec - 0.05 || c.state !== 'running') { hushSound(); return; }
+      if (player.node && player.buffer === buffer && Math.abs(c.currentTime - player.t0 - state.curSec) < 0.16) return;
+      hushSound();
+      const node = c.createBufferSource(), gain = c.createGain();
+      node.buffer = buffer;
+      gain.gain.setValueAtTime(0, c.currentTime);
+      gain.gain.linearRampToValueAtTime(0.9, c.currentTime + 0.04);
+      node.connect(gain); gain.connect(c.destination);
+      node.start(0, Math.min(state.curSec, buffer.duration - 0.05));
+      Object.assign(player, { node, gain, buffer, t0: c.currentTime - state.curSec });
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) hushSound(); });
+    /* AAC sound for the MP4, in frames of 1024 samples. Null where the browser cannot make it. */
+    async function encodeSound(buffer) {
+      if (typeof AudioEncoder !== 'function' || typeof AudioData !== 'function') return null;
+      let config = null;
+      for (const bitrate of [192000, 160000, 128000]) {
+        const want = { codec: 'mp4a.40.2', sampleRate: SOUND_HZ, numberOfChannels: 2, bitrate };
+        try { if ((await AudioEncoder.isConfigSupported(want)).supported) { config = want; break; } } catch (_) {}
+      }
+      if (!config) return null;
+      const frames = [];
+      let asc = null, bad = null;
+      const enc = new AudioEncoder({
+        output: (chunk, meta) => {
+          const d = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(d);
+          frames.push(d);
+          const desc = meta && meta.decoderConfig && meta.decoderConfig.description;
+          if (desc && !asc) asc = ArrayBuffer.isView(desc) ? new Uint8Array(desc.buffer, desc.byteOffset, desc.byteLength).slice() : new Uint8Array(desc).slice();
+        },
+        error: (e) => { bad = e; }
+      });
+      try {
+        enc.configure(config);
+        const L = buffer.getChannelData(0), R = buffer.getChannelData(buffer.numberOfChannels > 1 ? 1 : 0), step = 4096;
+        for (let i = 0; i < L.length && !bad; i += step) {
+          const n = Math.min(step, L.length - i), data = new Float32Array(n * 2);
+          data.set(L.subarray(i, i + n)); data.set(R.subarray(i, i + n), n);
+          const part = new AudioData({ format: 'f32-planar', sampleRate: SOUND_HZ, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / SOUND_HZ * 1e6), data });
+          enc.encode(part);
+          part.close();
+          if (enc.encodeQueueSize > 20) await breathe();
+        }
+        await enc.flush();
+      } finally { if (enc.state !== 'closed') enc.close(); }
+      if (bad || !frames.length) return null;
+      return { frames, asc: asc && asc.length < 60 ? asc : new Uint8Array([0x12, 0x10]) };
+    }
+    /* The same music as a live track, for browsers that add sound only while they record */
+    function tuneStream(buffer) {
+      const c = new (window.AudioContext || window.webkitAudioContext)(), to = c.createMediaStreamDestination(), node = c.createBufferSource();
+      node.buffer = buffer;
+      node.connect(to);
+      c.resume().catch(() => {});
+      return { track: to.stream.getAudioTracks()[0], start: () => node.start(), stop: () => { try { node.stop(); } catch (_) {} c.close().catch(() => {}); } };
+    }
+    /* After a change of music: the beat moves the arrivals, so the schedule is made again */
+    function musicSet() {
+      const own = state.music === 'own';
+      $('musicSelect').value = state.music;
+      $('songRow').hidden = !own;
+      $('btnSound').hidden = !state.music || own && !state.song;
+      setText('btnSound', player.muted || !player.ctx ? 'Unmute' : 'Mute');
+      $('musicNote').textContent = !state.music ? '' : !own ? 'Made for RoveLog, so you can post it anywhere.'
+        : !state.song ? 'Choose a song from this device. It is not uploaded.'
+        : `${state.song.name}${state.song.beat ? ` · ${Math.round(60 / state.song.beat.len)} beats a minute` : ' · no clear beat found'}. Use a song you may share: apps can mute or block other people's music.`;
+      if (!state.hasData) return;
+      rebuildSchedule();
+      updateScrubberDOM();
+      requestRender(true);
+    }
+    function setMusic(id) {
+      state.music = id === 'own' || TRACKS[id] ? id : '';
+      musicSet();
+    }
+    $('musicSelect').addEventListener('change', (e) => {
+      if (state.exporting) { e.target.value = state.music; return; }
+      setMusic(e.target.value);
+      saveSetting('music', state.music === 'own' ? '' : state.music);
+      player.muted = false;
+      setText('btnSound', 'Mute');
+      tripTouched();
+      if (!state.music || state.music === 'own' && !state.song) return;
+      wakeSound();
+      if (!state.playing && state.hasData) { if (state.curSec >= state.durationSec - 1) state.curSec = 0; state.playing = true; updateScrubberDOM(); }
+    });
+    $('btnSound').addEventListener('click', () => {
+      // Sound remembered from an earlier visit has not started yet, so the first tap starts it
+      player.muted = player.ctx ? !player.muted : false;
+      setText('btnSound', player.muted ? 'Unmute' : 'Mute');
+      if (!player.muted) wakeSound();
+    });
+    $('songInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file || state.exporting) return;
+      $('musicNote').textContent = 'Reading your song...';
+      wakeSound();
+      try {
+        if (file.size > 60 * 1024 * 1024) throw new Error('big');
+        const raw = await file.arrayBuffer(), c = offlineSound(1), buffer = await new Promise((ok, no) => { const p = c.decodeAudioData(raw, ok, no); if (p && p.catch) p.catch(no); });
+        if (buffer.duration < 3) throw new Error('short');
+        state.song = { name: file.name.replace(/\.\w+$/, '').slice(0, 60), buffer, start: 0, beat: findBeat(buffer, 0) };
+        $('songStart').value = '0';
+        $('songStart').max = String(Math.floor(buffer.duration - 1));
+        if (state.music !== 'own') return;
+        musicSet();
+        wakeSound();
+        state.curSec = 0;
+        state.playing = true;
+        updateScrubberDOM();
+      } catch (err) {
+        $('musicNote').textContent = err.message === 'big' ? 'This file is over 60 MB. Please choose a smaller one.' : err.message === 'short' ? 'This sound is too short. Please choose a whole song.' : 'This song could not be opened here. MP3, M4A and WAV files work best.';
+      }
+    });
+    $('songStart').addEventListener('change', () => {
+      if (!state.song || state.exporting) return;
+      state.song.start = Math.max(0, Math.min(state.song.buffer.duration - 1, parseFloat($('songStart').value) || 0));
+      $('songStart').value = String(state.song.start);
+      state.song.beat = findBeat(state.song.buffer, state.song.start);
+      musicSet();
+      state.curSec = 0;
+      updateScrubberDOM();
+    });
+
+    /* =========================================================================
+       17D. MY TRIPS
+       Kept in this browser's own storage (IndexedDB) and nowhere else. Typed trips are kept as soon as they are made;
+       travel files hold real places and times, so they are kept only when the visitor asks for it.
+    ========================================================================= */
+    const SHELF_MB = 80;
+    function shelfDb() {
+      if (!shelf.db) {
+        shelf.db = new Promise((ok, no) => {
+          const q = indexedDB.open('rovelog', 1);
+          q.onupgradeneeded = () => q.result.createObjectStore('trips', { keyPath: 'id', autoIncrement: true });
+          q.onsuccess = () => ok(q.result);
+          q.onerror = q.onblocked = () => no(q.error || new Error('blocked'));
+        });
+        shelf.db.catch(() => { shelf.db = null; });
+      }
+      return shelf.db;
+    }
+    async function shelfDo(mode, ask) {
+      const db = await shelfDb();
+      return new Promise((ok, no) => {
+        const t = db.transaction('trips', mode), q = ask(t.objectStore('trips'));
+        t.oncomplete = () => ok(q.result);
+        t.onerror = t.onabort = () => no(t.error || q.error || new Error('not saved'));
+      });
+    }
+    const photoParts = ['name', 'size', 'thumb', 'pick', 'lat', 'lon', 'ts', 'local'];
+    async function packPhoto(p) {
+      if (!p.packed) p.packed = await new Promise((ok) => p.img.toBlob(ok, 'image/jpeg', 0.88));
+      const out = { jpeg: p.packed };
+      for (const k of photoParts) if (p[k] !== undefined) out[k] = p[k];
+      return out;
+    }
+    async function unpackPhoto(q) {
+      const url = URL.createObjectURL(q.jpeg), pic = await tileMgr.loadWithImage(url), c = document.createElement('canvas');
+      if (!pic) { URL.revokeObjectURL(url); return null; }
+      c.width = pic.width; c.height = pic.height;
+      c.getContext('2d').drawImage(pic, 0, 0);
+      URL.revokeObjectURL(url);
+      const out = { img: c, packed: q.jpeg };
+      for (const k of photoParts) if (q[k] !== undefined) out[k] = q[k];
+      return out;
+    }
+    function showSaved(word) {
+      const b = $('btnSaveTrip');
+      if (!b) return;
+      b.textContent = word || (shelf.id ? 'Saved' : 'Save trip');
+      b.disabled = !!shelf.id || word === 'Saving...';
+      b.title = shelf.id ? 'This trip is in My trips, on this device' : 'Keep this trip in My trips, on this device';
+    }
+    /* Writes the trip on screen to My trips. One that is there already is updated. */
+    async function saveTrip(quiet) {
+      const from = lastLoad;
+      if (!from || !state.hasData || state.isSample) return false;
+      const mb = from.files.reduce((n, f) => n + (f.blob ? f.blob.size : (f.text || '').length), 0) / 1048576;
+      if (mb > SHELF_MB) { if (!quiet) showError(`This file is ${Math.round(mb)} MB. My trips can keep up to ${SHELF_MB} MB for each trip.`); return false; }
+      if (!quiet) showSaved('Saving...');
+      try {
+        const pics = [], id = shelf.id;
+        for (const p of photos) pics.push(await packPhoto(p));
+        if (from !== lastLoad) return false; // another trip was opened meanwhile
+        const t = getTitle(), rec = {
+          name: state.ownTitle || (from.made && from.made.kind === 'typed' && !(from.plan && from.plan.file) ? shortRoute(from.files[0].name) : t.auto), dates: t.dates, km: state.summary.totalKm, changed: Date.now(),
+          files: from.files.map((f) => (f.text !== undefined ? { name: f.name, text: f.text } : { name: f.name, blob: f.blob, modified: f.modified })),
+          made: from.made ? { kind: from.made.kind, extra: from.made.extra, note: from.made.note } : null, plan: from.plan || null, photos: pics,
+          title: state.ownTitle, style: state.style, music: state.music === 'own' ? '' : state.music, seconds: state.durationSec, year: state.selectedYear
+        };
+        if (id) { const old = await shelfDo('readonly', (s) => s.get(id)); rec.id = id; if (old && old.named && !state.ownTitle) { rec.name = old.name; rec.named = true; } if (!old) { shelf.id = 0; showSaved(); return false; } }
+        const got = await shelfDo('readwrite', (s) => s.put(rec));
+        if (from === lastLoad) { shelf.id = got; showSaved(); }
+        countTrips();
+        // Asks the browser not to clear it when space runs low. Firefox would show a question, so it is left out there.
+        if (navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});
+        return true;
+      } catch (_) {
+        showSaved();
+        if (!quiet) showError('This trip could not be saved. The browser may be in private mode, or this device may be out of space.');
+        return false;
+      }
+    }
+    const shortRoute = (name) => { const p = name.split(' → '); return p.length > 3 ? `${p[0]} → ${p[p.length - 1]}, ${p.length} stops` : name; };
+    /* Later changes to a saved trip are kept too, a moment after the last one */
+    function tripTouched() {
+      if (!shelf.id) return;
+      clearTimeout(shelf.timer);
+      shelf.timer = setTimeout(() => { if (shelf.id && !state.exporting) saveTrip(true); }, 900);
+    }
+    async function countTrips() {
+      try {
+        const n = await shelfDo('readonly', (s) => s.count());
+        document.querySelectorAll('[data-open-shelf]').forEach((b) => { b.hidden = !n; b.textContent = `My trips (${n})`; });
+      } catch (_) {}
+    }
+    async function openSaved(id) {
+      const rec = await shelfDo('readonly', (s) => s.get(id));
+      if (!rec) return;
+      clearTimeout(shelf.timer);
+      shelf.id = 0;
+      photos.splice(0, photos.length);
+      for (const q of rec.photos || []) { const p = await unpackPhoto(q); if (p) photos.push(p); }
+      if (rec.plan) {
+        tripRows = rec.plan.rows.map((r) => newRow(r.text, r.own, r.day));
+        tripFile = rec.plan.file || '';
+        $('tripMode').value = rec.plan.mode; $('tripStart').value = rec.plan.start; $('tripNights').value = rec.plan.nights;
+      }
+      setReview(false);
+      state.groupMode = 'trips';
+      if ($('groupSelect')) $('groupSelect').value = 'trips';
+      updateSubModeUI();
+      if (Number.isInteger(rec.seconds)) setDuration(Math.max(15, Math.min(90, rec.seconds)));
+      setStyle(rec.style);
+      setMusic(rec.music);
+      await loadTravelFiles(rec.files, false, rec.made || undefined);
+      if (!lastLoad || lastLoad.files !== rec.files) throw new Error('not read');
+      if (rec.plan) lastLoad.plan = rec.plan;
+      if (rec.year && rec.year !== state.selectedYear && (rec.year === 'all' || state.years.includes(rec.year))) { state.selectedYear = $('yearSelect').value = rec.year; rebuildTimeline(true); }
+      shelf.id = id;
+      setOwnTitle(rec.title);
+      showSaved();
+      renderPhotoList();
+      state.curSec = 0;
+      state.playing = true;
+      requestRender(true);
+    }
+    const shelfBox = $('shelfDialog');
+    async function drawShelf() {
+      const list = $('shelfList'), all = (await shelfDo('readonly', (s) => s.getAll())).sort((a, b) => b.changed - a.changed);
+      $('shelfNone').hidden = all.length > 0;
+      list.replaceChildren(...all.map((rec) => {
+        const row = document.createElement('div'), name = document.createElement('input'), info = document.createElement('span'), open = document.createElement('button'), del = document.createElement('button');
+        row.className = 'shelf-row';
+        name.type = 'text'; name.className = 'field-input'; name.maxLength = 60; name.value = rec.name;
+        name.setAttribute('aria-label', 'Name of this trip');
+        name.addEventListener('change', async () => {
+          const now = await shelfDo('readonly', (s) => s.get(rec.id)), text = name.value.trim();
+          if (!now || !text) { name.value = rec.name; return; }
+          await shelfDo('readwrite', (s) => s.put({ ...now, name: text, named: true }));
+        });
+        info.textContent = [rec.dates, distRound(rec.km || 0), rec.photos && rec.photos.length ? count(rec.photos.length, 'photo') : ''].filter(Boolean).join(' · ');
+        open.type = del.type = 'button';
+        open.className = 'btn btn-primary btn-sm'; open.textContent = 'Open';
+        open.addEventListener('click', async () => {
+          if (state.exporting) return;
+          $('shelfStatus').textContent = 'Opening...';
+          try { await openSaved(rec.id); shelfBox.close(); } catch (_) { $('shelfStatus').textContent = 'This trip could not be opened.'; }
+        });
+        del.className = 'btn btn-sm'; del.textContent = 'Delete';
+        del.addEventListener('click', async () => {
+          if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'Delete for good?'; setTimeout(() => { delete del.dataset.sure; del.textContent = 'Delete'; }, 4000); return; }
+          await shelfDo('readwrite', (s) => s.delete(rec.id));
+          if (shelf.id === rec.id) { clearTimeout(shelf.timer); shelf.id = 0; showSaved(); }
+          countTrips();
+          drawShelf();
+        });
+        row.append(name, info, open, del);
+        return row;
+      }));
+      $('shelfStatus').textContent = '';
+    }
+    if (shelfBox && shelfBox.showModal && window.indexedDB) {
+      document.querySelectorAll('[data-open-shelf]').forEach((b) => b.addEventListener('click', async () => {
+        if (state.exporting) return;
+        try { await drawShelf(); shelfBox.showModal(); } catch (_) { showError('My trips could not be opened in this browser.'); }
+      }));
+      $('btnShelfClose').addEventListener('click', () => shelfBox.close());
+      shelfBox.addEventListener('click', (e) => { if (e.target === shelfBox) shelfBox.close(); });
+      $('btnSaveTrip').addEventListener('click', () => saveTrip(false));
+      countTrips();
+    } else $('btnSaveTrip').hidden = true;
 
     /* =========================================================================
        18. RECAP: OF A TRIP, A MONTH OR WHOLE YEARS
@@ -9620,6 +10921,11 @@
     };
     const hexA = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
     const reviewColors = (name, dark) => {
+      const own = STYLES[state.style].recap;
+      if (own) { // a style has its own few slides, used in turn
+        const [from, to, lightA, lightB, accent, accent2] = own.slides[Object.keys(REVIEW_COLORS.dark).indexOf(name) % own.slides.length];
+        return { ...REVIEW_BASE, ink: own.ink, soft: own.soft, many: own.many, from, to, lightA, lightB, accent, accent2, veil: from, glow: hexA(accent, 0.24) };
+      }
       const all = REVIEW_COLORS[dark ? 'dark' : 'light'], [from, to, lightA, lightB, accent, accent2] = all[name] || all.intro;
       return { ...REVIEW_BASE, from, to, lightA, lightB, accent, accent2, veil: from, glow: hexA(accent, 0.24) };
     };
@@ -9629,7 +10935,7 @@
       return !y.length ? '' : y.length === 1 ? y[0] : `${y[y.length - 1]}–${y[0]}`;
     };
     /* Where some legs led, in words: the countries abroad, or the two places with the longest stays */
-    const inWords = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] || '');
+    const inWords = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')}${tr(' and ')}${list[list.length - 1]}` : list[0] || '');
     function whereTo(legs) {
       const home = legs[0].startCityKey, stay = new Map();
       legs.forEach((l, i) => { if (l.endCityKey && l.endCityKey !== home) stay.set(l.endCityKey, (stay.get(l.endCityKey) || 0) + (i + 1 < legs.length ? Math.max(0, legs[i + 1].st - l.et) : 1)); });
@@ -9640,6 +10946,11 @@
     }
     /* What the recap is about: whole years, a month, or a trip */
     function recapAbout() {
+      const about = recapSubject(), T = state.trips.length ? getTitle() : null;
+      if (T && state.ownTitle) return { ...about, lead: about.name ? `${about.lead} ${about.name}` : about.lead, name: T.place, end: T.place, by: T.by };
+      return { ...about, by: T ? T.by : '' };
+    }
+    function recapSubject() {
       if (!state.trips.length) return { kind: 'trip', lead: 'Your trip', name: '', sub: '', end: '' };
       const day = (l) => getDateKeyInActiveTz(l.st), by = state.groupMode;
       const scope = state.selectedYear === 'all' ? state.rawLegs : state.rawLegs.filter((l) => day(l).startsWith(state.selectedYear));
@@ -9652,7 +10963,7 @@
         const y = yearText();
         return { kind: 'year', lead: 'Your travels in', name: y, sub: 'YEAR IN REVIEW', end: `My ${y} in travel` };
       }
-      const title = getTitle(), to = placed ? '' : whereTo(state.trips.flatMap((t) => t.legs)), name = to || title.place;
+      const title = getTitle(), to = placed ? '' : whereTo(state.trips.flatMap((t) => t.legs)), name = to || title.auto;
       return { kind: 'trip', lead: placed ? 'Your time in' : to ? 'Your trip to' : 'Your trip', name, sub: title.dates.toUpperCase() || 'TRIP RECAP', end: name };
     }
     /* The trips in a file: from leaving the home town until coming back, or until ten quiet days */
@@ -9694,7 +11005,7 @@
       }));
       sel.replaceChildren(...years, group);
       const now = !free ? '' : about.kind === 'year' ? `y|${state.selectedYear}` : `t|${state.startDate}|${state.endDate}`;
-      if (!Array.from(sel.options).some((e) => e.value === now)) sel.prepend(opt('', 'What is chosen under Filters'));
+      if (!Array.from(sel.options).some((e) => e.value === now)) sel.prepend(opt('', 'What you chose under “Choose your trips”'));
       sel.value = Array.from(sel.options).some((e) => e.value === now) ? now : '';
     }
     if ($('recapSelect')) $('recapSelect').addEventListener('change', (e) => {
@@ -9710,7 +11021,7 @@
     });
     let reviewCache = null;
     function getReview() {
-      const key = [state.durationSec, state.units, photoRev, state.summary.gainM, state.tzChoice].join('|');
+      const key = [state.durationSec, state.units, photoRev, state.summary.gainM, state.tzChoice, state.ownTitle, state.madeBy, lang, beatNow() ? `${beatNow().len}@${beatNow().at}` : ''].join('|');
       if (reviewCache && reviewCache.trips === state.trips && reviewCache.key === key) return reviewCache;
       const sum = state.summary, trips = state.trips;
       const longest = trips.reduce((a, b) => (b.distanceKm > a.distanceKm ? b : a), trips[0]);
@@ -9738,7 +11049,13 @@
       for (const name of ['months', 'climb', 'modes', 'place', 'cities']) if (plan.length * 2.4 > state.durationSec) plan = plan.filter((q) => q[0] !== name);
       const all = plan.reduce((v, p) => v + p[1], 0);
       let t = 0;
-      const scenes = plan.map(([name, w, color]) => { const sec = w / all * state.durationSec; t += sec; return { name, color, t0: t - sec, sec }; });
+      let from = 0;
+      const scenes = plan.map(([name, w, color], i) => { // with music, each slide begins on a beat
+        t += w / all * state.durationSec;
+        const t0 = from, to = i === plan.length - 1 ? state.durationSec : onBeat(t);
+        from = to;
+        return { name, color, t0, sec: to - t0 };
+      });
       return (reviewCache = { ...d, trips, key, scenes });
     }
     /* Slides that show the route on the map, and where it sits beside their words; the others have the map as a faint background */
@@ -9914,6 +11231,7 @@
       let no = 0;
       while (no < r.scenes.length - 1 && tSec >= r.scenes[no + 1].t0) no++;
       const sc = r.scenes[no], t = tSec - sc.t0, last = no === r.scenes.length - 1, onMap = REVIEW_MAPS.has(sc.name), C = reviewColors(sc.name, theme);
+      const logoInk = STYLES[state.style].recap ? { ink: C.ink, accent: C.accent } : dark;
       const x = W / 2, mid = H / 2, room = Math.min(W - 48 * s, 520 * s), { ink, soft, accent } = C;
       const p = clamp01(t / Math.max(0.6, sc.sec * 0.62)), share = clamp01(t / sc.sec), count = easeOutCubic(p), sum = r.sum;
       const rides = sum.modes.map((m) => MODES.findIndex((q) => q.key === m.key)), ride = rides.length ? rides[no % rides.length] : 0;
@@ -9962,7 +11280,7 @@
         state.lastTileZ = Math.round(cam.zoom - tileBoost(W, H));
         drawOSMTilesTo(ctx, W, H, cam, null);
         // Clean colour on top; the map stays a hint, a little clearer where the route is drawn on it
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8; ctx.drawImage(ctx.canvas, 0, 0);
+        if (!STYLES[state.style].look || lookNow().dark) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8; ctx.drawImage(ctx.canvas, 0, 0); }
         ctx.globalCompositeOperation = 'source-over';
         const tone = ctx.createLinearGradient(0, 0, W * 0.3, H);
         tone.addColorStop(0, C.from); tone.addColorStop(1, C.to);
@@ -10027,10 +11345,11 @@
       }
 
       if (sc.name === 'intro') {
-        show(0, () => drawLogoEmblem(x, mid - 92 * s, 24 * s, dark));
+        show(0, () => drawLogoEmblem(x, mid - 92 * s, 24 * s, logoInk));
         line(1, r.about.lead, mid - 28 * s, 17, 600, soft);
         line(2, r.about.name, mid + (r.about.name.length > 12 ? 24 : 40) * s, r.about.name.length > 5 ? 56 : 76, 800);
         line(3, `${r.about.sub}${state.modeFilter === 'all' ? '' : ` · ${MODES[state.modeFilter].name.toUpperCase()}`}`, mid + (r.about.name.length > 12 ? 54 : 72) * s, 11, 600, soft);
+        if (r.about.by) line(4, r.about.by, mid + (r.about.name.length > 12 ? 78 : 96) * s, 14, 600);
       } else if (sc.name === 'distance') {
         const laps = sum.totalKm / 40075, top = wide ? 62 * s : H * 0.25, [num, unit] = distRound(sum.totalKm * count).split(' ');
         if (wide) trail(222 * s, 326 * s, ride); else trail(H * 0.60, H * 0.88, ride);
@@ -10217,8 +11536,9 @@
         const at = (u) => { const along = a0 + (a1 - a0) * u, off = axis - bend * Math.cos(Math.PI * u * (n - 1)); return wide ? [along, off] : [off, along]; };
         const raw = (t - 0.35) / Math.max(0.9, sc.sec * 0.55), go = easeInOutCubic(clamp01(raw)), past1 = Math.max(0, raw - 1) * 1.5;
         const road = (to) => { ctx.beginPath(); for (let i = 0; i <= 160; i++) { const q = at(to * i / 160); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } };
-        show(0, () => drawLogoEmblem(x, (wide ? 38 : 62) * s, 18 * s, dark));
+        show(0, () => drawLogoEmblem(x, (wide ? 34 : 62) * s, 18 * s, logoInk));
         line(1, r.about.end, (wide ? 84 : 116) * s, 26, 800);
+        if (r.about.by) line(1, r.about.by, (wide ? 102 : 137) * s, 12.5, 600, soft);
         ctx.save();
         ctx.lineCap = ctx.lineJoin = 'round';
         ctx.globalAlpha = fade(1);
@@ -10262,6 +11582,7 @@
       state.camInit = false;
       releaseMap();
       if (!state.hasData) return;
+      musicChanged();
       if (on) { // about whatever is chosen: a year, a trip, some dates, a place
         rebuildTimeline(false);
       } else {
@@ -10293,6 +11614,12 @@
     (function restoreSettings() {
       const v = readSettings();
       if (v.theme === 'light') setTheme('light');
+      const mine = roveLang.first;
+      if (roveLang.words[mine]) setLang(mine);
+      else if (mine !== 'en') roveLang.load(mine).then(() => { if (lang === 'en' && $('langSelect').value === 'en' && !state.exporting) setLang(mine); }, () => {});
+      if (v.style && v.style !== 'classic') setStyle(v.style);
+      if (TRACKS[v.music]) setMusic(v.music);
+      if (typeof v.madeBy === 'string') state.madeBy = $('madeBy').value = v.madeBy.slice(0, 40);
       state.hideHome = $('hideHome').checked = v.hideHome === true;
       showHomeNote();
       setRatio(document.documentElement.getAttribute('data-ratio')); // chosen at the top of the page
@@ -10326,7 +11653,7 @@
       setTimeout(boot, 30);
       (async () => { // then the rest of the first video, so it plays without waiting
         do await pause(400); while (welcoming && (!state.hasData || state.preloading));
-        if (welcoming) await tileMgr.preloadList(collectRouteTiles(canvas.width, canvas.height, 0, state.durationSec, LOOKAHEAD_MAX_TILES), state.mapMode === 'dark', () => {}, () => !state.isSample || state.exporting);
+        if (welcoming) await tileMgr.preloadList(collectRouteTiles(canvas.width, canvas.height, 0, state.durationSec, LOOKAHEAD_MAX_TILES), darkMap(), () => {}, () => !state.isSample || state.exporting);
       })().catch(() => {});
     } else boot();
   })();
